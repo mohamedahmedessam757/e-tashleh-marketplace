@@ -376,7 +376,7 @@ export const AdminAccessControl: React.FC = () => {
     'DELETE_CUSTOMER': 'حذف العميل', 'SUSPEND_CUSTOMER': 'حظر العميل', 'ADJUST_BALANCE': 'تعديل الرصيد', 'RESET_PASSWORD': 'إعادة تعيين كلمة المرور',
     'CANCEL_ORDER': 'إلغاء الطلب', 'MARK_AS_PAID': 'تأكيد الدفع', 'UPDATE_SHIPMENT': 'تحديث الشحنة', 'FORCE_REFUND': 'إرجاع إجباري',
     'FORCE_SHIP_ALL': 'شحن الكل إجبارياً', 'REQUEST_PARTIAL_SHIPMENT': 'طلب شحن جزئي',
-    'APPROVE_WITHDRAWAL': 'اعتماد السحب', 'REJECT_WITHDRAWAL': 'رفض السحب', 'GENERATE_INVOICE': 'إصدار فاتورة', 'EXPORT_FINANCIALS': 'تصدير بيانات مالية', 'EXPORT_REPORTS': 'تصدير تقارير', 'EXPORT_REPORT': 'تصدير تقرير', 'REFRESH_STATS': 'تحديث الإحصائيات',
+    'APPROVE_WITHDRAWAL': 'اعتماد السحب', 'REJECT_WITHDRAWAL': 'رفض السحب', 'GENERATE_INVOICE': 'إصدار فاتورة', 'EXPORT_FINANCIALS': 'تصدير بيانات مالية', 'EXPORT_REPORTS': 'تصدير تقارير', 'EXPORT_REPORT': 'تصدير تقرير', 'REFRESH_STATS': 'تحديث الإحصائيات', 'ACCOUNTING': 'الكشوف المحاسبية',
     'CANCEL_WAYBILL': 'إلغاء بوليصة', 'PRINT_WAYBILL': 'طباعة بوليصة', 'REASSIGN_CARRIER': 'تغيير شركة الشحن', 'FORCE_UPDATE_STATUS': 'تحديث حالة إجباري',
     'DELETE_CHAT': 'حذف المحادثة', 'EXPORT_CHAT_LOG': 'تصدير سجل الدردشة',
     'CLOSE_TICKET': 'إغلاق التذكرة', 'REASSIGN_TICKET': 'تحويل التذكرة', 'DELETE_RESPONSE': 'حذف الرد',

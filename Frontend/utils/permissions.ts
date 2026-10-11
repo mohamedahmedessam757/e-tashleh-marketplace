@@ -102,6 +102,7 @@ export const GRANULAR_PERMISSIONS: Record<string, { fields: string[], actions: s
       'SHIPPING_COMPANY_OBLIGATIONS',
       'PENALTIES',
       'REPORTS',
+      'ACCOUNTING',
     ]
   },
   'invoices': {

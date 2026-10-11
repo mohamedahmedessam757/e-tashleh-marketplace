@@ -1,0 +1,209 @@
+/** Pure accounting rules for the admin statements tab. No database access. */
+
+export const ACCOUNTING_REPORT_IDS = [
+  'sales',
+  'stores',
+  'store-statement',
+  'commission',
+  'stripe-fees',
+  'shipping',
+  'loyalty-referrals',
+  'platform-profit',
+  'returns-warranty',
+] as const;
+
+export type AccountingReportId = (typeof ACCOUNTING_REPORT_IDS)[number];
+
+export const SCREEN_PAGE_SIZE = 50;
+export const EXPORT_ROW_CAP = 5000;
+export const MAX_PERIOD_MS = 366 * 24 * 60 * 60 * 1000;
+
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function roundMoney(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+export function num(value: unknown): number {
+  if (value == null) return 0;
+  const n = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(n) ? n : 0;
+}
+
+export function assertReportId(reportId: string): AccountingReportId {
+  if ((ACCOUNTING_REPORT_IDS as readonly string[]).includes(reportId)) {
+    return reportId as AccountingReportId;
+  }
+  throw new Error('UNKNOWN_REPORT');
+}
+
+export function assertStoreId(storeId: string | null | undefined, required = false): string | null {
+  const value = String(storeId || '').trim();
+  if (!value) {
+    if (required) throw new Error('STORE_REQUIRED');
+    return null;
+  }
+  if (!UUID_RE.test(value)) throw new Error('STORE_INVALID');
+  return value;
+}
+
+export function assertPeriodWithinLimit(start: Date | null, end: Date | null): void {
+  if (!start || !end) return;
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) throw new Error('PERIOD_INVALID');
+  if (end.getTime() < start.getTime()) throw new Error('PERIOD_ORDER');
+  if (end.getTime() - start.getTime() > MAX_PERIOD_MS) throw new Error('PERIOD_TOO_LONG');
+}
+
+export function clampPage(
+  page: unknown,
+  isExport: boolean,
+): { page: number; pageSize: number } {
+  if (isExport) return { page: 1, pageSize: EXPORT_ROW_CAP };
+  const p = Math.max(1, Math.floor(num(page) || 1));
+  return { page: p, pageSize: SCREEN_PAGE_SIZE };
+}
+
+export function sanitizeCarrier(raw: unknown): { mode: 'any' | 'named' | 'unspecified'; value: string | null } {
+  const text = String(raw || '').trim().slice(0, 80);
+  if (!text) return { mode: 'any', value: null };
+  if (text === '__unspecified__') return { mode: 'unspecified', value: null };
+  const cleaned = text.replace(/[%_\\]/g, '');
+  if (!cleaned) return { mode: 'any', value: null };
+  return { mode: 'named', value: cleaned };
+}
+
+/** Gross customer charge minus refunds that are still inside that gross. */
+export function netSales(grossSales: number, refundsInsideGross: number): number {
+  return roundMoney(num(grossSales) - num(refundsInsideGross));
+}
+
+/** Stored commission minus commission on sales that were partially refunded. */
+export function netStoredCommission(storedCommission: number, commissionRefundsInSales: number): number {
+  return roundMoney(num(storedCommission) - num(commissionRefundsInSales));
+}
+
+export interface PlatformProfitInput {
+  storedCommission: number;
+  commissionRefundsInSales: number;
+  loyaltyPaid: number;
+  referralPaid: number;
+  loyaltyReversed: number;
+  gatewayFees: number;
+  platformReturnCosts: number;
+}
+
+/**
+ * Platform result for the new tab only.
+ * Part price and customer-paid outbound shipping are not inputs, so they cannot be added.
+ * Gateway fees are subtracted once. Refund-processing fees belong in the returns report.
+ */
+export function platformNetProfit(input: PlatformProfitInput): number {
+  return roundMoney(
+    num(input.storedCommission) -
+      num(input.commissionRefundsInSales) -
+      num(input.loyaltyPaid) -
+      num(input.referralPaid) +
+      num(input.loyaltyReversed) -
+      num(input.gatewayFees) -
+      num(input.platformReturnCosts),
+  );
+}
+
+/** Stripe statement shows the stored gateway fee only. Refund-processing percent stays out. */
+export function stripeStatementGatewayFee(gatewayFees: number, refundProcessingFees: number): number {
+  void refundProcessingFees;
+  return roundMoney(num(gatewayFees));
+}
+
+export function distinctCount(ids: Array<string | null | undefined>): number {
+  const set = new Set<string>();
+  for (const id of ids) {
+    if (id) set.add(id);
+  }
+  return set.size;
+}
+
+export interface ObligationLineLike {
+  status: string;
+  amount: number;
+  postedToBalance?: boolean;
+}
+
+/** Open debts already posted to the wallet must not be subtracted from balance again. */
+export function unpostedOpenObligations(lines: ObligationLineLike[]): number {
+  return roundMoney(
+    lines
+      .filter((line) => line.status === 'OPEN' && line.postedToBalance !== true)
+      .reduce((sum, line) => sum + num(line.amount), 0),
+  );
+}
+
+export function storeNetPosition(availableBalance: number, unpostedOpen: number): number {
+  return roundMoney(num(availableBalance) - num(unpostedOpen));
+}
+
+export function shippingClassLabels(code: string | null | undefined): { ar: string; en: string } {
+  switch (String(code || '').toLowerCase()) {
+    case 'engine':
+      return { ar: 'مكينة', en: 'Engine' };
+    case 'gearbox':
+      return { ar: 'قير', en: 'Transmission' };
+    case 'standard':
+      return { ar: 'قياسي', en: 'Standard' };
+    default:
+      return { ar: 'غير محدد', en: 'Unspecified' };
+  }
+}
+
+export function carrierLabel(name: string | null | undefined): { ar: string; en: string } {
+  const text = String(name || '').trim();
+  if (!text) return { ar: 'غير محدد', en: 'Unspecified' };
+  return { ar: text, en: text };
+}
+
+export interface CasePartyInput {
+  gatewayFeeAmount: number;
+  refundFeeAmount: number;
+  shippingRoundtrip: number;
+  feeBearer: string | null;
+  shippingPayee: string | null;
+  adjudicationFeeAmount: number;
+  adjudicationFeePayee: string | null;
+  adjudicationFeePaymentStatus: string | null;
+  shippingPaymentStatus: string | null;
+}
+
+const OPEN_SHIPPING_STATUSES = new Set(['PENDING', 'INSUFFICIENT_FUNDS', 'WITHHELD_PENDING']);
+
+export function casePartyAmounts(row: CasePartyInput): {
+  merchantDeducted: number;
+  merchantRemaining: number;
+  platformBorne: number;
+} {
+  const fees = num(row.gatewayFeeAmount) + num(row.refundFeeAmount);
+  const ship = num(row.shippingRoundtrip);
+  const merchantDeducted =
+    (row.feeBearer === 'MERCHANT' ? fees : 0) + (row.shippingPayee === 'MERCHANT' ? ship : 0);
+  const platformBorne =
+    (row.feeBearer === 'PLATFORM' ? fees : 0) + (row.shippingPayee === 'PLATFORM' ? ship : 0);
+  const feeRemaining =
+    row.adjudicationFeePayee === 'MERCHANT' && row.adjudicationFeePaymentStatus === 'PENDING'
+      ? num(row.adjudicationFeeAmount)
+      : 0;
+  const shipRemaining =
+    row.shippingPayee === 'MERCHANT' && OPEN_SHIPPING_STATUSES.has(String(row.shippingPaymentStatus || ''))
+      ? ship
+      : 0;
+  return {
+    merchantDeducted: roundMoney(merchantDeducted),
+    merchantRemaining: roundMoney(feeRemaining + shipRemaining),
+    platformBorne: roundMoney(platformBorne),
+  };
+}
+
+/** Platform return cost used by the profit statement: fees and shipping the platform itself bears. */
+export function platformBorneCaseCost(row: CasePartyInput): number {
+  return casePartyAmounts(row).platformBorne;
+}

@@ -29,6 +29,7 @@ module.exports = {
         '**/offer-action-policy.util.spec.ts',
         '**/referral-fraud.util.spec.ts',
         '**/shipping-review.util.spec.ts',
+        '**/accounting-reports.util.spec.ts',
     ],
     moduleNameMapper: {
         '^@prisma/client$': '<rootDir>/src/prisma/client',

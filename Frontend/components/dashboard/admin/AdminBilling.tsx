@@ -36,6 +36,7 @@ import {
     Receipt,
     Scale,
     BarChart3,
+    ScrollText,
     Shield,
     RotateCcw,
     Truck,
@@ -75,6 +76,9 @@ const AdminFinancialPenalties = lazy(() =>
 const AdminFinancialReports = lazy(() =>
   import('./AdminFinancialReports').then((m) => ({ default: m.AdminFinancialReports })),
 );
+const AdminAccountingReports = lazy(() =>
+  import('./AdminAccountingReports').then((m) => ({ default: m.AdminAccountingReports })),
+);
 const AdminShippingCompanyObligations = lazy(() =>
   import('./AdminShippingCompanyObligations').then((m) => ({
     default: m.AdminShippingCompanyObligations,
@@ -92,7 +96,8 @@ type BillingTab =
   | 'SETTLEMENT'
   | 'SHIPPING_COMPANY_OBLIGATIONS'
   | 'PENALTIES'
-  | 'REPORTS';
+  | 'REPORTS'
+  | 'ACCOUNTING';
 
 const BILLING_TABS: BillingTab[] = [
   'OVERVIEW',
@@ -106,6 +111,7 @@ const BILLING_TABS: BillingTab[] = [
   'SHIPPING_COMPANY_OBLIGATIONS',
   'PENALTIES',
   'REPORTS',
+  'ACCOUNTING',
 ];
 
 interface AdminBillingProps {
@@ -347,12 +353,15 @@ export const AdminBilling: React.FC<AdminBillingProps> = ({ onNavigate }) => {
         { id: 'SHIPPING_COMPANY_OBLIGATIONS' as BillingTab, label: t.admin.billing.panels.shippingCompanyObligations, icon: Truck, permissionKey: 'SHIPPING_COMPANY_OBLIGATIONS', group: 'platform' },
         { id: 'PENALTIES' as BillingTab, label: t.admin.billing.panels.penalties, icon: AlertOctagon, permissionKey: 'PENALTIES', group: 'platform' },
         { id: 'REPORTS' as BillingTab, label: t.admin.billing.panels.reports, icon: BarChart3, permissionKey: 'REPORTS', group: 'platform' },
+        { id: 'ACCOUNTING' as BillingTab, label: t.admin.billing.panels.accounting, icon: ScrollText, permissionKey: 'ACCOUNTING', group: 'platform' },
     ], [t]);
 
     const visibleTabs = useMemo(() => {
         return allTabsConfig.map(tab => ({
             ...tab,
-            isLocked: !canViewTab('BILLING', tab.permissionKey)
+            isLocked: tab.id === 'ACCOUNTING'
+                ? !(canViewTab('BILLING', 'ACCOUNTING') || canViewTab('BILLING', 'REPORTS'))
+                : !canViewTab('BILLING', tab.permissionKey)
         }));
     }, [allTabsConfig, canViewTab]);
 
@@ -912,6 +921,7 @@ export const AdminBilling: React.FC<AdminBillingProps> = ({ onNavigate }) => {
                 {activeTab === 'SHIPPING_COMPANY_OBLIGATIONS' && <AdminShippingCompanyObligations />}
                 {activeTab === 'PENALTIES' && <AdminFinancialPenalties />}
                 {activeTab === 'REPORTS' && <AdminFinancialReports />}
+                {activeTab === 'ACCOUNTING' && <AdminAccountingReports onNavigate={onNavigate} />}
             </Suspense>
 
             {/* 5. Manual Payout Modal (2026 Style Overlay) */}

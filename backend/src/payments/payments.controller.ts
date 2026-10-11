@@ -4,6 +4,7 @@ import { Permissions } from '../auth/decorators/permissions.decorator';
 import { PermissionsGuard } from '../auth/guards/permissions.guard';
 import { PaymentsService } from './payments.service';
 import { AdminFinancialService } from './admin-financial.service';
+import { AccountingReportsService } from './accounting-reports.service';
 import { ProcessPaymentDto } from './dto/process-payment.dto';
 import { CreateIntentDto } from './dto/create-intent.dto';
 import { AdminManualPayoutDto } from './dto/admin-payout.dto';
@@ -19,6 +20,7 @@ export class PaymentsController {
     constructor (
         private readonly paymentsService: PaymentsService,
         private readonly adminFinancialService: AdminFinancialService,
+        private readonly accountingReportsService: AccountingReportsService,
     ) { }
 
     @Post('process')
@@ -590,6 +592,23 @@ export class PaymentsController {
     @Permissions('billing', 'view')
     getFinancialAudit(@Query() filters: any) {
         return this.adminFinancialService.getFinancialAudit(filters);
+    }
+
+    @Get('admin/accounting-reports/:reportId')
+    @UseGuards(PermissionsGuard)
+    @Permissions('billing', 'view')
+    async getAccountingReport(
+        @Request() req,
+        @Param('reportId') reportId: string,
+        @Query() filters: Record<string, unknown>,
+        @Res({ passthrough: true }) res: Response,
+    ) {
+        const format = String(filters?.format || '').toLowerCase();
+        if (format === 'csv' || format === 'xlsx' || format === 'pdf') {
+            await this.adminFinancialService.assertCanExportFinancialReports(req.user.id, req.user.role);
+            return this.accountingReportsService.writeExport(reportId, filters, format, res);
+        }
+        return this.accountingReportsService.getReport(reportId, filters, false);
     }
 
     @Get('admin/financial-reports/:reportId')

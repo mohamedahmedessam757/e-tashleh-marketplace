@@ -10,6 +10,7 @@ import { OrdersModule } from '../orders/orders.module';
 import { CardsModule } from '../cards/cards.module';
 import { FinancialConfigService } from '../common/financial-config.service';
 import { AdminFinancialService } from './admin-financial.service';
+import { AccountingReportsService } from './accounting-reports.service';
 import { WithdrawalWorkflowService } from './withdrawal-workflow.service';
 import { InvoicesModule } from '../invoices/invoices.module';
 import { LoyaltyModule } from '../loyalty/loyalty.module';
@@ -32,6 +33,7 @@ import { OrderCompletionFinanceService } from './order-completion-finance.servic
         EscrowService,
         FinancialConfigService,
         AdminFinancialService,
+        AccountingReportsService,
         WithdrawalWorkflowService,
         OrderCompletionFinanceService,
     ],
@@ -40,6 +42,7 @@ import { OrderCompletionFinanceService } from './order-completion-finance.servic
         EscrowService,
         FinancialConfigService,
         AdminFinancialService,
+        AccountingReportsService,
         WithdrawalWorkflowService,
         OrderCompletionFinanceService,
     ],

@@ -574,6 +574,8 @@ export interface AdminState {
   fetchFinancialAudit: (params?: { search?: string; page?: number }) => Promise<void>;
   fetchFinancialReport: (reportId: AdminFinancialReportId, params?: Record<string, string>) => Promise<void>;
   exportFinancialReport: (reportId: AdminFinancialReportId, format: 'csv' | 'xlsx', params?: Record<string, string>) => Promise<void>;
+  fetchAccountingReport: (reportId: string, params: Record<string, string>) => Promise<any>;
+  exportAccountingReport: (reportId: string, format: 'csv' | 'xlsx', params: Record<string, string>) => Promise<void>;
   fetchAdminInvoiceById: (id: string) => Promise<any | null>;
   resendAdminInvoice: (id: string) => Promise<{ success: boolean; message?: string }>;
   
@@ -2220,6 +2222,38 @@ export const useAdminStore = create<AdminState>()(
         } finally {
           set({ isLoadingFinancialReport: false });
         }
+      },
+
+      fetchAccountingReport: async (reportId, params) => {
+        const token = getAccessToken();
+        const query = new URLSearchParams(params);
+        const res = await fetch(`${API_URL}/payments/admin/accounting-reports/${reportId}?${query}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          throw new Error(errBody.message || `Report failed (${res.status})`);
+        }
+        return res.json();
+      },
+
+      exportAccountingReport: async (reportId, format, params) => {
+        const token = getAccessToken();
+        const query = new URLSearchParams({ ...params, format });
+        const res = await fetch(`${API_URL}/payments/admin/accounting-reports/${reportId}?${query}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          throw new Error(errBody.message || `Export failed (${res.status})`);
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `accounting-${reportId}.${format === 'csv' ? 'csv' : 'xlsx'}`;
+        link.click();
+        URL.revokeObjectURL(url);
       },
 
       exportFinancialReport: async (reportId, format, params) => {
