@@ -257,7 +257,7 @@ export class AccountingReportsService {
     const [grossAgg, cancelledAgg, byStore] = await Promise.all([
       this.prisma.paymentTransaction.aggregate({
         where: gross,
-        _sum: { totalAmount: true, refundedAmount: true, shippingCost: true, commission: true, gatewayFee: true },
+        _sum: { totalAmount: true, unitPrice: true, refundedAmount: true, shippingCost: true, commission: true, gatewayFee: true },
         _count: { id: true },
       }),
       this.prisma.paymentTransaction.aggregate({
@@ -287,8 +287,8 @@ export class AccountingReportsService {
     return this.envelope(parsed, 'تقرير إجمالي المبيعات', 'Sales statement', {
       notes: [
         {
-          ar: 'إجمالي المبيعات هو ما دفعه العميل (القطعة + الشحن + العمولة) للعمليات الناجحة خارج الطلبات الملغاة والمستردة بالكامل.',
-          en: 'Gross sales are what the customer paid (part + shipping + commission) on successful payments, excluding cancelled and fully refunded orders.',
+          ar: 'إجمالي المبيعات هو ما دفعه العميل (القطعة + الشحن + العمولة) للعمليات الناجحة خارج الطلبات الملغاة والمستردة بالكامل. قيمة القطع مستحقة للمتاجر وليست إيرادًا للمنصة.',
+          en: 'Gross sales are what the customer paid (part + shipping + commission) on successful payments, excluding cancelled and fully refunded orders. Part value is owed to stores and is not platform revenue.',
         },
       ],
       cards: [
@@ -296,6 +296,7 @@ export class AccountingReportsService {
         this.card('storeCount', 'عدد المتاجر', 'Stores', distinct.stores, false),
         this.card('orderCount', 'عدد الطلبات', 'Orders', distinct.orders, false),
         this.card('parts', 'القطع المباعة', 'Parts sold', grossAgg._count.id, false),
+        this.card('partsValue', 'قيمة القطع للمتاجر', 'Part value owed to stores', roundMoney(num(grossAgg._sum.unitPrice))),
         this.card('completed', 'المبيعات المكتملة', 'Completed sales', grossSales),
         this.card('cancelled', 'المبيعات الملغاة', 'Cancelled sales', roundMoney(num(cancelledAgg._sum.totalAmount))),
         this.card('refundsInside', 'مبالغ مستردة داخل المبيعات', 'Refunds inside sales', refundsInside),
@@ -394,6 +395,51 @@ export class AccountingReportsService {
     }));
   }
 
+  private async commissionByStore(parsed: ReturnType<AccountingReportsService['parseQuery']>): Promise<Section> {
+    const dateSql = this.paymentDateSql(parsed.range);
+    const storeSql = parsed.storeId ? Prisma.sql`AND o.store_id = ${parsed.storeId}::uuid` : Prisma.empty;
+    const rows = await this.prisma.$queryRaw<
+      Array<{ store_id: string; store_name: string; commission: unknown; adjusted: unknown }>
+    >`
+      SELECT o.store_id, st.name AS store_name,
+             COALESCE(SUM(p.commission), 0) AS commission,
+             COALESCE(SUM(CASE WHEN p.refunded_amount > 0 THEN p.commission ELSE 0 END), 0) AS adjusted
+      FROM payment_transactions p
+      JOIN offers o ON o.id = p.offer_id
+      JOIN stores st ON st.id = o.store_id
+      JOIN orders ord ON ord.id = p.order_id
+      WHERE p.status = 'SUCCESS'
+        AND ord.status::text NOT IN ('CANCELLED', 'REFUNDED')
+        ${dateSql}
+        ${storeSql}
+      GROUP BY o.store_id, st.name
+      ORDER BY SUM(p.commission) DESC
+      LIMIT 100
+    `;
+    return {
+      id: 'by-store',
+      titleAr: 'العمولة حسب المتجر',
+      titleEn: 'Commission by store',
+      columns: [
+        { key: 'storeName', labelAr: 'المتجر', labelEn: 'Store', link: 'store' },
+        { key: 'commission', labelAr: 'العمولة المخزّنة', labelEn: 'Stored commission', money: true },
+        { key: 'adjusted', labelAr: 'على دفعات بها استرداد', labelEn: 'On refunded payments', money: true },
+        { key: 'net', labelAr: 'صافي العمولة', labelEn: 'Net commission', money: true },
+      ],
+      rows: rows.map((row) => {
+        const commission = roundMoney(num(row.commission));
+        const adjusted = roundMoney(num(row.adjusted));
+        return {
+          storeId: row.store_id,
+          storeName: row.store_name,
+          commission,
+          adjusted,
+          net: netStoredCommission(commission, adjusted),
+        };
+      }),
+    };
+  }
+
   private paymentDateSql(range: AdminDateRange): Prisma.Sql {
     const start = range.startDate;
     const end = range.endDate;
@@ -461,6 +507,7 @@ export class AccountingReportsService {
       ) grouped
     `;
     const ids = rows.map((row) => row.store_id);
+    const merchantFees = await this.merchantFeesByStore(ids, parsed.range);
     const wallets = ids.length
       ? await this.prisma.store.findMany({
           where: { id: { in: ids } },
@@ -484,6 +531,8 @@ export class AccountingReportsService {
         commission: roundMoney(num(row.commission)),
         shippingCollected: roundMoney(num(row.shipping_cost)),
         refundedAmount: roundMoney(num(row.refunded_amount)),
+        merchantFees: merchantFees.get(row.store_id)?.fees || 0,
+        caseRefunds: merchantFees.get(row.store_id)?.refunds || 0,
         pendingBalance: roundMoney(num(wallet?.pendingBalance)),
         frozenBalance: roundMoney(num(wallet?.frozenBalance)),
         availableBalance: available,
@@ -513,6 +562,8 @@ export class AccountingReportsService {
         { key: 'commission', labelAr: 'عمولة المنصة', labelEn: 'Platform commission', money: true },
         { key: 'shippingCollected', labelAr: 'شحن محصّل من العميل', labelEn: 'Shipping collected', money: true },
         { key: 'refundedAmount', labelAr: 'مسترد داخل المبيعات', labelEn: 'Refunded inside sales', money: true },
+        { key: 'merchantFees', labelAr: 'رسوم يتحملها المتجر', labelEn: 'Fees borne by the store', money: true },
+        { key: 'caseRefunds', labelAr: 'استرداد القضايا', labelEn: 'Case refunds', money: true },
         { key: 'pendingBalance', labelAr: 'محتجز', labelEn: 'Pending', money: true },
         { key: 'frozenBalance', labelAr: 'مجمّد', labelEn: 'Frozen', money: true },
         { key: 'availableBalance', labelAr: 'متاح', labelEn: 'Available', money: true },
@@ -541,6 +592,7 @@ export class AccountingReportsService {
     const withdrawn = (await this.withdrawnByStore([storeId], parsed.range)).get(storeId) || 0;
     const salesCards = sales.cards;
     const pick = (key: string) => salesCards.find((card) => card.key === key)?.value ?? 0;
+    const merchant = (await this.merchantFeesByStore([storeId], parsed.range)).get(storeId) || { fees: 0, refunds: 0 };
     return this.envelope(parsed, `كشف حساب ${store.name}`, `Statement · ${store.name}`, {
       notes: [
         {
@@ -553,9 +605,11 @@ export class AccountingReportsService {
         this.card('storeSales', 'مبيعات المتجر', 'Store sales', num(pick('grossSales'))),
         this.card('orders', 'الطلبات', 'Orders', num(pick('orderCount')), false),
         this.card('parts', 'القطع', 'Parts', num(pick('parts')), false),
-        this.card('partsValue', 'قيمة القطع', 'Part value', this.sumRows(sales.rows, 'unitPrice')),
+        this.card('partsValue', 'قيمة القطع', 'Part value', num(pick('partsValue'))),
         this.card('commission', 'عمولة المنصة', 'Platform commission', num(pick('commission'))),
         this.card('refunds', 'مسترد داخل المبيعات', 'Refunds inside sales', num(pick('refundsInside'))),
+        this.card('caseRefunds', 'استرداد قضايا المتجر', 'Store case refunds', merchant.refunds),
+        this.card('merchantFees', 'رسوم يتحملها المتجر', 'Fees borne by the store', merchant.fees),
         this.card('pending', 'محتجز حالي', 'Pending now', roundMoney(num(store.pendingBalance))),
         this.card('frozen', 'مجمّد حالي', 'Frozen now', roundMoney(num(store.frozenBalance))),
         this.card('available', 'متاح حالي', 'Available now', available),
@@ -615,6 +669,7 @@ export class AccountingReportsService {
     ]);
     const stored = roundMoney(num(allAgg._sum.commission));
     const adjusted = roundMoney(num(adjustedAgg._sum.commission));
+    const byStore = await this.commissionByStore(parsed);
     return this.envelope(parsed, 'تقرير عمولة المنصة', 'Platform commission', {
       notes: [
         {
@@ -631,7 +686,7 @@ export class AccountingReportsService {
       ],
       columns: this.paymentColumns(),
       rows: pageRows.map((row) => this.paymentRow(row)),
-      sections: [],
+      sections: [byStore],
       total,
       truncated: parsed.isExport && total > EXPORT_ROW_CAP,
     });
@@ -644,10 +699,24 @@ export class AccountingReportsService {
       ...(parsed.storeId ? { offer: { storeId: parsed.storeId } } : {}),
       ...(parsed.status === 'refunded' ? { refundedAmount: { gt: 0 } } : { status: 'SUCCESS' }),
     };
-    const [agg, total, pageRows] = await Promise.all([
+    const successWhere: Prisma.PaymentTransactionWhereInput = {
+      stripePaymentId: { not: null },
+      status: 'SUCCESS',
+      ...this.paidRange(parsed.range),
+      ...(parsed.storeId ? { offer: { storeId: parsed.storeId } } : {}),
+    };
+    const [agg, keptAgg, refundedFeeAgg, total, pageRows] = await Promise.all([
       this.prisma.paymentTransaction.aggregate({
-        where: base,
+        where: { ...successWhere },
         _sum: { totalAmount: true, gatewayFee: true, refundedAmount: true },
+      }),
+      this.prisma.paymentTransaction.aggregate({
+        where: { ...successWhere, refundedAmount: { lte: 0 } },
+        _sum: { gatewayFee: true },
+      }),
+      this.prisma.paymentTransaction.aggregate({
+        where: { ...successWhere, refundedAmount: { gt: 0 } },
+        _sum: { gatewayFee: true },
       }),
       this.prisma.paymentTransaction.count({ where: base }),
       this.prisma.paymentTransaction.findMany({
@@ -659,19 +728,24 @@ export class AccountingReportsService {
       }),
     ]);
     const gateway = roundMoney(num(agg._sum.gatewayFee));
+    const paid = roundMoney(num(agg._sum.totalAmount));
+    const refunded = roundMoney(num(agg._sum.refundedAmount));
     return this.envelope(parsed, 'تقرير رسوم Stripe', 'Stripe fee statement', {
       notes: [
         {
-          ar: 'الرسوم المعروضة محسوبة من إعدادات المنصة ومخزّنة على الدفعة. لم تُقرأ رسوم Stripe الفعلية من العملية. رسوم الاسترداد نسبة منفصلة وليست ضمن هذا السطر، وقيمتها المقروءة من Stripe غير متاحة فتظهر 0.',
-          en: 'Fees shown are the gateway amount stored from platform settings. Stripe has not been read for the actual balance-transaction fee. The refund-processing percent is separate and is not added here. Actual Stripe refund fees are unavailable, so that line is 0.',
+          ar: 'الرسوم المعروضة محسوبة من إعدادات المنصة ومخزّنة على الدفعة. لم تُقرأ رسوم Stripe الفعلية من العملية. صافي المدفوعات هو ما دفعه العميل ناقص ما استُرد له، من غير خصم رسم البوابة مرة ثانية. رسوم الاسترداد نسبة منفصلة، وقيمتها المقروءة من Stripe غير متاحة فتظهر 0.',
+          en: 'Fees shown are the gateway amount stored from platform settings. Stripe has not been read for the actual balance-transaction fee. Payments left after customer refunds do not subtract the gateway fee again. The refund-processing percent is separate, and the amount read from Stripe is unavailable, so that line is 0.',
         },
       ],
       cards: [
-        this.card('paid', 'مدفوعات عبر Stripe', 'Stripe payments', roundMoney(num(agg._sum.totalAmount))),
+        this.card('paid', 'مدفوعات عبر Stripe', 'Stripe payments', paid),
         this.card('gateway', 'رسوم البوابة المخزّنة', 'Stored gateway fee', stripeStatementGatewayFee(gateway, 0)),
+        this.card('gatewayKept', 'رسوم مخزّنة غير مرتبطة باسترداد', 'Stored fee with no refund', roundMoney(num(keptAgg._sum.gatewayFee))),
+        this.card('gatewayOnRefund', 'رسوم مخزّنة على دفعات بها استرداد', 'Stored fee on refunded payments', roundMoney(num(refundedFeeAgg._sum.gatewayFee))),
         this.card('actual', 'رسوم Stripe المقروءة من العملية', 'Stripe fee read from the charge', 0),
         this.card('stripeRefundFee', 'رسوم استرداد Stripe', 'Stripe refund fee', 0),
-        this.card('refunded', 'مسترد للعملاء', 'Refunded to customers', roundMoney(num(agg._sum.refundedAmount))),
+        this.card('refunded', 'مسترد للعملاء', 'Refunded to customers', refunded),
+        this.card('booksNet', 'صافي المدفوعات بعد استرداد العملاء', 'Payments left after customer refunds', roundMoney(paid - refunded)),
       ],
       columns: [
         ...this.paymentColumns(),
@@ -713,6 +787,7 @@ export class AccountingReportsService {
         : Promise.resolve([]),
     ]);
     const obligations = await this.obligationSection(parsed);
+    const returnShipping = await this.returnShippingTotal(parsed);
     const collectedRows = (pageRows as ShippingPayment[]).map((row) => this.shippingRow(row));
     return this.envelope(parsed, 'تقرير الشحن', 'Shipping statement', {
       notes: [
@@ -726,6 +801,7 @@ export class AccountingReportsService {
         this.card('obligationOriginal', 'أصل التزام الشركة', 'Carrier obligation original', obligations.original),
         this.card('obligationSettled', 'مسدد من الشركة', 'Settled by carrier', obligations.settled),
         this.card('obligationRemaining', 'متبقي على الشركة', 'Remaining from carrier', obligations.remaining),
+        this.card('returnShipping', 'شحن الإرجاع والاستبدال', 'Return and exchange shipping', returnShipping),
       ],
       columns: [
         { key: 'orderNumber', labelAr: 'رقم الطلب', labelEn: 'Order', link: 'order' },
@@ -1047,6 +1123,67 @@ export class AccountingReportsService {
       _sum: { amount: true },
     });
     return new Map(rows.map((row) => [String(row.storeId), roundMoney(num(row._sum.amount))]));
+  }
+
+  private async merchantFeesByStore(
+    storeIds: string[],
+    range: AdminDateRange,
+  ): Promise<Map<string, { fees: number; refunds: number }>> {
+    const map = new Map<string, { fees: number; refunds: number }>();
+    if (!storeIds.length) return map;
+    const createdAt = buildPaymentDateFilter(range);
+    const where = { storeId: { in: storeIds }, ...(createdAt ? { createdAt } : {}) };
+    const select = {
+      storeId: true,
+      gatewayFeeAmount: true,
+      refundFeeAmount: true,
+      shippingRoundtrip: true,
+      feeBearer: true,
+      shippingPayee: true,
+      finalCustomerRefundAmount: true,
+    } as const;
+    const [returns, disputes] = await Promise.all([
+      this.prisma.returnRequest.findMany({ where, select }),
+      this.prisma.dispute.findMany({ where, select }),
+    ]);
+    for (const row of [...returns, ...disputes]) {
+      const current = map.get(row.storeId) || { fees: 0, refunds: 0 };
+      const split = casePartyAmounts({
+        gatewayFeeAmount: num(row.gatewayFeeAmount),
+        refundFeeAmount: num(row.refundFeeAmount),
+        shippingRoundtrip: num(row.shippingRoundtrip),
+        feeBearer: row.feeBearer,
+        shippingPayee: row.shippingPayee,
+        adjudicationFeeAmount: 0,
+        adjudicationFeePayee: null,
+        adjudicationFeePaymentStatus: null,
+        shippingPaymentStatus: null,
+      });
+      current.fees = roundMoney(current.fees + split.merchantDeducted);
+      current.refunds = roundMoney(current.refunds + num(row.finalCustomerRefundAmount));
+      map.set(row.storeId, current);
+    }
+    return map;
+  }
+
+  private async returnShippingTotal(parsed: ReturnType<AccountingReportsService['parseQuery']>): Promise<number> {
+    const createdAt = buildPaymentDateFilter(parsed.range);
+    const carrier = parsed.carrier;
+    const where = {
+      ...(createdAt ? { createdAt } : {}),
+      ...(parsed.storeId ? { storeId: parsed.storeId } : {}),
+      ...(carrier.mode === 'named'
+        ? { order: { shipments: { some: { carrierName: { contains: carrier.value || '', mode: 'insensitive' as const } } } } }
+        : {}),
+      ...(carrier.mode === 'unspecified'
+        ? { order: { shipments: { none: { AND: [{ carrierName: { not: null } }, { NOT: { carrierName: '' } }] } } } }
+        : {}),
+    };
+    const [returns, disputes] = await Promise.all([
+      this.prisma.returnRequest.aggregate({ where, _sum: { shippingRoundtrip: true } }),
+      this.prisma.dispute.aggregate({ where, _sum: { shippingRoundtrip: true } }),
+    ]);
+    return roundMoney(num(returns._sum.shippingRoundtrip) + num(disputes._sum.shippingRoundtrip));
   }
 
   private async obligationsForStores(storeIds: string[]): Promise<Map<string, { open: number; unposted: number }>> {
