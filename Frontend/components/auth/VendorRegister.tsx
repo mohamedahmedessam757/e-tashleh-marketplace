@@ -15,6 +15,7 @@ import { otpSecondsFromMinutes } from '../../utils/otpConfig';
 import { consumeRegisterPrefill } from '../../utils/registerPrefill';
 import { useCatalogStore } from '../../stores/useCatalogStore';
 import { MultiSelectDropdown } from '../ui/MultiSelectDropdown';
+import { LegalText } from '../legal/StaticPageBody';
 import {
   mapGeolocationError,
   requestGeolocationCoords,
@@ -991,9 +992,7 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
 
               <div className="bg-white/5 rounded-2xl border border-white/10 p-6 h-[400px] overflow-y-auto text-base text-white/90 leading-relaxed scrollbar-thin scrollbar-thumb-gold-500/30 scrollbar-track-transparent">
                 <h4 className="text-xl font-bold text-white mb-4 border-b border-white/10 pb-2">{t.auth.vendor.contract.title}</h4>
-                <div className="space-y-4 font-normal whitespace-pre-wrap">
-                  {getDynamicContract()}
-                </div>
+                <LegalText content={getDynamicContract()} />
               </div>
 
               <div

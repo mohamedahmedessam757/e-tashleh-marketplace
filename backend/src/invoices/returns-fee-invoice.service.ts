@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { FinancialConfigService } from '../common/financial-config.service';
 import {
     FeeSettlementPlan,
     FeeSettlementPayer,
@@ -33,7 +34,10 @@ export interface ReturnsFeeInvoiceContext {
 export class ReturnsFeeInvoiceService {
     private readonly logger = new Logger(ReturnsFeeInvoiceService.name);
 
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly financialConfig: FinancialConfigService,
+    ) {}
 
     async ensureFromPlan(
         plan: FeeSettlementPlan,
@@ -324,10 +328,11 @@ export class ReturnsFeeInvoiceService {
                 caseRow.shippingRefund ??
                 0,
         );
+        const feeConfig = await this.financialConfig.getConfig();
         const fin = computeAdjudicationFinancials({
             orderPaidTotal: Number(payment.totalAmount || 0),
-            gatewayFeePct: Number(caseRow.gatewayFeePct ?? 5.5),
-            refundFeePct: Number(caseRow.refundFeePct ?? 1.5),
+            gatewayFeePct: Number(caseRow.gatewayFeePct ?? feeConfig.gatewayFeePercent),
+            refundFeePct: Number(caseRow.refundFeePct ?? feeConfig.refundFeePercent),
             shippingRoundtrip,
             faultParty: String(opts?.extra?.faultParty || caseRow.faultParty || 'MERCHANT'),
             finalRefundDecision: (caseRow.finalRefundDecision as any) || undefined,

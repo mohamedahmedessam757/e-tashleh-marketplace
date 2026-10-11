@@ -54,7 +54,7 @@ describe('ReturnsFeeInvoiceService.ensureFromPlan', () => {
         const prisma = {
             invoice: { findFirst, create },
         };
-        const svc = new ReturnsFeeInvoiceService(prisma as any);
+        const svc = new ReturnsFeeInvoiceService(prisma as any, { getConfig: async () => ({ gatewayFeePercent: 5.5, refundFeePercent: 1.5 }) } as any);
 
         await svc.ensureFromPlan(merchantFaultPlan(), paidCtx);
         await svc.ensureFromPlan(merchantFaultPlan(), paidCtx);
@@ -68,7 +68,7 @@ describe('ReturnsFeeInvoiceService.ensureFromPlan', () => {
         const prisma = {
             invoice: { findFirst: jest.fn().mockResolvedValue(null), create },
         };
-        const svc = new ReturnsFeeInvoiceService(prisma as any);
+        const svc = new ReturnsFeeInvoiceService(prisma as any, { getConfig: async () => ({ gatewayFeePercent: 5.5, refundFeePercent: 1.5 }) } as any);
 
         await svc.ensureFromPlan(logisticsPlan(), { ...paidCtx, adminId: null });
 
@@ -81,7 +81,7 @@ describe('ReturnsFeeInvoiceService.ensureFromPlan', () => {
             invoice: { findFirst: jest.fn().mockResolvedValue(null), create },
             $queryRaw: jest.fn().mockResolvedValue([{ generate_typed_invoice_number: 'INV-C-1' }]),
         };
-        const svc = new ReturnsFeeInvoiceService(prisma as any);
+        const svc = new ReturnsFeeInvoiceService(prisma as any, { getConfig: async () => ({ gatewayFeePercent: 5.5, refundFeePercent: 1.5 }) } as any);
 
         await svc.ensureFromPlan(logisticsPlan(), { ...paidCtx, adminId: 'admin-1' });
 
@@ -107,7 +107,7 @@ describe('ReturnsFeeInvoiceService.ensureFromPlan', () => {
             },
             store: { findUnique: jest.fn().mockResolvedValue({ ownerId: 'merchant-1' }) },
         };
-        const svc = new ReturnsFeeInvoiceService(prisma as any);
+        const svc = new ReturnsFeeInvoiceService(prisma as any, { getConfig: async () => ({ gatewayFeePercent: 5.5, refundFeePercent: 1.5 }) } as any);
         jest.spyOn(svc, 'ensureFromPlan').mockResolvedValue(undefined);
 
         await svc.issueFromCaseRow({

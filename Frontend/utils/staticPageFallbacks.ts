@@ -3,6 +3,7 @@ import { legalPrivacy } from '../data/locales/legal-privacy';
 import { common } from '../data/locales/common';
 import { customerTermsAr, customerReturnPolicyAr } from '../data/customerTerms';
 import { customerTermsEn } from '../data/customerTerms';
+import { customerTermsEnText, customerReturnPolicyEnText } from '../data/legalEnglish';
 
 type Section = { title: string; content: string | string[] };
 
@@ -45,7 +46,7 @@ export function getStaticPageFallback(slug: string): {
         titleAr: 'الشروط والأحكام',
         titleEn: 'Terms & Conditions',
         contentAr: formatSections(customerTermsAr as Section[]),
-        contentEn: formatSections(customerTermsEn as Section[]),
+        contentEn: customerTermsEnText,
       };
     }
     case 'privacy':
@@ -56,12 +57,11 @@ export function getStaticPageFallback(slug: string): {
         contentEn: formatSections(legalPrivacy.en as Section[]),
       };
     case 'return-policy': {
-      const t = pickTerms(['return', 'refund']);
       return {
         titleAr: 'سياسة الاسترجاع والاستبدال',
         titleEn: 'Return & Refund Policy',
         contentAr: formatSections(customerReturnPolicyAr as Section[]),
-        contentEn: t.en || formatSections(customerTermsEn as Section[]),
+        contentEn: customerReturnPolicyEnText,
       };
     }
     case 'payment-policy': {

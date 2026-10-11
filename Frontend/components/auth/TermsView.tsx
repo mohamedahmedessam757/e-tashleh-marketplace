@@ -4,6 +4,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { useStaticPage } from '../../hooks/useStaticPage';
 import { StaticPageBody } from '../legal/StaticPageBody';
 import { customerReturnPolicyArText } from '../../data/customerTerms';
+import { customerReturnPolicyEnText } from '../../data/legalEnglish';
 
 export const TermsView: React.FC<{ initialSection?: 'terms' | 'privacy' | 'returns', isModal?: boolean }> = ({ initialSection = 'terms', isModal = false }) => {
     const { t, language, ensureLegalContent } = useLanguage();
@@ -49,7 +50,7 @@ export const TermsView: React.FC<{ initialSection?: 'terms' | 'privacy' | 'retur
         : null;
     const returnBody = (returnApiContent && returnApiContent.length > 80)
         ? returnApiContent
-        : customerReturnPolicyArText;
+        : (isAr ? customerReturnPolicyArText : customerReturnPolicyEnText);
 
     if (initialSection === 'returns') {
         return (
@@ -63,7 +64,7 @@ export const TermsView: React.FC<{ initialSection?: 'terms' | 'privacy' | 'retur
                     </h2>
                 </div>
                 <div className={`bg-white/5 border border-white/5 rounded-xl p-6 ${isModal ? '' : 'h-[500px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-gold-500/30 scrollbar-track-white/5'}`}>
-                    <StaticPageBody content={returnBody} className="text-xs md:text-sm" />
+                    <StaticPageBody content={returnBody} />
                 </div>
             </div>
         );
@@ -85,7 +86,7 @@ export const TermsView: React.FC<{ initialSection?: 'terms' | 'privacy' | 'retur
                         <h4 className="text-base font-bold text-gold-400 mb-4">
                             {isAr ? termsPage?.titleAr || termsPage?.titleEn : termsPage?.titleEn || termsPage?.titleAr}
                         </h4>
-                        <StaticPageBody content={termsApiContent!} className="text-xs md:text-sm" />
+                        <StaticPageBody content={termsApiContent!} />
                     </div>
                 ) : (
                     t.legal.termsContent.map((item, idx) => (
@@ -134,7 +135,7 @@ export const TermsView: React.FC<{ initialSection?: 'terms' | 'privacy' | 'retur
                             <h4 className="text-base font-bold text-gold-400 mb-4">
                                 {isAr ? privacyPage?.titleAr || privacyPage?.titleEn : privacyPage?.titleEn || privacyPage?.titleAr}
                             </h4>
-                            <StaticPageBody content={privacyApiContent!} className="text-xs md:text-sm" />
+                            <StaticPageBody content={privacyApiContent!} />
                         </div>
                     ) : (
                         t.legal.privacyContent.map((item, idx) => (

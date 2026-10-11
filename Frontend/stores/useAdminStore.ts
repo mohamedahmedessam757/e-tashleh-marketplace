@@ -199,6 +199,7 @@ export interface SystemConfig {
     minCommission: number;
     gatewayFeePercent?: number;
     gatewayFeeFixedAed?: number;
+    refundFeePercent?: number;
     escrowHoldHoursCustomer?: number;
     escrowHoldHoursMerchant?: number;
     payoutDelayDaysMerchant?: number;

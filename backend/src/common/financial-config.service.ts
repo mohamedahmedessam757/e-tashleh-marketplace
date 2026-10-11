@@ -32,8 +32,10 @@ export interface FinancialConfig {
   commissionRatePercent: number;
   minCommissionAed: number;
   gatewayFeePercent: number;
-  /** Fixed AED added on top of percent (Stripe-style, e.g. 0.30). */
+  /** Fixed AED added on top of percent (Stripe-style). */
   gatewayFeeFixedAed: number;
+  /** Separate refund/return processing percent. Not the Stripe gateway fee. */
+  refundFeePercent: number;
   escrowHoldHoursCustomer: number;
   escrowHoldHoursMerchant: number;
   payoutDelayDaysMerchant: number;
@@ -106,6 +108,7 @@ const DEFAULTS: FinancialConfig = {
   minCommissionAed: 100,
   gatewayFeePercent: 5.5,
   gatewayFeeFixedAed: 0,
+  refundFeePercent: 1.5,
   escrowHoldHoursCustomer: 24,
   escrowHoldHoursMerchant: 24,
   payoutDelayDaysMerchant: 0,
@@ -160,6 +163,7 @@ export class FinancialConfigService {
         gatewayFeeFixedAed: Number(
           financial.gatewayFeeFixedAed ?? DEFAULTS.gatewayFeeFixedAed,
         ),
+        refundFeePercent: Number(financial.refundFeePercent ?? DEFAULTS.refundFeePercent),
         escrowHoldHoursCustomer: Number(
           financial.escrowHoldHoursCustomer ?? DEFAULTS.escrowHoldHoursCustomer,
         ),

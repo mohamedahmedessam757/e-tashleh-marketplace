@@ -120,6 +120,7 @@ export const AdminDisputeDetails: React.FC<AdminDisputeDetailsProps> = ({ caseId
     
     // 2026 Phase 5: Financial Adjudication States
     const [defaultGatewayFeePct, setDefaultGatewayFeePct] = useState<number>(DEFAULT_GATEWAY_FEE_PCT);
+    const [defaultRefundFeePct, setDefaultRefundFeePct] = useState<number>(DEFAULT_REFUND_FEE_PCT);
     const [gatewayFeePct, setGatewayFeePct] = useState<number>(DEFAULT_GATEWAY_FEE_PCT);
     const [refundFeePct, setRefundFeePct] = useState<number>(DEFAULT_REFUND_FEE_PCT);
     const feesAutoZeroedRef = useRef(false);
@@ -301,10 +302,10 @@ export const AdminDisputeDetails: React.FC<AdminDisputeDetailsProps> = ({ caseId
         // Leaving warranty/customer: restore the standard fee percentages
         if (faultParty !== 'WARRANTY' && faultParty !== 'CUSTOMER' && feesAutoZeroedRef.current) {
             setGatewayFeePct(defaultGatewayFeePct);
-            setRefundFeePct(DEFAULT_REFUND_FEE_PCT);
+            setRefundFeePct(defaultRefundFeePct);
             feesAutoZeroedRef.current = false;
         }
-    }, [faultParty, adminApproval, isExchangeCase, defaultGatewayFeePct]);
+    }, [faultParty, adminApproval, isExchangeCase, defaultGatewayFeePct, defaultRefundFeePct]);
 
     useEffect(() => {
         const loadGatewayFee = async () => {
@@ -319,6 +320,11 @@ export const AdminDisputeDetails: React.FC<AdminDisputeDetailsProps> = ({ caseId
                     if (Number.isFinite(pct) && pct >= 0) {
                         setDefaultGatewayFeePct(pct);
                         if (!feesAutoZeroedRef.current) setGatewayFeePct(pct);
+                    }
+                    const refundPct = Number(data.financial?.refundFeePercent);
+                    if (Number.isFinite(refundPct) && refundPct >= 0) {
+                        setDefaultRefundFeePct(refundPct);
+                        if (!feesAutoZeroedRef.current) setRefundFeePct(refundPct);
                     }
                 }
             } catch {

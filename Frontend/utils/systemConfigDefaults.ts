@@ -164,6 +164,7 @@ export function getSystemConfigDefaults(): SystemConfig {
       minCommission: 100,
       gatewayFeePercent: 5.5,
       gatewayFeeFixedAed: 0,
+      refundFeePercent: 1.5,
       disputeWithdrawalHoldEnabled: false,
       disputeWithdrawalHoldPercent: 25,
     },

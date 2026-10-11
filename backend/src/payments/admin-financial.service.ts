@@ -1217,6 +1217,13 @@ export class AdminFinancialService {
       }
       financialFields.gatewayFeeFixedAed = fixed;
     }
+    if (financialFields.refundFeePercent !== undefined) {
+      const refundPct = Number(financialFields.refundFeePercent);
+      if (!Number.isFinite(refundPct) || refundPct < 0 || refundPct > 20) {
+        throw new BadRequestException('refundFeePercent must be between 0 and 20');
+      }
+      financialFields.refundFeePercent = refundPct;
+    }
     if (financialFields.disputeWithdrawalHoldEnabled !== undefined) {
       financialFields.disputeWithdrawalHoldEnabled =
         financialFields.disputeWithdrawalHoldEnabled === true;

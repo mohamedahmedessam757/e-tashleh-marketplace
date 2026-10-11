@@ -824,8 +824,8 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
                     <p className="text-[11px] text-white/25 font-bold leading-relaxed">
                       {t.admin.systemSettings?.gatewayFeeFormulaHint ||
                         (isAr
-                          ? 'رسوم بوابة الدفع (Stripe) = (مبلغ الطلب × النسبة%) + الرسوم الثابتة — تُطبَّق على المدفوعات الجديدة فقط'
-                          : 'Stripe gateway fee = (order total × percent%) + fixed fee — applies to new payments only')}
+                          ? 'رسوم سترايب = (مبلغ الطلب × النسبة%) + الرسم الثابت. رسم الاسترداد نسبة منفصلة تُطبَّق عند الاسترداد فقط.'
+                          : 'Stripe fee = (order total × percent%) + fixed fee. The refund fee is a separate percent applied only on refunds.')}
                     </p>
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     {[
@@ -845,6 +845,14 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
                         step: 0.01,
                         decimal: true,
                       },
+                      {
+                        key: 'refundFeePercent',
+                        labelAr: 'رسم الاسترداد %',
+                        labelEn: 'Refund fee %',
+                        max: 20,
+                        step: 0.01,
+                        decimal: true,
+                      },
                       { key: 'escrowHoldHoursCustomer', labelAr: 'ساعات ضمان العميل', labelEn: 'Customer Escrow Hours', max: 168 },
                       { key: 'escrowHoldHoursMerchant', labelAr: 'ساعات ضمان التاجر', labelEn: 'Merchant Escrow Hours', max: 168 },
                       { key: 'payoutDelayDaysMerchant', labelAr: 'تأخير سحب التاجر (أيام)', labelEn: 'Merchant Payout Delay (days)', max: 30 },
@@ -861,7 +869,7 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
                           max={field.max}
                           step={field.step ?? 1}
                           disabled={!isSuperAdmin}
-                          value={formData.financial?.[field.key] ?? (field.key === 'gatewayFeePercent' ? 5.5 : field.key === 'gatewayFeeFixedAed' ? 0 : 0)}
+                          value={formData.financial?.[field.key] ?? (field.key === 'gatewayFeePercent' ? 5.5 : field.key === 'gatewayFeeFixedAed' ? 0 : field.key === 'refundFeePercent' ? 1.5 : 0)}
                           onChange={(e) => {
                             const raw = e.target.value;
                             if (field.decimal) {
