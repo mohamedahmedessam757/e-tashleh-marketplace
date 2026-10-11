@@ -5,7 +5,9 @@ import {
   distinctCount,
   netSales,
   netStoredCommission,
-  platformNetProfit,
+  overviewNetCommission,
+  overviewNetPlatformPosition,
+  overviewNetPlatformRevenue,
   shippingClassLabels,
   storeNetPosition,
   stripeStatementGatewayFee,
@@ -13,20 +15,23 @@ import {
 } from './accounting-reports.util';
 
 describe('accounting report formulas', () => {
-  it('keeps part price and customer shipping out of platform profit', () => {
-    const profit = platformNetProfit({
+  it('matches the overview platform profit and leaves the part price out', () => {
+    const input = {
       storedCommission: 250,
-      commissionRefundsInSales: 50,
       loyaltyPaid: 10,
       referralPaid: 5,
-      loyaltyReversed: 2,
       gatewayFees: 11,
-      platformReturnCosts: 4,
-    });
-    expect(profit).toBe(172);
-    const unitPrice = 1000;
-    const shippingCollected = 80;
-    expect(profit).not.toBe(roundAway(profit, unitPrice, shippingCollected));
+      shippingOnSales: 80,
+      merchantFeeIncome: 7,
+      carrierCollected: 3,
+      loyaltyReversed: 2,
+    };
+    const profit = overviewNetPlatformPosition(input);
+    expect(profit).toBe(316);
+    expect(profit).not.toBe(profit + 1000);
+    expect(overviewNetCommission(input)).toBe(224);
+    expect(overviewNetPlatformRevenue({ ...input, commissionRefundsInSales: 40 })).toBe(184);
+    expect(overviewNetPlatformRevenue({ ...input, commissionRefundsInSales: 40 })).not.toBe(profit);
   });
 
   it('subtracts the stored gateway fee once and leaves the refund fee out of Stripe', () => {
@@ -92,7 +97,3 @@ describe('accounting report formulas', () => {
     expect(shippingClassLabels('engine').ar).toBe('مكينة');
   });
 });
-
-function roundAway(profit: number, unitPrice: number, shipping: number): number {
-  return profit + unitPrice + shipping;
-}

@@ -6,9 +6,6 @@ import {
   type FinancialReportDocumentProps,
 } from '../components/dashboard/admin/reports/FinancialReportDocument';
 
-const A4_WIDTH_PT = 595.28;
-const A4_HEIGHT_PT = 841.89;
-
 async function waitForPaint(): Promise<void> {
   await new Promise<void>((resolve) => {
     requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
@@ -22,10 +19,12 @@ export async function downloadFinancialReportPdf(
 ): Promise<void> {
   const host = document.createElement('div');
   host.style.position = 'fixed';
-  host.style.left = '-10000px';
+  host.style.left = '0';
   host.style.top = '0';
+  host.style.opacity = '0';
   host.style.zIndex = '-1';
   host.style.pointerEvents = 'none';
+  host.style.background = '#ffffff';
   document.body.appendChild(host);
 
   const root = createRoot(host);
@@ -44,13 +43,16 @@ export async function downloadFinancialReportPdf(
       import('jspdf'),
     ]);
 
+    const captureWidth = Math.max(node.scrollWidth, node.offsetWidth, 794);
+    node.style.width = `${captureWidth}px`;
     const canvas = await html2canvas(node, {
       scale: 2,
       logging: false,
       useCORS: true,
       allowTaint: false,
       backgroundColor: '#ffffff',
-      windowWidth: 794,
+      width: captureWidth,
+      windowWidth: captureWidth,
       onclone: (doc) => {
         const cloned = doc.querySelector('.rpt-print-root') as HTMLElement | null;
         if (cloned) cloned.style.transform = 'none';
@@ -58,21 +60,23 @@ export async function downloadFinancialReportPdf(
     });
 
     const imgData = canvas.toDataURL('image/png', 1.0);
-    const imgWidth = A4_WIDTH_PT;
+    const landscape = captureWidth > 900;
+    const pdf = new jsPDF({ orientation: landscape ? 'landscape' : 'portrait', unit: 'pt', format: 'a4' });
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const imgWidth = pageWidth;
     const imgHeight = (canvas.height * imgWidth) / canvas.width;
-
-    const pdf = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
     let heightLeft = imgHeight;
     let position = 0;
 
     pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-    heightLeft -= A4_HEIGHT_PT;
+    heightLeft -= pageHeight;
 
     while (heightLeft > 0) {
       position = heightLeft - imgHeight;
       pdf.addPage();
       pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-      heightLeft -= A4_HEIGHT_PT;
+      heightLeft -= pageHeight;
     }
 
     pdf.save(filename.endsWith('.pdf') ? filename : `${filename}.pdf`);

@@ -37,6 +37,19 @@ const GOLD_LIGHT = '#D4AF37';
 const INK = '#111827';
 const MUTED = '#6b7280';
 
+function columnGroups(columns: string[]): string[][] {
+  const page = 6;
+  if (columns.length <= page) return [columns];
+  const lead = columns.slice(0, 1);
+  const rest = columns.slice(1);
+  const size = page - lead.length;
+  const groups: string[][] = [];
+  for (let index = 0; index < rest.length; index += size) {
+    groups.push([...lead, ...rest.slice(index, index + size)]);
+  }
+  return groups;
+}
+
 function labelFor(
   key: string,
   columnLabels: Record<string, string>,
@@ -276,55 +289,63 @@ export const FinancialReportDocument: React.FC<FinancialReportDocumentProps> = (
                 {isAr ? 'لا توجد صفوف تفصيلية' : 'No detail rows'}
               </p>
             ) : (
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11px' }}>
-                <thead>
-                  <tr>
-                    {columns.map((col) => (
-                      <th
-                        key={col}
-                        style={{
-                          background: GOLD,
-                          color: '#fff',
-                          padding: '11px 10px',
-                          textAlign: isAr ? 'right' : 'left',
-                          fontWeight: 800,
-                          border: '1px solid #a67c00',
-                        }}
-                      >
-                        {columnLabels[col] || col}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((row, idx) => (
-                    <tr key={idx} style={{ background: idx % 2 ? '#f9fafb' : '#ffffff' }}>
-                      {columns.map((col) => (
-                        <td
-                          key={col}
-                          style={{
-                            padding: '9px 10px',
-                            borderBottom: '1px solid #e5e7eb',
-                            textAlign:
-                              col === 'amount' || col.includes('Amount')
-                                ? isAr
-                                  ? 'left'
-                                  : 'right'
-                                : isAr
-                                  ? 'right'
-                                  : 'left',
-                            fontFamily:
-                              col === 'amount' || col.includes('Amount') ? 'monospace' : 'inherit',
-                            color: '#374151',
-                          }}
-                        >
-                          {formatReportCell(col, row[col], isAr, columnLabels)}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <div>
+                {columnGroups(columns).map((group, groupIndex, groups) => (
+                  <div key={group.join('-')} style={{ marginTop: groupIndex ? 16 : 0 }}>
+                    {groups.length > 1 && (
+                      <p style={{ margin: '0 0 6px', fontSize: 10, color: MUTED, fontWeight: 800 }}>
+                        {isAr ? `جزء ${groupIndex + 1} من ${groups.length}` : `Part ${groupIndex + 1} of ${groups.length}`}
+                      </p>
+                    )}
+                    <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse', fontSize: '10px' }}>
+                      <thead>
+                        <tr>
+                          {group.map((col) => (
+                            <th
+                              key={col}
+                              style={{
+                                background: GOLD,
+                                color: '#fff',
+                                padding: '11px 8px',
+                                textAlign: isAr ? 'right' : 'left',
+                                fontWeight: 800,
+                                border: '1px solid #a67c00',
+                                whiteSpace: 'normal',
+                                overflowWrap: 'anywhere',
+                              }}
+                            >
+                              {columnLabels[col] || col}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.map((row, idx) => (
+                          <tr key={idx} style={{ background: idx % 2 ? '#f9fafb' : '#ffffff' }}>
+                            {group.map((col) => (
+                              <td
+                                key={col}
+                                style={{
+                                  padding: '9px 8px',
+                                  borderBottom: '1px solid #e5e7eb',
+                                  textAlign: isAr ? 'right' : 'left',
+                                  fontFamily: col.toLowerCase().includes('amount') ? 'monospace' : 'inherit',
+                                  color: '#374151',
+                                  whiteSpace: 'normal',
+                                  overflowWrap: 'anywhere',
+                                  verticalAlign: 'top',
+                                }}
+                              >
+                                {formatReportCell(col, row[col], isAr, columnLabels)}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         </div>

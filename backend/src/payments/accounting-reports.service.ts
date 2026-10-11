@@ -9,6 +9,7 @@ import {
   AdminDateRange,
   buildAdminDateRange,
   buildPaymentDateFilter,
+  refundRecognizedWhere,
 } from './admin-financial-metrics.util';
 import { loadMerchantObligationsLedger } from './store-settlement-liabilities.util';
 import {
@@ -23,8 +24,10 @@ import {
   netSales,
   netStoredCommission,
   num,
+  overviewNetCommission,
+  overviewNetPlatformPosition,
+  overviewNetPlatformRevenue,
   platformBorneCaseCost,
-  platformNetProfit,
   roundMoney,
   sanitizeCarrier,
   shippingClassLabels,
@@ -254,7 +257,8 @@ export class AccountingReportsService {
 
   private async sales(parsed: ReturnType<AccountingReportsService['parseQuery']>): Promise<ReportPayload> {
     const gross = this.grossWhere(parsed.range, parsed.storeId);
-    const [grossAgg, cancelledAgg, byStore] = await Promise.all([
+    const storeOffer = parsed.storeId ? { offer: { storeId: parsed.storeId } } : {};
+    const [grossAgg, cancelledAgg, byStore, fullRefundsAgg, partialRefundsAgg] = await Promise.all([
       this.prisma.paymentTransaction.aggregate({
         where: gross,
         _sum: { totalAmount: true, unitPrice: true, refundedAmount: true, shippingCost: true, commission: true, gatewayFee: true },
@@ -263,17 +267,26 @@ export class AccountingReportsService {
       this.prisma.paymentTransaction.aggregate({
         where: {
           ...this.paidRange(parsed.range),
-          ...(parsed.storeId ? { offer: { storeId: parsed.storeId } } : {}),
+          ...storeOffer,
           order: { status: 'CANCELLED' },
         },
         _sum: { totalAmount: true },
         _count: { id: true },
       }),
       this.storeDistribution(parsed.range, parsed.storeId),
+      this.prisma.paymentTransaction.aggregate({
+        where: { status: 'REFUNDED', ...storeOffer, ...refundRecognizedWhere(parsed.range) },
+        _sum: { refundedAmount: true },
+      }),
+      this.prisma.paymentTransaction.aggregate({
+        where: { status: 'SUCCESS', refundedAmount: { gt: 0 }, ...storeOffer, ...refundRecognizedWhere(parsed.range) },
+        _sum: { refundedAmount: true },
+      }),
     ]);
     const distinct = await this.distinctSales(parsed.range, parsed.storeId);
     const grossSales = roundMoney(num(grossAgg._sum.totalAmount));
     const refundsInside = roundMoney(num(grossAgg._sum.refundedAmount));
+    const totalRefunds = roundMoney(num(fullRefundsAgg._sum.refundedAmount) + num(partialRefundsAgg._sum.refundedAmount));
     const detailWhere = this.salesDetailWhere(parsed);
     const total = await this.prisma.paymentTransaction.count({ where: detailWhere });
     const pageRows = await this.prisma.paymentTransaction.findMany({
@@ -299,11 +312,12 @@ export class AccountingReportsService {
         this.card('partsValue', 'قيمة القطع للمتاجر', 'Part value owed to stores', roundMoney(num(grossAgg._sum.unitPrice))),
         this.card('completed', 'المبيعات المكتملة', 'Completed sales', grossSales),
         this.card('cancelled', 'المبيعات الملغاة', 'Cancelled sales', roundMoney(num(cancelledAgg._sum.totalAmount))),
-        this.card('refundsInside', 'مبالغ مستردة داخل المبيعات', 'Refunds inside sales', refundsInside),
+        this.card('totalRefunds', 'إجمالي المبالغ المستردة', 'Total refunds', totalRefunds),
+        this.card('refundsInside', 'مسترد جزئي داخل المبيعات', 'Partial refunds inside sales', refundsInside),
         this.card('netSales', 'صافي المبيعات', 'Net sales', netSales(grossSales, refundsInside)),
-        this.card('shipping', 'الشحن المحصّل من العميل', 'Shipping collected from customer', roundMoney(num(grossAgg._sum.shippingCost))),
-        this.card('commission', 'العمولة المخزّنة', 'Stored commission', roundMoney(num(grossAgg._sum.commission))),
-        this.card('gateway', 'رسوم بوابة الدفع المخزّنة', 'Stored gateway fee', roundMoney(num(grossAgg._sum.gatewayFee))),
+        this.card('shipping', 'شحن داخل المبيعات', 'Shipping inside sales', roundMoney(num(grossAgg._sum.shippingCost))),
+        this.card('commission', 'إجمالي عمولات المنصة', 'Platform commissions', roundMoney(num(grossAgg._sum.commission))),
+        this.card('gateway', 'رسوم بوابة الدفع', 'Payment gateway fees', roundMoney(num(grossAgg._sum.gatewayFee))),
       ],
       columns,
       rows: pageRows.map((row) => this.paymentRow(row)),
@@ -655,9 +669,25 @@ export class AccountingReportsService {
     const where = this.grossWhere(parsed.range, parsed.storeId);
     const adjustedWhere: Prisma.PaymentTransactionWhereInput = { ...where, refundedAmount: { gt: 0 } };
     const detailWhere = parsed.status === 'adjusted' ? adjustedWhere : where;
-    const [allAgg, adjustedAgg, total, pageRows] = await Promise.all([
-      this.prisma.paymentTransaction.aggregate({ where, _sum: { commission: true } }),
+    const createdAt = buildPaymentDateFilter(parsed.range);
+    const walletDate = createdAt ? { createdAt } : {};
+    const storeOffer = parsed.storeId ? { offer: { storeId: parsed.storeId } } : {};
+    const paymentStore = parsed.storeId ? { payment: { offer: { storeId: parsed.storeId } } } : {};
+    const [allAgg, adjustedAgg, refundedCommissionAgg, loyaltyAgg, referralAgg, total, pageRows] = await Promise.all([
+      this.prisma.paymentTransaction.aggregate({ where, _sum: { commission: true, gatewayFee: true } }),
       this.prisma.paymentTransaction.aggregate({ where: adjustedWhere, _sum: { commission: true } }),
+      this.prisma.paymentTransaction.aggregate({
+        where: { refundedAmount: { gt: 0 }, ...storeOffer, ...refundRecognizedWhere(parsed.range) },
+        _sum: { commission: true },
+      }),
+      this.prisma.walletTransaction.aggregate({
+        where: { role: 'CUSTOMER', type: 'CREDIT', transactionType: 'ORDER_PROFIT', ...walletDate, ...paymentStore },
+        _sum: { amount: true },
+      }),
+      this.prisma.walletTransaction.aggregate({
+        where: { type: 'CREDIT', transactionType: 'REFERRAL_PROFIT', ...walletDate, ...paymentStore },
+        _sum: { amount: true },
+      }),
       this.prisma.paymentTransaction.count({ where: detailWhere }),
       this.prisma.paymentTransaction.findMany({
         where: detailWhere,
@@ -669,20 +699,27 @@ export class AccountingReportsService {
     ]);
     const stored = roundMoney(num(allAgg._sum.commission));
     const adjusted = roundMoney(num(adjustedAgg._sum.commission));
+    const refundedCommission = roundMoney(num(refundedCommissionAgg._sum.commission));
+    const loyaltyPaid = roundMoney(num(loyaltyAgg._sum.amount));
+    const referralPaid = roundMoney(num(referralAgg._sum.amount));
+    const gateway = roundMoney(num(allAgg._sum.gatewayFee));
     const byStore = await this.commissionByStore(parsed);
     return this.envelope(parsed, 'تقرير عمولة المنصة', 'Platform commission', {
       notes: [
         {
-          ar: `النسبة الحالية للعرض فقط: ${config.commissionRatePercent}% وبحد أدنى ${config.minCommissionAed} درهم. مبلغ كل صف هو العمولة المخزّنة وقت الدفع.`,
-          en: `Current rate is for display only: ${config.commissionRatePercent}% with a minimum of ${config.minCommissionAed} AED. Each row uses the commission stored at payment time.`,
+          ar: `النسبة الحالية للعرض فقط: ${config.commissionRatePercent}% وبحد أدنى ${config.minCommissionAed} درهم. إجمالي العمولات ورسوم البوابة والربح الصافي هي نفس أرقام النظرة العامة لنفس الفترة. العمولة المستردة بالكامل تُحسب بتاريخ الاسترداد.`,
+          en: `The current rate is for display only: ${config.commissionRatePercent}% with a minimum of ${config.minCommissionAed} AED. Commission, gateway fees, and net profit use the same figures as the overview for the same period. Fully refunded commission is dated on the refund.`,
         },
       ],
       cards: [
         this.card('rate', 'النسبة الحالية للعرض', 'Current rate (display)', config.commissionRatePercent, false),
-        this.card('stored', 'إجمالي العمولة المخزّنة', 'Stored commission', stored),
-        this.card('collected', 'العمولة المحصّلة', 'Collected commission', stored),
-        this.card('adjusted', 'عمولة عُدّلت بسبب استرداد داخل المبيعات', 'Commission adjusted inside sales', adjusted),
-        this.card('net', 'صافي العمولة', 'Net commission', netStoredCommission(stored, adjusted)),
+        this.card('stored', 'إجمالي عمولات المنصة', 'Platform commissions', stored),
+        this.card('refunded', 'إجمالي العمولات المستردة', 'Commission refunds', refundedCommission),
+        this.card('adjusted', 'عمولة الاسترداد داخل المبيعات', 'Commission refunded inside sales', adjusted),
+        this.card('loyaltyReferral', 'إجمالي مصروف الولاء والإحالة', 'Loyalty and referral expense', roundMoney(loyaltyPaid + referralPaid)),
+        this.card('gateway', 'رسوم بوابة الدفع', 'Payment gateway fees', gateway),
+        this.card('netCommission', 'الربح الصافي الحقيقي', 'Net profit', overviewNetCommission({ storedCommission: stored, loyaltyPaid, referralPaid, gatewayFees: gateway })),
+        this.card('netRevenue', 'صافي إيرادات المنصة', 'Net platform revenue', overviewNetPlatformRevenue({ storedCommission: stored, loyaltyPaid, referralPaid, commissionRefundsInSales: adjusted, gatewayFees: gateway })),
       ],
       columns: this.paymentColumns(),
       rows: pageRows.map((row) => this.paymentRow(row)),
@@ -705,7 +742,8 @@ export class AccountingReportsService {
       ...this.paidRange(parsed.range),
       ...(parsed.storeId ? { offer: { storeId: parsed.storeId } } : {}),
     };
-    const [agg, keptAgg, refundedFeeAgg, total, pageRows] = await Promise.all([
+    const createdAt = buildPaymentDateFilter(parsed.range);
+    const [agg, keptAgg, refundedFeeAgg, overviewGatewayAgg, adjudicationAgg, total, pageRows] = await Promise.all([
       this.prisma.paymentTransaction.aggregate({
         where: { ...successWhere },
         _sum: { totalAmount: true, gatewayFee: true, refundedAmount: true },
@@ -718,6 +756,20 @@ export class AccountingReportsService {
         where: { ...successWhere, refundedAmount: { gt: 0 } },
         _sum: { gatewayFee: true },
       }),
+      this.prisma.paymentTransaction.aggregate({
+        where: this.grossWhere(parsed.range, parsed.storeId),
+        _sum: { gatewayFee: true },
+      }),
+      this.prisma.walletTransaction.aggregate({
+        where: {
+          role: 'ADMIN',
+          type: 'CREDIT',
+          transactionType: 'PLATFORM_FEE_RETENTION',
+          ...(createdAt ? { createdAt } : {}),
+          ...(parsed.storeId ? { payment: { offer: { storeId: parsed.storeId } } } : {}),
+        },
+        _sum: { amount: true },
+      }),
       this.prisma.paymentTransaction.count({ where: base }),
       this.prisma.paymentTransaction.findMany({
         where: base,
@@ -728,6 +780,8 @@ export class AccountingReportsService {
       }),
     ]);
     const gateway = roundMoney(num(agg._sum.gatewayFee));
+    const paymentGateway = roundMoney(num(overviewGatewayAgg._sum.gatewayFee));
+    const adjudication = roundMoney(num(adjudicationAgg._sum.amount));
     const paid = roundMoney(num(agg._sum.totalAmount));
     const refunded = roundMoney(num(agg._sum.refundedAmount));
     return this.envelope(parsed, 'تقرير رسوم Stripe', 'Stripe fee statement', {
@@ -738,8 +792,11 @@ export class AccountingReportsService {
         },
       ],
       cards: [
+        this.card('paymentGateway', 'رسوم بوابة الدفع', 'Payment gateway fees', paymentGateway),
+        this.card('gatewayFees', 'رسوم البوابة', 'Gateway fees', roundMoney(paymentGateway + adjudication)),
+        this.card('adjudication', 'رسوم الحكم والاسترداد المحتجزة', 'Held adjudication fees', adjudication),
         this.card('paid', 'مدفوعات عبر Stripe', 'Stripe payments', paid),
-        this.card('gateway', 'رسوم البوابة المخزّنة', 'Stored gateway fee', stripeStatementGatewayFee(gateway, 0)),
+        this.card('gateway', 'رسوم عمليات Stripe المخزّنة', 'Stored Stripe-linked fee', stripeStatementGatewayFee(gateway, 0)),
         this.card('gatewayKept', 'رسوم مخزّنة غير مرتبطة باسترداد', 'Stored fee with no refund', roundMoney(num(keptAgg._sum.gatewayFee))),
         this.card('gatewayOnRefund', 'رسوم مخزّنة على دفعات بها استرداد', 'Stored fee on refunded payments', roundMoney(num(refundedFeeAgg._sum.gatewayFee))),
         this.card('actual', 'رسوم Stripe المقروءة من العملية', 'Stripe fee read from the charge', 0),
@@ -792,11 +849,12 @@ export class AccountingReportsService {
     return this.envelope(parsed, 'تقرير الشحن', 'Shipping statement', {
       notes: [
         {
-          ar: 'المبلغ المحصّل من العميل ليس دينًا لشركة الشحن. لا يوجد دفتر أجرة ذهاب مستحقة للشركة. المستحق على الشركة يظهر فقط في التزامات خطأ شركة الشحن.',
-          en: 'Amount collected from the customer is not a payable to the carrier. There is no outbound freight payable ledger. The carrier owes the platform only on shipping-company fault obligations.',
+          ar: 'بطاقة «رسوم الشحن المستحقة لشركة الشحن» هي نفس رقم النظرة العامة لهذه الفترة: شحن الطلبات غير الملغاة زائد شحن التزامات شركة الشحن. لا تضيقها تصفية الشركة أو المتجر. المبلغ المحصّل من العميل سطر منفصل وليس دينًا جديدًا.',
+          en: 'The card “Shipping owed to the carrier” is the same overview figure for this period: shipping on non-cancelled orders plus shipping on carrier obligations. A carrier or store filter does not narrow it. Amount collected from the customer is a separate line and is not a new payable.',
         },
       ],
       cards: [
+        this.card('overviewShipping', 'رسوم الشحن المستحقة لشركة الشحن', 'Shipping owed to the carrier', await this.overviewShipping(parsed)),
         this.card('collected', 'محصّل من العميل', 'Collected from customer', roundMoney(num(agg._sum.shippingCost))),
         this.card('obligationOriginal', 'أصل التزام الشركة', 'Carrier obligation original', obligations.original),
         this.card('obligationSettled', 'مسدد من الشركة', 'Settled by carrier', obligations.settled),
@@ -820,25 +878,26 @@ export class AccountingReportsService {
 
   private async loyalty(parsed: ReturnType<AccountingReportsService['parseQuery']>): Promise<ReportPayload> {
     const createdAt = buildPaymentDateFilter(parsed.range);
-    const base = { role: 'CUSTOMER' as const, ...(createdAt ? { createdAt } : {}) };
+    const loyaltyBase = { role: 'CUSTOMER' as const, ...(createdAt ? { createdAt } : {}) };
+    const referralBase = createdAt ? { createdAt } : {};
     const [loyaltyCredit, loyaltyDebit, referralCredit, referralDebit, points, loyaltyRows, referralRows] = await Promise.all([
       this.prisma.walletTransaction.aggregate({
-        where: { ...base, type: 'CREDIT', transactionType: 'ORDER_PROFIT' },
+        where: { ...loyaltyBase, type: 'CREDIT', transactionType: 'ORDER_PROFIT' },
         _sum: { amount: true },
         _count: { id: true },
       }),
       this.prisma.walletTransaction.aggregate({
-        where: { ...base, type: 'DEBIT', transactionType: 'ORDER_PROFIT' },
+        where: { ...loyaltyBase, type: 'DEBIT', transactionType: 'ORDER_PROFIT' },
         _sum: { amount: true },
         _count: { id: true },
       }),
       this.prisma.walletTransaction.aggregate({
-        where: { ...base, type: 'CREDIT', transactionType: 'REFERRAL_PROFIT' },
+        where: { ...referralBase, type: 'CREDIT', transactionType: 'REFERRAL_PROFIT' },
         _sum: { amount: true },
         _count: { id: true },
       }),
       this.prisma.walletTransaction.aggregate({
-        where: { ...base, type: 'DEBIT', transactionType: 'REFERRAL_PROFIT' },
+        where: { ...referralBase, type: 'DEBIT', transactionType: 'REFERRAL_PROFIT' },
         _sum: { amount: true },
         _count: { id: true },
       }),
@@ -846,7 +905,7 @@ export class AccountingReportsService {
       parsed.status === 'referral'
         ? Promise.resolve([])
         : this.prisma.walletTransaction.findMany({
-        where: { ...base, transactionType: 'ORDER_PROFIT' },
+        where: { ...loyaltyBase, transactionType: 'ORDER_PROFIT' },
         orderBy: { createdAt: 'desc' },
         skip: (parsed.page - 1) * parsed.pageSize,
         take: parsed.pageSize,
@@ -855,7 +914,7 @@ export class AccountingReportsService {
       parsed.status === 'loyalty'
         ? Promise.resolve([])
         : this.prisma.walletTransaction.findMany({
-        where: { ...base, transactionType: 'REFERRAL_PROFIT' },
+        where: { ...referralBase, transactionType: 'REFERRAL_PROFIT' },
         orderBy: { createdAt: 'desc' },
         skip: (parsed.page - 1) * parsed.pageSize,
         take: parsed.pageSize,
@@ -892,12 +951,13 @@ export class AccountingReportsService {
         },
       ],
       cards: [
-        this.card('loyaltyGranted', 'كاش باك ممنوح', 'Loyalty cashback granted', roundMoney(num(loyaltyCredit._sum.amount))),
+        this.card('loyaltyGranted', 'كاش باك الولاء المدفوع', 'Loyalty cashback paid', roundMoney(num(loyaltyCredit._sum.amount))),
         this.card('loyaltyCount', 'حركات الولاء الدائنة', 'Loyalty credits', loyaltyCredit._count.id, false),
         this.card('loyaltyReversed', 'ولاء ملغى', 'Loyalty reversed', roundMoney(num(loyaltyDebit._sum.amount))),
         this.card('points', 'النقاط القائمة (بلا درهم)', 'Outstanding points (no AED value)', Number(points._sum.loyaltyPoints || 0), false),
         this.card('referrals', 'إحالات ناجحة', 'Successful referrals', referralCredit._count.id, false),
-        this.card('referralPaid', 'مكافآت الإحالة', 'Referral rewards', roundMoney(num(referralCredit._sum.amount))),
+        this.card('referralPaid', 'مدفوعات الإحالات', 'Referral payouts', roundMoney(num(referralCredit._sum.amount))),
+        this.card('loyaltyReferral', 'إجمالي مصروف الولاء والإحالة', 'Loyalty and referral expense', roundMoney(num(loyaltyCredit._sum.amount) + num(referralCredit._sum.amount))),
         this.card('referralReversed', 'إحالات ملغاة', 'Referrals reversed', roundMoney(num(referralDebit._sum.amount))),
       ],
       columns,
@@ -920,22 +980,43 @@ export class AccountingReportsService {
     const gross = this.grossWhere(parsed.range, parsed.storeId);
     const createdAt = buildPaymentDateFilter(parsed.range);
     const walletDate = createdAt ? { createdAt } : {};
-    const [commissionAgg, adjustedAgg, loyaltyCredit, loyaltyDebit, referralCredit, adjustments, returnRows, disputeRows] = await Promise.all([
-      this.prisma.paymentTransaction.aggregate({ where: gross, _sum: { commission: true, gatewayFee: true } }),
+    const paymentStore = parsed.storeId ? { payment: { offer: { storeId: parsed.storeId } } } : {};
+    const [commissionAgg, adjustedAgg, loyaltyCredit, loyaltyDebit, referralCredit, merchantFees, carrierCollected, adjustments, returnRows, disputeRows] = await Promise.all([
+      this.prisma.paymentTransaction.aggregate({ where: gross, _sum: { commission: true, gatewayFee: true, shippingCost: true } }),
       this.prisma.paymentTransaction.aggregate({
         where: { ...gross, refundedAmount: { gt: 0 } },
         _sum: { commission: true },
       }),
       this.prisma.walletTransaction.aggregate({
-        where: { role: 'CUSTOMER', type: 'CREDIT', transactionType: 'ORDER_PROFIT', ...walletDate },
+        where: { role: 'CUSTOMER', type: 'CREDIT', transactionType: 'ORDER_PROFIT', ...walletDate, ...paymentStore },
         _sum: { amount: true },
       }),
       this.prisma.walletTransaction.aggregate({
-        where: { role: 'CUSTOMER', type: 'DEBIT', transactionType: 'ORDER_PROFIT', ...walletDate },
+        where: { role: 'CUSTOMER', type: 'DEBIT', transactionType: 'ORDER_PROFIT', ...walletDate, ...paymentStore },
         _sum: { amount: true },
       }),
       this.prisma.walletTransaction.aggregate({
-        where: { role: 'CUSTOMER', type: 'CREDIT', transactionType: 'REFERRAL_PROFIT', ...walletDate },
+        where: { type: 'CREDIT', transactionType: 'REFERRAL_PROFIT', ...walletDate, ...paymentStore },
+        _sum: { amount: true },
+      }),
+      this.prisma.walletTransaction.aggregate({
+        where: {
+          role: 'VENDOR',
+          type: 'DEBIT',
+          transactionType: { in: ['ADJUDICATION_FEE', 'SHIPPING_FEE', 'PENALTY'] },
+          ...walletDate,
+          ...paymentStore,
+        },
+        _sum: { amount: true },
+      }),
+      this.prisma.walletTransaction.aggregate({
+        where: {
+          role: 'SHIPPING_COMPANY',
+          type: 'DEBIT',
+          transactionType: 'SHIPPING_COMPANY_SETTLEMENT',
+          ...walletDate,
+          ...paymentStore,
+        },
         _sum: { amount: true },
       }),
       this.prisma.financialAdjustment.aggregate({
@@ -955,42 +1036,53 @@ export class AccountingReportsService {
     const stored = roundMoney(num(commissionAgg._sum.commission));
     const adjusted = roundMoney(num(adjustedAgg._sum.commission));
     const gateway = roundMoney(num(commissionAgg._sum.gatewayFee));
+    const shippingOnSales = roundMoney(num(commissionAgg._sum.shippingCost));
     const loyaltyPaid = roundMoney(num(loyaltyCredit._sum.amount));
     const loyaltyReversed = roundMoney(num(loyaltyDebit._sum.amount));
     const referralPaid = roundMoney(num(referralCredit._sum.amount));
+    const merchantFeeIncome = roundMoney(num(merchantFees._sum.amount));
+    const carrierPaid = roundMoney(num(carrierCollected._sum.amount));
     const platformReturnCosts = roundMoney(
       [...returnRows, ...disputeRows].reduce((sum, row) => sum + platformBorneCaseCost(this.caseInput(row)), 0),
     );
     const manual = roundMoney(num(adjustments._sum.amount));
-    const net = platformNetProfit({
-      storedCommission: stored,
-      commissionRefundsInSales: adjusted,
-      loyaltyPaid,
-      referralPaid,
+    const shared = { storedCommission: stored, loyaltyPaid, referralPaid, gatewayFees: gateway };
+    const net = overviewNetPlatformPosition({
+      ...shared,
+      shippingOnSales,
+      merchantFeeIncome,
+      carrierCollected: carrierPaid,
       loyaltyReversed,
-      gatewayFees: gateway,
-      platformReturnCosts,
     });
+    const netRevenue = overviewNetPlatformRevenue({ ...shared, commissionRefundsInSales: adjusted });
     const lines: Array<{ key: string; labelAr: string; labelEn: string; amount: number; treatmentAr: string; treatmentEn: string }> = [
-      { key: 'commission', labelAr: 'عمولة مخزّنة', labelEn: 'Stored commission', amount: stored, treatmentAr: 'إيراد', treatmentEn: 'Revenue' },
-      { key: 'adjusted', labelAr: 'عمولة عُدّلت داخل المبيعات', labelEn: 'Commission adjusted inside sales', amount: adjusted, treatmentAr: 'خصم', treatmentEn: 'Deduction' },
-      { key: 'loyalty', labelAr: 'كاش باك الولاء', labelEn: 'Loyalty cashback', amount: loyaltyPaid, treatmentAr: 'خصم', treatmentEn: 'Deduction' },
-      { key: 'referral', labelAr: 'مكافآت الإحالة', labelEn: 'Referral rewards', amount: referralPaid, treatmentAr: 'خصم', treatmentEn: 'Deduction' },
-      { key: 'loyaltyReversed', labelAr: 'عكس الولاء', labelEn: 'Loyalty reversed', amount: loyaltyReversed, treatmentAr: 'إضافة', treatmentEn: 'Add back' },
-      { key: 'gateway', labelAr: 'رسوم البوابة المخزّنة', labelEn: 'Stored gateway fee', amount: gateway, treatmentAr: 'خصم مرة واحدة', treatmentEn: 'Deducted once' },
-      { key: 'returns', labelAr: 'إرجاع وضمان تتحمله المنصة', labelEn: 'Returns and warranty borne by the platform', amount: platformReturnCosts, treatmentAr: 'خصم', treatmentEn: 'Deduction' },
-      { key: 'subscription', labelAr: 'اشتراك المتاجر', labelEn: 'Store subscriptions', amount: 0, treatmentAr: 'غير مفعّل — خارج المعادلة', treatmentEn: 'Not enabled — outside the formula' },
-      { key: 'manual', labelAr: 'تسويات يدوية', labelEn: 'Manual adjustments', amount: manual, treatmentAr: 'عرض فقط — خارج المعادلة', treatmentEn: 'Display only — outside the formula' },
-      { key: 'net', labelAr: 'صافي ربح المنصة', labelEn: 'Platform net result', amount: net, treatmentAr: 'النتيجة', treatmentEn: 'Result' },
+      { key: 'commission', labelAr: 'إجمالي عمولات المنصة', labelEn: 'Platform commissions', amount: stored, treatmentAr: 'يُضاف', treatmentEn: 'Added' },
+      { key: 'loyalty', labelAr: 'كاش باك الولاء المدفوع', labelEn: 'Loyalty cashback paid', amount: loyaltyPaid, treatmentAr: 'يُخصم', treatmentEn: 'Subtracted' },
+      { key: 'referral', labelAr: 'مدفوعات الإحالات', labelEn: 'Referral payouts', amount: referralPaid, treatmentAr: 'يُخصم', treatmentEn: 'Subtracted' },
+      { key: 'gateway', labelAr: 'رسوم بوابة الدفع', labelEn: 'Payment gateway fees', amount: gateway, treatmentAr: 'تُخصم مرة واحدة', treatmentEn: 'Subtracted once' },
+      { key: 'shipping', labelAr: 'شحن الدفعات الباقية', labelEn: 'Shipping on remaining payments', amount: shippingOnSales, treatmentAr: 'يُضاف كما في النظرة العامة', treatmentEn: 'Added, same as the overview' },
+      { key: 'merchantFees', labelAr: 'رسوم محصّلة من التاجر', labelEn: 'Fees collected from the merchant', amount: merchantFeeIncome, treatmentAr: 'يُضاف', treatmentEn: 'Added' },
+      { key: 'carrier', labelAr: 'ما سددته شركة الشحن', labelEn: 'Collected from the carrier', amount: carrierPaid, treatmentAr: 'يُضاف', treatmentEn: 'Added' },
+      { key: 'loyaltyReversed', labelAr: 'ولاء رجع للمنصة', labelEn: 'Loyalty returned to the platform', amount: loyaltyReversed, treatmentAr: 'يُضاف', treatmentEn: 'Added' },
+      { key: 'net', labelAr: 'صافي ربح المنصة', labelEn: 'Platform net profit', amount: net, treatmentAr: 'نفس بطاقة النظرة العامة', treatmentEn: 'Same as the overview card' },
+      { key: 'adjusted', labelAr: 'عمولة الاسترداد داخل المبيعات', labelEn: 'Commission refunded inside sales', amount: adjusted, treatmentAr: 'تُخصم من صافي الإيرادات فقط', treatmentEn: 'Subtracted from net revenue only' },
+      { key: 'netRevenue', labelAr: 'صافي إيرادات المنصة', labelEn: 'Net platform revenue', amount: netRevenue, treatmentAr: 'نفس بطاقة النظرة العامة', treatmentEn: 'Same as the overview card' },
+      { key: 'returns', labelAr: 'إرجاع وضمان تتحمله المنصة', labelEn: 'Returns and warranty borne by the platform', amount: platformReturnCosts, treatmentAr: 'خارج الرقمين — تفاصيل الإرجاع', treatmentEn: 'Outside both figures — see returns' },
+      { key: 'subscription', labelAr: 'اشتراك المتاجر', labelEn: 'Store subscriptions', amount: 0, treatmentAr: 'غير مفعّل', treatmentEn: 'Not enabled' },
+      { key: 'manual', labelAr: 'تسويات يدوية', labelEn: 'Manual adjustments', amount: manual, treatmentAr: 'عرض فقط', treatmentEn: 'Display only' },
     ];
-    return this.envelope(parsed, 'صافي ربح المنصة', 'Platform net result', {
+    return this.envelope(parsed, 'صافي ربح المنصة', 'Platform net profit', {
       notes: [
         {
-          ar: 'سعر القطع المستحق للمتجر ليس إيرادًا للمنصة. الشحن الذي دفعه العميل لا يُحسب ربحًا ولا تكلفة. رسوم البوابة تُخصم مرة واحدة.',
-          en: 'The part price owed to the store is not platform revenue. Shipping paid by the customer is neither profit nor a platform cost. The gateway fee is deducted once.',
+          ar: 'صافي ربح المنصة هنا هو نفس بطاقة النظرة العامة لنفس الفترة: العمولة ناقص الولاء والإحالة ورسوم البوابة، ثم يُضاف شحن الدفعات الباقية ورسوم التاجر وما سددته شركة الشحن والولاء الراجع. سعر القطعة غير داخل الرقم. صافي إيرادات المنصة بطاقة ثانية ولا يُضاف إليها الشحن.',
+          en: 'Platform net profit here is the same overview card for the same period: commission minus loyalty, referrals, and the gateway fee, plus shipping on the remaining payments, merchant fees, carrier collections, and loyalty that came back. The part price is not inside the figure. Net platform revenue is the second overview card and does not add shipping.',
         },
       ],
-      cards: [this.card('net', 'صافي ربح المنصة', 'Platform net result', net)],
+      cards: [
+        this.card('net', 'صافي ربح المنصة', 'Platform net profit', net),
+        this.card('netRevenue', 'صافي إيرادات المنصة', 'Net platform revenue', netRevenue),
+        this.card('netCommission', 'الربح الصافي الحقيقي', 'Net profit', overviewNetCommission(shared)),
+      ],
       columns: [
         { key: 'labelAr', labelAr: 'البند', labelEn: 'Line' },
         { key: 'amount', labelAr: 'المبلغ', labelEn: 'Amount', money: true },
@@ -1164,6 +1256,26 @@ export class AccountingReportsService {
       map.set(row.storeId, current);
     }
     return map;
+  }
+
+  private async overviewShipping(parsed: ReturnType<AccountingReportsService['parseQuery']>): Promise<number> {
+    const createdAt = buildPaymentDateFilter(parsed.range);
+    const [outbound, obligations] = await Promise.all([
+      this.prisma.paymentTransaction.aggregate({
+        where: {
+          status: 'SUCCESS',
+          shippingCost: { gt: 0 },
+          order: { status: { not: 'CANCELLED' } },
+          ...this.paidRange(parsed.range),
+        },
+        _sum: { shippingCost: true },
+      }),
+      this.prisma.shippingCompanyObligation.aggregate({
+        where: createdAt ? { createdAt } : {},
+        _sum: { shippingAmount: true },
+      }),
+    ]);
+    return roundMoney(num(outbound._sum.shippingCost) + num(obligations._sum.shippingAmount));
   }
 
   private async returnShippingTotal(parsed: ReturnType<AccountingReportsService['parseQuery']>): Promise<number> {

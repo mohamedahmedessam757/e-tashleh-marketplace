@@ -156,6 +156,8 @@ export const AdminAccountingReports: React.FC<{
 
   const fetchAccountingReport = useAdminStore((s) => s.fetchAccountingReport);
   const exportAccountingReport = useAdminStore((s) => s.exportAccountingReport);
+  const financialFilters = useAdminStore((s) => s.financialFilters);
+  const setFinancialFilters = useAdminStore((s) => s.setFinancialFilters);
   const fetchAllStores = useAdminStore((s) => s.fetchAllStores);
   const stores = useAdminStore((s) => s.stores);
   const currentAdmin = useAdminStore((s) => s.currentAdmin);
@@ -165,16 +167,16 @@ export const AdminAccountingReports: React.FC<{
     canPerform('billing', 'EXPORT_REPORTS') ||
     currentAdmin?.role === 'SUPER_ADMIN';
 
-  const initial = presetRange('month');
   const [reportId, setReportId] = useState<ReportId>('sales');
-  const [from, setFrom] = useState(initial.from);
-  const [to, setTo] = useState(initial.to);
+  const from = financialFilters.startDate || '';
+  const to = financialFilters.endDate || '';
   const [storeId, setStoreId] = useState('');
   const [carrier, setCarrier] = useState('');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   const [report, setReport] = useState<AccountingReportPayload | null>(null);
   const [loading, setLoading] = useState(false);
+  const [exporting, setExporting] = useState<'pdf' | 'xlsx' | 'csv' | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -187,12 +189,17 @@ export const AdminAccountingReports: React.FC<{
   }, [reportId]);
 
   const params = useMemo(() => {
-    const query: Record<string, string> = { from, to, page: String(page), lang: isAr ? 'ar' : 'en' };
+    const query: Record<string, string> = { page: String(page), lang: isAr ? 'ar' : 'en' };
+    if (from) query.from = from;
+    if (to) query.to = to;
+    if (!from && !to && (financialFilters.period === 'monthly' || financialFilters.period === 'quarterly' || financialFilters.period === 'yearly')) {
+      query.period = financialFilters.period;
+    }
     if (storeId) query.storeId = storeId;
     if (carrier) query.carrier = carrier;
     if (status) query.status = status;
     return query;
-  }, [from, to, page, storeId, carrier, status, isAr]);
+  }, [from, to, page, storeId, carrier, status, isAr, financialFilters.period]);
 
   const load = useCallback(async () => {
     if (reportId === 'store-statement' && !storeId) {
@@ -267,6 +274,29 @@ export const AdminAccountingReports: React.FC<{
     </div>
   );
 
+  const setRange = (nextFrom: string, nextTo: string) => {
+    setFinancialFilters({ startDate: nextFrom, endDate: nextTo, period: '' });
+    setPage(1);
+  };
+
+  const runExport = async (format: 'pdf' | 'xlsx' | 'csv') => {
+    if (!report || exporting) return;
+    setExporting(format);
+    setError('');
+    try {
+      if (format === 'pdf') {
+        const full = await fetchAccountingReport(reportId, { ...params, full: '1' });
+        await downloadAccountingReportPdf(full, isAr);
+      } else {
+        await exportAccountingReport(reportId, format, params);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error');
+    } finally {
+      setExporting(null);
+    }
+  };
+
   const pages = Math.max(1, Math.ceil((report?.total || 0) / (report?.pageSize || 50)));
 
   return (
@@ -284,15 +314,22 @@ export const AdminAccountingReports: React.FC<{
           </div>
           {canExport && report && (
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => exportAccountingReport(reportId, 'xlsx', params)} className="px-3 py-2 rounded-xl bg-gold-500/10 border border-gold-500/20 text-gold-400 text-[10px] font-black uppercase">
-                <FileSpreadsheet className="inline w-3.5 h-3.5 me-1" />{t.excel}
-              </button>
-              <button type="button" onClick={() => downloadAccountingReportPdf(report, isAr)} className="px-3 py-2 rounded-xl bg-gold-500/10 border border-gold-500/20 text-gold-400 text-[10px] font-black uppercase">
-                <Download className="inline w-3.5 h-3.5 me-1" />{t.pdf}
-              </button>
-              <button type="button" onClick={() => exportAccountingReport(reportId, 'csv', params)} className="px-3 py-2 rounded-xl bg-gold-500/10 border border-gold-500/20 text-gold-400 text-[10px] font-black uppercase">
-                {t.csv}
-              </button>
+              {([
+                ['xlsx', t.excel, FileSpreadsheet],
+                ['pdf', t.pdf, Download],
+                ['csv', t.csv, Download],
+              ] as const).map(([format, label, Icon]) => (
+                <button
+                  key={format}
+                  type="button"
+                  disabled={!!exporting}
+                  onClick={() => runExport(format)}
+                  className="px-3 py-2 rounded-xl bg-gold-500/10 border border-gold-500/20 text-gold-400 text-[10px] font-black uppercase inline-flex items-center disabled:opacity-50"
+                >
+                  {exporting === format ? <Loader2 className="w-3.5 h-3.5 me-1 animate-spin" /> : <Icon className="w-3.5 h-3.5 me-1" />}
+                  {exporting === format ? (isAr ? 'جاري التجهيز' : 'Preparing') : label}
+                </button>
+              ))}
             </div>
           )}
         </div>
@@ -318,11 +355,11 @@ export const AdminAccountingReports: React.FC<{
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
           <label className="text-xs font-bold text-white/50">
             {t.from}
-            <input type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(1); }} className="mt-1 w-full bg-black/30 border border-white/10 rounded-xl px-3 py-2 text-white text-xs font-mono" />
+            <input type="date" value={from} onChange={(e) => setRange(e.target.value, to)} className="mt-1 w-full bg-black/30 border border-white/10 rounded-xl px-3 py-2 text-white text-xs font-mono" />
           </label>
           <label className="text-xs font-bold text-white/50">
             {t.to}
-            <input type="date" value={to} onChange={(e) => { setTo(e.target.value); setPage(1); }} className="mt-1 w-full bg-black/30 border border-white/10 rounded-xl px-3 py-2 text-white text-xs font-mono" />
+            <input type="date" value={to} onChange={(e) => setRange(from, e.target.value)} className="mt-1 w-full bg-black/30 border border-white/10 rounded-xl px-3 py-2 text-white text-xs font-mono" />
           </label>
           <label className="text-xs font-bold text-white/50">
             {t.store}
@@ -340,7 +377,7 @@ export const AdminAccountingReports: React.FC<{
         </div>
         <div className="flex flex-wrap gap-2 mt-3">
           {(['day', 'month', 'year'] as const).map((kind) => (
-            <button key={kind} type="button" onClick={() => { const range = presetRange(kind); setFrom(range.from); setTo(range.to); setPage(1); }} className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white/70 text-[10px] font-black">
+            <button key={kind} type="button" onClick={() => { const range = presetRange(kind); setRange(range.from, range.to); }} className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white/70 text-[10px] font-black">
               {t[kind]}
             </button>
           ))}

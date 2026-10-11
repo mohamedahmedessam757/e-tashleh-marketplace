@@ -608,6 +608,10 @@ export class PaymentsController {
             await this.adminFinancialService.assertCanExportFinancialReports(req.user.id, req.user.role);
             return this.accountingReportsService.writeExport(reportId, filters, format, res);
         }
+        if (String(filters?.full || '') === '1') {
+            await this.adminFinancialService.assertCanExportFinancialReports(req.user.id, req.user.role);
+            return this.accountingReportsService.getReport(reportId, filters, true);
+        }
         return this.accountingReportsService.getReport(reportId, filters, false);
     }
 

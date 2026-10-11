@@ -56,6 +56,20 @@ function cell(row: Record<string, unknown>, column: AccountingColumn, isAr: bool
   return value == null ? '' : String(value);
 }
 
+const PAGE_COLUMNS = 6;
+
+function columnGroups(columns: AccountingColumn[]): AccountingColumn[][] {
+  if (columns.length <= PAGE_COLUMNS) return [columns];
+  const lead = columns.slice(0, 2);
+  const rest = columns.slice(2);
+  const size = PAGE_COLUMNS - lead.length;
+  const groups: AccountingColumn[][] = [];
+  for (let index = 0; index < rest.length; index += size) {
+    groups.push([...lead, ...rest.slice(index, index + size)]);
+  }
+  return groups;
+}
+
 function TableBlock({
   columns,
   rows,
@@ -65,47 +79,66 @@ function TableBlock({
   rows: Record<string, unknown>[];
   isAr: boolean;
 }) {
+  const groups = columnGroups(columns);
   return (
-    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 10 }}>
-      <thead>
-        <tr>
-          {columns.map((column) => (
-            <th
-              key={column.key}
-              style={{
-                textAlign: isAr ? 'right' : 'left',
-                background: GOLD,
-                color: '#fff',
-                padding: '8px 6px',
-                fontWeight: 800,
-              }}
-            >
-              {isAr ? column.labelAr : column.labelEn}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row, index) => (
-          <tr key={index} style={{ background: index % 2 ? '#FBF6E8' : '#fff' }}>
-            {columns.map((column) => (
-              <td
-                key={column.key}
-                style={{
-                  padding: '7px 6px',
-                  borderBottom: '1px solid #eee',
-                  color: INK,
-                  textAlign: isAr ? 'right' : 'left',
-                  fontWeight: column.money ? 700 : 500,
-                }}
-              >
-                {cell(row, column, isAr)}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div>
+      {groups.map((group, groupIndex) => (
+        <div key={group.map((column) => column.key).join('-')} style={{ marginTop: groupIndex ? 14 : 0 }}>
+          {groups.length > 1 && (
+            <div style={{ fontSize: 10, color: MUTED, fontWeight: 800, marginBottom: 6 }}>
+              {isAr ? `جزء ${groupIndex + 1} من ${groups.length}` : `Part ${groupIndex + 1} of ${groups.length}`}
+            </div>
+          )}
+          <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse', fontSize: 9 }}>
+            <thead>
+              <tr>
+                {group.map((column) => (
+                  <th
+                    key={column.key}
+                    style={{
+                      textAlign: isAr ? 'right' : 'left',
+                      background: GOLD,
+                      color: '#fff',
+                      padding: '8px 6px',
+                      fontWeight: 800,
+                      whiteSpace: 'normal',
+                      overflowWrap: 'anywhere',
+                      wordBreak: 'break-word',
+                    }}
+                  >
+                    {isAr ? column.labelAr : column.labelEn}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, index) => (
+                <tr key={index} style={{ background: index % 2 ? '#FBF6E8' : '#fff' }}>
+                  {group.map((column) => (
+                    <td
+                      key={column.key}
+                      style={{
+                        padding: '7px 6px',
+                        borderBottom: '1px solid #eee',
+                        color: INK,
+                        textAlign: isAr ? 'right' : 'left',
+                        fontWeight: column.money ? 700 : 500,
+                        whiteSpace: 'normal',
+                        overflowWrap: 'anywhere',
+                        wordBreak: 'break-word',
+                        verticalAlign: 'top',
+                      }}
+                    >
+                      {cell(row, column, isAr)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -118,7 +151,7 @@ export const AccountingReportDocument: React.FC<{ report: AccountingReportPayloa
     report.period.end ? new Date(report.period.end).toLocaleDateString(isAr ? 'ar-AE' : 'en-AE') : '—'
   }`;
   return (
-    <div className="rpt-print-root" dir={isAr ? 'rtl' : 'ltr'} style={{ width: 794, background: '#fff', color: INK }}>
+    <div className="rpt-print-root" dir={isAr ? 'rtl' : 'ltr'} style={{ width: 794, maxWidth: 794, background: '#fff', color: INK, overflow: 'visible' }}>
       <div style={{ height: 8, background: `linear-gradient(90deg, ${GOLD}, ${GOLD_LIGHT})` }} />
       <div style={{ padding: '28px 32px 36px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'center' }}>

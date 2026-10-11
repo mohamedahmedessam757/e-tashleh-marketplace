@@ -84,30 +84,60 @@ export function netStoredCommission(storedCommission: number, commissionRefundsI
   return roundMoney(num(storedCommission) - num(commissionRefundsInSales));
 }
 
-export interface PlatformProfitInput {
+export interface OverviewPositionInput {
   storedCommission: number;
-  commissionRefundsInSales: number;
   loyaltyPaid: number;
   referralPaid: number;
-  loyaltyReversed: number;
   gatewayFees: number;
-  platformReturnCosts: number;
+  shippingOnSales: number;
+  merchantFeeIncome: number;
+  carrierCollected: number;
+  loyaltyReversed: number;
 }
 
 /**
- * Platform result for the new tab only.
- * Part price and customer-paid outbound shipping are not inputs, so they cannot be added.
- * Gateway fees are subtracted once. Refund-processing fees belong in the returns report.
+ * Same figure as the overview card "صافي ربح المنصة".
+ * Part price is not an input. Gateway fees are subtracted once.
  */
-export function platformNetProfit(input: PlatformProfitInput): number {
+export function overviewNetPlatformPosition(input: OverviewPositionInput): number {
   return roundMoney(
     num(input.storedCommission) -
-      num(input.commissionRefundsInSales) -
       num(input.loyaltyPaid) -
-      num(input.referralPaid) +
-      num(input.loyaltyReversed) -
-      num(input.gatewayFees) -
-      num(input.platformReturnCosts),
+      num(input.referralPaid) -
+      num(input.gatewayFees) +
+      num(input.shippingOnSales) +
+      num(input.merchantFeeIncome) +
+      num(input.carrierCollected) +
+      num(input.loyaltyReversed),
+  );
+}
+
+/** Same figure as the overview card "صافي إيرادات المنصة". Shipping is not included. */
+export function overviewNetPlatformRevenue(input: {
+  storedCommission: number;
+  loyaltyPaid: number;
+  referralPaid: number;
+  commissionRefundsInSales: number;
+  gatewayFees: number;
+}): number {
+  return roundMoney(
+    num(input.storedCommission) -
+      num(input.loyaltyPaid) -
+      num(input.referralPaid) -
+      num(input.commissionRefundsInSales) -
+      num(input.gatewayFees),
+  );
+}
+
+/** Same figure as the overview card "الربح الصافي الحقيقي". */
+export function overviewNetCommission(input: {
+  storedCommission: number;
+  loyaltyPaid: number;
+  referralPaid: number;
+  gatewayFees: number;
+}): number {
+  return roundMoney(
+    num(input.storedCommission) - num(input.loyaltyPaid) - num(input.referralPaid) - num(input.gatewayFees),
   );
 }
 
