@@ -861,7 +861,7 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
                           max={field.max}
                           step={field.step ?? 1}
                           disabled={!isSuperAdmin}
-                          value={formData.financial?.[field.key] ?? (field.key === 'gatewayFeePercent' ? 2.99 : field.key === 'gatewayFeeFixedAed' ? 0.3 : 0)}
+                          value={formData.financial?.[field.key] ?? (field.key === 'gatewayFeePercent' ? 5.5 : field.key === 'gatewayFeeFixedAed' ? 0 : 0)}
                           onChange={(e) => {
                             const raw = e.target.value;
                             if (field.decimal) {

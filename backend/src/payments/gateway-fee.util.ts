@@ -4,7 +4,7 @@ import { roundMoney } from './admin-financial-metrics.util';
  * Stripe-style processing fee from admin financial settings:
  * (orderTotal * percent / 100) + fixedAed
  *
- * Example: 200 * 2.99% + 0.30 = 6.28
+ * Example: 200 * 5.5% + 0 = 11.00
  */
 export function computeStripeGatewayFee(
   orderTotal: number,

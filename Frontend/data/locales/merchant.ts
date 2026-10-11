@@ -551,7 +551,7 @@ export const merchant = {
         standard: 'شحن قياسي (قطع غيار عادية)',
         normal: 'شحن قياسي (قطع غيار عادية)',
         engine: 'شحن ماكينة (محرك)',
-        gearbox: 'شحن جيربوكس',
+        gearbox: 'شحن ناقل الحركة',
         bumper: 'صدام أمامى'
       },
       warrantyLabel: 'هل يوجد ضمان؟',
@@ -1495,7 +1495,7 @@ export const merchant = {
         standard: 'Standard Shipping',
         normal: 'Normal Part',
         engine: 'Engine',
-        gearbox: 'Gearbox',
+        gearbox: 'Transmission',
         bumper: 'Front Bumper'
       },
       warrantyLabel: 'Include Warranty?',

@@ -104,8 +104,8 @@ const DEFAULT_STORE_LOYALTY_TIERS: Record<string, StoreLoyaltyTierConfig> = {
 const DEFAULTS: FinancialConfig = {
   commissionRatePercent: 25,
   minCommissionAed: 100,
-  gatewayFeePercent: 2.99,
-  gatewayFeeFixedAed: 0.3,
+  gatewayFeePercent: 5.5,
+  gatewayFeeFixedAed: 0,
   escrowHoldHoursCustomer: 24,
   escrowHoldHoursMerchant: 24,
   payoutDelayDaysMerchant: 0,

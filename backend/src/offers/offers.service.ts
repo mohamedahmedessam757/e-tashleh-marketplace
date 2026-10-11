@@ -140,6 +140,11 @@ export class OffersService {
 
         // 3. Build offer data (conditionally include orderPartId)
         const logistics = await this.logisticsConfig.getConfig();
+        this.logisticsConfig.assertEngineCylindersPriced({
+            partType: createOfferDto.partType,
+            cylinders: createOfferDto.cylinders,
+            config: logistics,
+        });
         const computedShipping = this.logisticsConfig.computeShippingCost({
             partType: createOfferDto.partType,
             weightKg: createOfferDto.weightKg,
@@ -502,6 +507,11 @@ export class OffersService {
         if (updateDto.cylinders !== undefined) data.cylinders = updateDto.cylinders;
 
         const logistics = await this.logisticsConfig.getConfig();
+        this.logisticsConfig.assertEngineCylindersPriced({
+            partType: updateDto.partType ?? existing.partType,
+            cylinders: updateDto.cylinders ?? existing.cylinders,
+            config: logistics,
+        });
         const computedShipping = this.logisticsConfig.computeShippingCost({
             partType: updateDto.partType ?? existing.partType,
             weightKg: updateDto.weightKg ?? existing.weightKg,

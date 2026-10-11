@@ -6,7 +6,7 @@ import { CloseIconButton } from '../ui/CloseIconButton';
 interface LegalModalProps {
     isOpen: boolean;
     onClose: () => void;
-    initialSection?: 'terms' | 'privacy';
+    initialSection?: 'terms' | 'privacy' | 'returns';
 }
 
 export const LegalModal: React.FC<LegalModalProps> = ({ isOpen, onClose, initialSection = 'terms' }) => {

@@ -55,7 +55,7 @@ import { storesApi } from '../../../services/api/stores';
 import { computeAdjudicationPreview } from '../../../utils/adjudicationFinancial';
 import { storageApi } from '../../../services/api/storage';
 
-const DEFAULT_GATEWAY_FEE_PCT = 3;
+const DEFAULT_GATEWAY_FEE_PCT = 5.5;
 const DEFAULT_REFUND_FEE_PCT = 1.5;
 
 type AdminEvidenceItem = {

@@ -40,6 +40,7 @@ import {
     isUuid,
 } from '../common/search/admin-entity-search.util';
 import { generateCaseReference, isCaseReference } from '../common/case-reference.util';
+import { FinancialConfigService } from '../common/financial-config.service';
 
 @Injectable()
 export class ReturnsService {
@@ -54,7 +55,15 @@ export class ReturnsService {
         private offerFulfillment: OfferFulfillmentService,
         private returnsFeeInvoices: ReturnsFeeInvoiceService,
         private loyaltyService: LoyaltyService,
+        private financialConfig: FinancialConfigService,
     ) { }
+
+    /** Live Stripe gateway percent. Refund-fee 1.5% is a separate charge and is not changed here. */
+    private async liveGatewayFeePct(): Promise<number> {
+        const config = await this.financialConfig.getConfig();
+        const pct = Number(config.gatewayFeePercent);
+        return Number.isFinite(pct) && pct >= 0 ? pct : 5.5;
+    }
 
     private isMultiItemOrder(order?: {
         requestType?: string | null;
@@ -206,7 +215,7 @@ export class ReturnsService {
             : undefined;
         return computeAdjudicationFinancials({
             orderPaidTotal: orderAmount,
-            gatewayFeePct: Number(caseRecord.gatewayFeePct ?? 3),
+            gatewayFeePct: Number(caseRecord.gatewayFeePct ?? (await this.liveGatewayFeePct())),
             refundFeePct: Number(caseRecord.refundFeePct ?? 1.5),
             shippingRoundtrip,
             faultParty: caseRecord.faultParty || 'MERCHANT',
@@ -1818,7 +1827,7 @@ export class ReturnsService {
 
         const fin = computeAdjudicationFinancials({
             orderPaidTotal: orderAmount,
-            gatewayFeePct: Number(extra?.gatewayFeePct ?? 3),
+            gatewayFeePct: Number(extra?.gatewayFeePct ?? (await this.liveGatewayFeePct())),
             refundFeePct: Number(extra?.refundFeePct ?? 1.5),
             shippingRoundtrip: Number(extra?.shippingRoundtrip ?? 0),
             faultParty: isCloseCompleteRefund
@@ -1986,7 +1995,7 @@ export class ReturnsService {
             );
             const preFin = computeAdjudicationFinancials({
                 orderPaidTotal: orderAmount,
-                gatewayFeePct: Number(extra?.gatewayFeePct ?? 3),
+                gatewayFeePct: Number(extra?.gatewayFeePct ?? (await this.liveGatewayFeePct())),
                 refundFeePct: Number(extra?.refundFeePct ?? 1.5),
                 shippingRoundtrip: Number(extra?.shippingRoundtrip ?? 0),
                 faultParty: isCloseCompleteRefund

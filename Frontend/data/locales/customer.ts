@@ -206,7 +206,7 @@ export const customer = {
         upload: 'رفع صورة',
         shippingClassTitle: 'تصنيف نوع الشحن (إلزامي)',
         shippingClassQEngine: 'هل القطعه مكينه - محرك - Engine ؟',
-        shippingClassQGearbox: 'هل القطعه ناقل حركه - قير - جيربوكس - قير بوكس - Domination ؟',
+        shippingClassQGearbox: 'هل القطعة ناقل حركة-قير-جيربوكس-علبة تروس-Transmission',
         shippingClassQOther: 'هل القطعه أخرى غير ذالك ؟',
       },
       prefs: {
@@ -363,7 +363,7 @@ export const customer = {
         standard: 'شحن قياسي (قطع غيار عادية)',
         normal: 'شحن قياسي (قطع غيار عادية)',
         engine: 'شحن ماكينة (محرك)',
-        gearbox: 'شحن جيربوكس',
+        gearbox: 'شحن ناقل الحركة',
         bumper: 'صدام أمامى'
       },
       warranties: {
@@ -1308,8 +1308,7 @@ export const customer = {
         upload: 'Upload',
         shippingClassTitle: 'Shipping class (required)',
         shippingClassQEngine: 'Is the part an Engine - مكينه - محرك - Engine?',
-        shippingClassQGearbox:
-          'Is the part a Transmission - Gear - Gearbox - قير بوكس - Domination?',
+        shippingClassQGearbox: 'Is the part a Transmission?',
         shippingClassQOther: 'Is the part Other than that?',
       },
       prefs: {
@@ -1469,7 +1468,7 @@ export const customer = {
         standard: 'Standard Shipping',
         normal: 'Normal',
         engine: 'Engine',
-        gearbox: 'Gearbox',
+        gearbox: 'Transmission',
         bumper: 'Front Bumper'
       },
       warranties: {

@@ -55,9 +55,9 @@ export const AddressStep: React.FC<{ showValidationErrors?: boolean; order?: any
     const isAr = language === 'ar';
 
     const [legalModalOpen, setLegalModalOpen] = useState(false);
-    const [legalSection, setLegalSection] = useState<'terms' | 'privacy'>('terms');
+    const [legalSection, setLegalSection] = useState<'terms' | 'privacy' | 'returns'>('terms');
 
-    const openLegalModal = (section: 'terms' | 'privacy') => {
+    const openLegalModal = (section: 'terms' | 'privacy' | 'returns') => {
         setLegalSection(section);
         setLegalModalOpen(true);
     };
@@ -186,7 +186,7 @@ export const AddressStep: React.FC<{ showValidationErrors?: boolean; order?: any
                             <span>{tC.address.policyCheckboxStart}</span>
                             <a
                                 href="#"
-                                onClick={(e) => { e.preventDefault(); e.stopPropagation(); openLegalModal('privacy'); }}
+                                onClick={(e) => { e.preventDefault(); e.stopPropagation(); openLegalModal('returns'); }}
                                 className="text-gold-500 hover:text-gold-400 underline underline-offset-4 decoration-gold-500/30"
                             >
                                 {tC.address.policyCheckboxLink}

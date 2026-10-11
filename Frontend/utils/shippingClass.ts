@@ -10,14 +10,13 @@ export function isShippingClass(value: unknown): value is ShippingClass {
 /** Canonical Arabic questions — must match product copy verbatim. */
 export const SHIPPING_CLASS_QUESTIONS_AR = {
   engine: 'هل القطعه مكينه - محرك - Engine ؟',
-  gearbox: 'هل القطعه ناقل حركه - قير - جيربوكس - قير بوكس - Domination ؟',
+  gearbox: 'هل القطعة ناقل حركة-قير-جيربوكس-علبة تروس-Transmission',
   other: 'هل القطعه أخرى غير ذالك ؟',
 } as const;
 
 export const SHIPPING_CLASS_QUESTIONS_EN = {
   engine: 'Is the part an Engine - مكينه - محرك - Engine?',
-  gearbox:
-    'Is the part a Transmission - Gear - Gearbox - قير بوكس - Domination?',
+  gearbox: 'Is the part a Transmission?',
   other: 'Is the part Other than that?',
 } as const;
 
@@ -29,7 +28,7 @@ export function shippingClassLabel(
     case 'engine':
       return isAr ? SHIPPING_CLASS_QUESTIONS_AR.engine : 'Engine';
     case 'gearbox':
-      return isAr ? SHIPPING_CLASS_QUESTIONS_AR.gearbox : 'Gearbox / Transmission';
+      return isAr ? SHIPPING_CLASS_QUESTIONS_AR.gearbox : 'Transmission';
     case 'standard':
       return isAr ? SHIPPING_CLASS_QUESTIONS_AR.other : 'Other (standard shipping)';
     default:
@@ -46,7 +45,7 @@ export function shippingClassShortLabel(
     case 'engine':
       return isAr ? 'محرك / Engine' : 'Engine';
     case 'gearbox':
-      return isAr ? 'ناقل حركة / Gearbox' : 'Gearbox / Transmission';
+      return isAr ? 'ناقل حركة' : 'Transmission';
     case 'standard':
       return isAr ? 'أخرى (شحن عادي)' : 'Other (standard shipping)';
     default:

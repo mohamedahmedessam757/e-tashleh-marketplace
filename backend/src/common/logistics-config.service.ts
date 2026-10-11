@@ -27,7 +27,7 @@ export interface LogisticsConfig {
 
 const DEFAULTS: LogisticsConfig = {
   globalMinWeightKg: 0,
-  globalMaxWeightKg: 50,
+  globalMaxWeightKg: 10000,
   shipmentTypes: [],
 };
 
@@ -171,6 +171,29 @@ export class LogisticsConfigService {
     }
 
     return Number(shipmentType.basePrice) || 0;
+  }
+
+  /**
+   * Engine shipping is priced only for configured cylinder counts.
+   * An unknown count (for example 12) must not be stored as a free shipment.
+   */
+  assertEngineCylindersPriced(params: {
+    partType?: string | null;
+    cylinders?: number | null;
+    config?: LogisticsConfig;
+  }): void {
+    const cfg = params.config;
+    if (!cfg) return;
+    const typeId = params.partType || 'standard';
+    const shipmentType = cfg.shipmentTypes.find((t) => t.id === typeId);
+    if (!shipmentType?.hasCylinders) return;
+    const cylinders = Number(params.cylinders);
+    const rate = (shipmentType.cylinderRates || []).find((r) => r.cylinders === cylinders);
+    if (!rate || !(Number(rate.price) > 0)) {
+      throw new BadRequestException(
+        'عدد السلندرات غير مدعوم في تسعير شحن المحرك',
+      );
+    }
   }
 
   private merge(fromDb: Partial<LogisticsConfig>): LogisticsConfig {

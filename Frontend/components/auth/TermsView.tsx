@@ -3,12 +3,14 @@ import { FileText, Shield, ChevronDown } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useStaticPage } from '../../hooks/useStaticPage';
 import { StaticPageBody } from '../legal/StaticPageBody';
+import { customerReturnPolicyArText } from '../../data/customerTerms';
 
-export const TermsView: React.FC<{ initialSection?: 'terms' | 'privacy', isModal?: boolean }> = ({ initialSection = 'terms', isModal = false }) => {
+export const TermsView: React.FC<{ initialSection?: 'terms' | 'privacy' | 'returns', isModal?: boolean }> = ({ initialSection = 'terms', isModal = false }) => {
     const { t, language, ensureLegalContent } = useLanguage();
     const isAr = language === 'ar';
     const { page: termsPage, error: termsError } = useStaticPage('terms');
     const { page: privacyPage, error: privacyError } = useStaticPage('privacy');
+    const { page: returnPage, error: returnError } = useStaticPage('return-policy');
 
     const [expandedIndex, setExpandedIndex] = React.useState<number | null>(0);
     const containerRef = React.useRef<HTMLDivElement>(null);
@@ -42,6 +44,30 @@ export const TermsView: React.FC<{ initialSection?: 'terms' | 'privacy', isModal
         : null;
     const useTermsApi = Boolean(termsApiContent && termsApiContent.length > 80);
     const usePrivacyApi = Boolean(privacyApiContent && privacyApiContent.length > 80);
+    const returnApiContent = !returnError && returnPage
+        ? (isAr ? returnPage.contentAr : returnPage.contentEn) || returnPage.contentEn || returnPage.contentAr
+        : null;
+    const returnBody = (returnApiContent && returnApiContent.length > 80)
+        ? returnApiContent
+        : customerReturnPolicyArText;
+
+    if (initialSection === 'returns') {
+        return (
+            <div className="space-y-6">
+                <div className="text-center mb-8">
+                    <div className="w-16 h-16 mx-auto bg-gold-500/10 rounded-full flex items-center justify-center mb-4 border border-gold-500/20 shadow-[0_0_30px_rgba(168,139,62,0.1)]">
+                        <FileText className="w-8 h-8 text-gold-500" />
+                    </div>
+                    <h2 className="text-2xl font-bold text-white mb-2">
+                        {isAr ? 'سياسة الاسترجاع والاستبدال' : 'Return & Exchange Policy'}
+                    </h2>
+                </div>
+                <div className={`bg-white/5 border border-white/5 rounded-xl p-6 ${isModal ? '' : 'h-[500px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-gold-500/30 scrollbar-track-white/5'}`}>
+                    <StaticPageBody content={returnBody} className="text-xs md:text-sm" />
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="space-y-6">

@@ -1,7 +1,7 @@
 import { guestLanding } from '../data/locales/guest-landing';
 import { legalPrivacy } from '../data/locales/legal-privacy';
 import { common } from '../data/locales/common';
-import { customerTermsAr } from '../data/customerTerms';
+import { customerTermsAr, customerReturnPolicyAr } from '../data/customerTerms';
 import { customerTermsEn } from '../data/customerTerms';
 
 type Section = { title: string; content: string | string[] };
@@ -56,11 +56,11 @@ export function getStaticPageFallback(slug: string): {
         contentEn: formatSections(legalPrivacy.en as Section[]),
       };
     case 'return-policy': {
-      const t = pickTerms(['إرجاع', 'استرجاع', 'return', 'refund']);
+      const t = pickTerms(['return', 'refund']);
       return {
-        titleAr: 'سياسة الإرجاع والاستبدال',
+        titleAr: 'سياسة الاسترجاع والاستبدال',
         titleEn: 'Return & Refund Policy',
-        contentAr: t.ar || formatSections(customerTermsAr as Section[]),
+        contentAr: formatSections(customerReturnPolicyAr as Section[]),
         contentEn: t.en || formatSections(customerTermsEn as Section[]),
       };
     }

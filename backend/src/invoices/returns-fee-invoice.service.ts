@@ -326,7 +326,7 @@ export class ReturnsFeeInvoiceService {
         );
         const fin = computeAdjudicationFinancials({
             orderPaidTotal: Number(payment.totalAmount || 0),
-            gatewayFeePct: Number(caseRow.gatewayFeePct ?? 3),
+            gatewayFeePct: Number(caseRow.gatewayFeePct ?? 5.5),
             refundFeePct: Number(caseRow.refundFeePct ?? 1.5),
             shippingRoundtrip,
             faultParty: String(opts?.extra?.faultParty || caseRow.faultParty || 'MERCHANT'),
