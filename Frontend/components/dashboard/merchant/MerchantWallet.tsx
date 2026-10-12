@@ -48,6 +48,7 @@ import { GlassCard } from '../../ui/GlassCard';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { MerchantStoreTierProgress } from './MerchantStoreTierProgress';
 import { useMerchantWalletStore, subscribeToMerchantWalletUpdates } from '../../../stores/useMerchantWalletStore';
+import { MerchantFinancialCenter } from './MerchantFinancialCenter';
 import { PayoutMethodPanel } from '../wallet/PayoutMethodPanel';
 import { BankDetailsModal } from '../wallet/BankDetailsModal';
 import { PayoutLinkRequiredAlert } from '../wallet/PayoutLinkRequiredAlert';
@@ -202,6 +203,7 @@ export const MerchantWallet: React.FC<MerchantWalletProps> = ({ onNavigate }) =>
     const [withdrawSuccess, setWithdrawSuccess] = useState(false);
     const [receiptId, setReceiptId] = useState<string | null>(null);
     const [exportingWithdrawals, setExportingWithdrawals] = useState(false);
+    const [walletPane, setWalletPane] = useState<'wallet' | 'center'>('wallet');
     const [isOnboarding, setIsOnboarding] = useState(false);
     const [payoutMethod, setPayoutMethod] = useState<'BANK_TRANSFER' | 'STRIPE'>('BANK_TRANSFER');
 
@@ -769,6 +771,18 @@ export const MerchantWallet: React.FC<MerchantWalletProps> = ({ onNavigate }) =>
 
     return (
         <div dir={isAr ? 'rtl' : 'ltr'} className="space-y-5 sm:space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-20 min-w-0 overflow-x-clip">
+            <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={() => setWalletPane('wallet')} className={`px-4 py-2 rounded-xl border text-xs font-black ${walletPane === 'wallet' ? 'bg-gold-500 text-black border-gold-500' : 'bg-white/5 text-white/60 border-white/10'}`}>
+                    {w.center.tabWallet}
+                </button>
+                <button type="button" onClick={() => setWalletPane('center')} className={`px-4 py-2 rounded-xl border text-xs font-black ${walletPane === 'center' ? 'bg-gold-500 text-black border-gold-500' : 'bg-white/5 text-white/60 border-white/10'}`}>
+                    {w.center.tabCenter}
+                </button>
+            </div>
+            {walletPane === 'center' ? (
+                <MerchantFinancialCenter onNavigate={onNavigate} />
+            ) : (
+            <>
 
             {/* 0. Governance Alerts (2026 Admin Transparency) */}
             <ObligationPayBanner
@@ -1696,6 +1710,8 @@ export const MerchantWallet: React.FC<MerchantWalletProps> = ({ onNavigate }) =>
                     isOpen={shareSheetOpen}
                     onClose={() => setShareSheetOpen(false)}
                 />
+            )}
+            </>
             )}
         </div>
     );

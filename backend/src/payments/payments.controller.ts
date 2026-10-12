@@ -5,6 +5,7 @@ import { PermissionsGuard } from '../auth/guards/permissions.guard';
 import { PaymentsService } from './payments.service';
 import { AdminFinancialService } from './admin-financial.service';
 import { AccountingReportsService } from './accounting-reports.service';
+import { MerchantFinancialCenterService } from './merchant-financial-center.service';
 import { ProcessPaymentDto } from './dto/process-payment.dto';
 import { CreateIntentDto } from './dto/create-intent.dto';
 import { AdminManualPayoutDto } from './dto/admin-payout.dto';
@@ -21,6 +22,7 @@ export class PaymentsController {
         private readonly paymentsService: PaymentsService,
         private readonly adminFinancialService: AdminFinancialService,
         private readonly accountingReportsService: AccountingReportsService,
+        private readonly merchantFinancialCenterService: MerchantFinancialCenterService,
     ) { }
 
     @Post('process')
@@ -178,6 +180,21 @@ export class PaymentsController {
     cancelCustomerWithdrawal(@Request() req, @Param('id') id: string) {
         const { ip } = getAuditContext(req);
         return this.paymentsService.cancelWithdrawalRequest(req.user.id, id, ip);
+    }
+
+    @Get('merchant/financial-center/:reportId')
+    async getMerchantFinancialCenter(
+        @Request() req,
+        @Param('reportId') reportId: string,
+        @Query() filters: Record<string, unknown>,
+        @Res({ passthrough: true }) res: Response,
+    ) {
+        const format = String(filters?.format || '').toLowerCase();
+        if (format === 'csv' || format === 'xlsx' || format === 'pdf') {
+            return this.merchantFinancialCenterService.writeExport(req.user.id, req.user.role, reportId, filters, format, res);
+        }
+        const full = String(filters?.full || '') === '1';
+        return this.merchantFinancialCenterService.getReport(req.user.id, req.user.role, reportId, filters, full);
     }
 
     @Get('merchant/dashboard')

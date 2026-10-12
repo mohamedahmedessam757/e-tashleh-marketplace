@@ -11,6 +11,7 @@ import { CardsModule } from '../cards/cards.module';
 import { FinancialConfigService } from '../common/financial-config.service';
 import { AdminFinancialService } from './admin-financial.service';
 import { AccountingReportsService } from './accounting-reports.service';
+import { MerchantFinancialCenterService } from './merchant-financial-center.service';
 import { WithdrawalWorkflowService } from './withdrawal-workflow.service';
 import { InvoicesModule } from '../invoices/invoices.module';
 import { LoyaltyModule } from '../loyalty/loyalty.module';
@@ -34,6 +35,7 @@ import { OrderCompletionFinanceService } from './order-completion-finance.servic
         FinancialConfigService,
         AdminFinancialService,
         AccountingReportsService,
+        MerchantFinancialCenterService,
         WithdrawalWorkflowService,
         OrderCompletionFinanceService,
     ],
@@ -43,6 +45,7 @@ import { OrderCompletionFinanceService } from './order-completion-finance.servic
         FinancialConfigService,
         AdminFinancialService,
         AccountingReportsService,
+        MerchantFinancialCenterService,
         WithdrawalWorkflowService,
         OrderCompletionFinanceService,
     ],
