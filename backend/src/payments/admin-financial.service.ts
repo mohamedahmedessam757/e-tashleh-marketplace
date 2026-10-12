@@ -1009,6 +1009,7 @@ export class AdminFinancialService {
           summary: {
             totalSales: kpis.totalSales,
             grossCommission: kpis.grossCommission,
+            platformReconciliation: kpis.manualPlatformAdjustment,
             netCommission: kpis.netCommission,
           },
           rows,
@@ -1041,6 +1042,7 @@ export class AdminFinancialService {
             ? { gatewayFees: kpis.gatewayFees }
             : {
                 grossCommission: kpis.grossCommission,
+                platformReconciliation: kpis.manualPlatformAdjustment,
                 netCommission: kpis.netCommission,
                 gatewayFees: kpis.gatewayFees,
               },

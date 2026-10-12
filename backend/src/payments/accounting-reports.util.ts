@@ -177,32 +177,41 @@ export function reconciliationIntentMatches(
     && normalizeSignerName(signer) === normalizeSignerName(next.signerName);
 }
 
-/** Same figure as the overview card "صافي إيرادات المنصة". Shipping is not included. */
+/** Same figure as the overview card "صافي إيرادات المنصة". Shipping is not included. The signed reconciliation is. */
 export function overviewNetPlatformRevenue(input: {
   storedCommission: number;
   loyaltyPaid: number;
   referralPaid: number;
   commissionRefundsInSales: number;
   gatewayFees: number;
+  /** Signed platform reconciliation. Omitted means zero. */
+  manualPlatformAdjustment?: number;
 }): number {
   return roundMoney(
     num(input.storedCommission) -
       num(input.loyaltyPaid) -
       num(input.referralPaid) -
       num(input.commissionRefundsInSales) -
-      num(input.gatewayFees),
+      num(input.gatewayFees) +
+      num(input.manualPlatformAdjustment),
   );
 }
 
-/** Same figure as the overview card "الربح الصافي الحقيقي". */
+/** Same figure as the overview card "الربح الصافي الحقيقي". The signed reconciliation is included. */
 export function overviewNetCommission(input: {
   storedCommission: number;
   loyaltyPaid: number;
   referralPaid: number;
   gatewayFees: number;
+  /** Signed platform reconciliation. Omitted means zero. */
+  manualPlatformAdjustment?: number;
 }): number {
   return roundMoney(
-    num(input.storedCommission) - num(input.loyaltyPaid) - num(input.referralPaid) - num(input.gatewayFees),
+    num(input.storedCommission) -
+      num(input.loyaltyPaid) -
+      num(input.referralPaid) -
+      num(input.gatewayFees) +
+      num(input.manualPlatformAdjustment),
   );
 }
 

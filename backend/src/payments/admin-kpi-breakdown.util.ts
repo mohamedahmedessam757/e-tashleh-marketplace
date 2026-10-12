@@ -838,6 +838,19 @@ export async function buildAdminKpiBreakdown(
       return buildNetPlatformPositionBreakdown(prisma, range, limit, net, refunds, customerPaid, merchantShare);
     }
 
+    const { sumPlatformReconciliations } = await import('./admin-financial.service');
+    const manualPlatformAdjustment = roundMoney(await sumPlatformReconciliations(prisma, range));
+    const netWithReconciliation = roundMoney(net + manualPlatformAdjustment);
+    if (manualPlatformAdjustment !== 0) {
+      sources.push({
+        metricId: 'netCommission',
+        labelAr: 'تسوية ربح المنصة',
+        labelEn: 'Platform profit reconciliation',
+        amount: Math.abs(manualPlatformAdjustment),
+        sign: manualPlatformAdjustment < 0 ? 'minus' : 'plus',
+      });
+    }
+
     const metaId = (metadata: Prisma.JsonValue | null, key: string): string | undefined => {
       if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return undefined;
       const value = (metadata as Record<string, unknown>)[key];
@@ -960,24 +973,24 @@ export async function buildAdminKpiBreakdown(
       nextIncludedCursor = `referral:${encodeCursor(lastReferral.createdAt, lastReferral.id)}`;
     }
     const stripeNoteAr = [
-      `صافي الربح ${net} هو مجموع الصفوف الموقعة: عمولة القطع ${commission} ناقص رسم البوابة المخزّن ${fees} ناقص كاش باك الولاء ${loyalty}${referral ? ` ناقص الإحالة ${referral}` : ''}.`,
+      `صافي الربح ${netWithReconciliation} هو مجموع الصفوف الموقعة: عمولة القطع ${commission} ناقص رسم البوابة المخزّن ${fees} ناقص كاش باك الولاء ${loyalty}${referral ? ` ناقص الإحالة ${referral}` : ''}، ثم تسوية ربح المنصة ${manualPlatformAdjustment}.`,
       `العميل دفع ${customerPaid} على نفس الدفعات. منها ${merchantShare} سعر القطعة ويُحوَّل للتاجر، و${shippingHeld} شحن يدخل حساب الشحن في المنصة منفصلًا عن العمولة. هذا الرقم لا يضم الشحن ولا الرسوم المحصّلة من التاجر أو شركة الشحن.`,
       `المرتجعات ${refunds} رجعت للعملاء وخرجت من رصيد Stripe، ولا تُخصم من هذا الرقم. خصمها يظهر في صافي موقف المنصة.`,
       'رسم Stripe الفعلي ورسوم تحويل العملة قد يزيدان عن الرسم المخزّن، والفرق يخرج من رصيد Stripe ولا يُحسب عمولة. الرصيد المتاح أو الوارد في Stripe كاش بعد الاسترداد والتحويل والرسوم، وليس صافي عمولة المنصة.',
     ].join(' ');
     const stripeNoteEn = [
-      `Net profit ${net} is the signed rows below: part commission ${commission} minus the stored gateway fee ${fees} minus loyalty cashback ${loyalty}${referral ? ` minus referral payouts ${referral}` : ''}.`,
+      `Net profit ${netWithReconciliation} is the signed rows below: part commission ${commission} minus the stored gateway fee ${fees} minus loyalty cashback ${loyalty}${referral ? ` minus referral payouts ${referral}` : ''}, then the platform profit reconciliation ${manualPlatformAdjustment}.`,
       `Customers paid ${customerPaid} on those same payments. ${merchantShare} is the part price and is transferred to the merchant, and ${shippingHeld} enters the platform shipping account, separate from commission. This figure does not include that shipping or fees collected from the merchant or the carrier.`,
       `Refunds of ${refunds} went back to customers and left the Stripe balance. They are not subtracted from this figure. That subtraction is the net platform position.`,
       'Stripe’s actual fee and currency-conversion charges can exceed the stored fee. That gap leaves the Stripe balance and is not booked as commission. Stripe available or incoming cash is what remains after refunds, transfers, and fees, not platform net commission.',
     ].join(' ');
     return {
       metricId,
-      total: net,
+      total: netWithReconciliation,
       formulaAr:
-        'كل صف موقع يدخل في الرقم: عمولة القطعة تُضاف، ورسم بوابتها وكاش باك الولاء والإحالة تُطرح. المجموع صافي العمولة وليس رصيد Stripe.',
+        'كل صف موقع يدخل في الرقم: عمولة القطعة تُضاف، ورسم بوابتها وكاش باك الولاء والإحالة تُطرح، ثم تُضاف تسوية ربح المنصة. المجموع صافي العمولة وليس رصيد Stripe. حذف صف التسوية أو قيد عكسي يغيّر الرقم في القراءة التالية.',
       formulaEn:
-        'Every signed row is part of the figure: the part commission is added, and its gateway fee, loyalty cashback, and referral payout are subtracted. The sum is net commission, not the Stripe balance.',
+        'Every signed row is part of the figure: the part commission is added, and its gateway fee, loyalty cashback, and referral payout are subtracted, then the platform profit reconciliation is added. The sum is net commission, not the Stripe balance. Deleting a reconciliation row, or posting the opposite entry, changes the figure on the next read.',
       notStripeCash: true,
       outside: OUTSIDE_SALES_FORMULA,
       stripeNoteAr,
@@ -1508,16 +1521,19 @@ async function buildFinanceCenterBreakdown(
           ],
         });
     }
-    return packLines(metricId, roundMoney(commission - loyalty - referral - commissionRefunds - gateway),
-      'عمولة المبيعات الناجحة ناقص الولاء والإحالة والعمولة المستردة ورسوم البوابة.',
-      'Commission on successful sales minus loyalty, referrals, refunded commission, and gateway fees.',
+    const { sumPlatformReconciliations } = await import('./admin-financial.service');
+    const manualPlatformAdjustment = roundMoney(await sumPlatformReconciliations(prisma, range));
+    return packLines(metricId, roundMoney(commission - loyalty - referral - commissionRefunds - gateway + manualPlatformAdjustment),
+      'عمولة المبيعات الناجحة ناقص الولاء والإحالة والعمولة المستردة داخل المبيعات ورسوم البوابة، زائد تسوية ربح المنصة. إضافة القيد تزيد الرقم، والحذف أو القيد العكسي ينقصه.',
+      'Commission on successful sales minus loyalty, referrals, commission refunded inside sales, and gateway fees, plus the platform profit reconciliation. A new entry raises the figure, and a delete or reversing entry lowers it.',
       [], false, undefined, {
         notStripeCash: true,
         sources: [
           { metricId: 'grossCommission', labelAr: 'عمولة المبيعات', labelEn: 'Sales commission', amount: commission, sign: 'plus' },
           { metricId: 'loyaltyReferralExpenses', labelAr: 'الولاء والإحالة', labelEn: 'Loyalty and referrals', amount: roundMoney(loyalty + referral), sign: 'minus' },
-          { metricId: 'commissionRefunds', labelAr: 'عمولة مستردة', labelEn: 'Refunded commission', amount: commissionRefunds, sign: 'minus' },
+          { metricId: 'commissionRefunds', labelAr: 'عمولة مستردة داخل المبيعات', labelEn: 'Commission refunded inside sales', amount: commissionRefunds, sign: 'minus' },
           { metricId: 'paymentGatewayFees', labelAr: 'رسوم البوابة', labelEn: 'Gateway fees', amount: gateway, sign: 'minus' },
+          { metricId: 'netPlatformRevenue', labelAr: 'تسوية ربح المنصة', labelEn: 'Platform profit reconciliation', amount: Math.abs(manualPlatformAdjustment), sign: manualPlatformAdjustment < 0 ? 'minus' : 'plus' },
         ],
       });
   }

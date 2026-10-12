@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { overviewNetCommission, overviewNetPlatformPosition, overviewNetPlatformRevenue } from './accounting-reports.util';
 import { EXCLUDED_ORDER_STATUSES_FOR_PURCHASES } from './customer-wallet-metrics.util';
 
 export interface AdminDateRange {
@@ -472,24 +473,38 @@ export async function computeAdminFinancialKpis(
   const shippingCollected = outboundShipping + returnCarrierShipping;
 
   // Net profit deducts payment-time Stripe fees only (never adjudication retention).
-  const netCommission =
-    grossCommission - totalReferralPaid - totalLoyaltyPaid - paymentGatewayFees;
   const successShipping = Number(shippingOnSalesAgg._sum.shippingCost || 0);
   const merchantFeeIncome = Number(merchantFeeAgg._sum.amount || 0);
   const carrierCollected = Number(carrierCollectedAgg._sum.amount || 0);
   const loyaltyReversed = Number(loyaltyReversalAgg._sum.amount || 0);
   const { sumPlatformReconciliations } = await import('./admin-financial.service');
   const manualPlatformAdjustment = await sumPlatformReconciliations(prisma, range);
+  const commissionRefundsInSales = Number(commissionRefundsInSalesAgg._sum.commission || 0);
+  const profitBase = {
+    storedCommission: grossCommission,
+    loyaltyPaid: totalLoyaltyPaid,
+    referralPaid: totalReferralPaid,
+    gatewayFees: paymentGatewayFees,
+  };
+  // Wallet reconciliation stays on earned commission. The signed entry is a
+  // profit correction and does not move platform_wallet.commissionBalance.
+  const operationalNetCommission = overviewNetCommission(profitBase);
+  const netCommission = overviewNetCommission({ ...profitBase, manualPlatformAdjustment });
   // Refunded orders are already outside gross commission. Subtracting the
   // customer's full refund would remove the merchant's part price as well.
-  const netPlatformPosition =
-    netCommission + successShipping + merchantFeeIncome + carrierCollected + loyaltyReversed + manualPlatformAdjustment;
-  const commissionRefundsInSales = Number(commissionRefundsInSalesAgg._sum.commission || 0);
+  const netPlatformPosition = overviewNetPlatformPosition({
+    ...profitBase,
+    shippingOnSales: successShipping,
+    merchantFeeIncome,
+    carrierCollected,
+    loyaltyReversed,
+    manualPlatformAdjustment,
+  });
 
   const platformCommissionBal = Number(platformWallet?.commissionBalance || 0);
   const platformFeesBal = Number(platformWallet?.feesBalance || 0);
   const platformTotalRevenue = Number(platformWallet?.totalRevenue || 0);
-  const reconciliationDelta = roundMoney(netCommission - platformCommissionBal);
+  const reconciliationDelta = roundMoney(operationalNetCommission - platformCommissionBal);
 
   const merchantEscrowHeld =
     Number(merchantStoreAgg._sum.pendingBalance || 0) +
@@ -561,12 +576,11 @@ export async function computeAdminFinancialKpis(
     platformCommissions: roundMoney(grossCommission),
     loyaltyReferralExpenses: roundMoney(totalLoyaltyPaid + totalReferralPaid),
     commissionRefunds: roundMoney(Number(commissionRefundsAgg._sum.commission || 0)),
-    netPlatformRevenue: roundMoney(
-      grossCommission -
-        (totalLoyaltyPaid + totalReferralPaid) -
-        commissionRefundsInSales -
-        paymentGatewayFees,
-    ),
+    netPlatformRevenue: overviewNetPlatformRevenue({
+      ...profitBase,
+      commissionRefundsInSales,
+      manualPlatformAdjustment,
+    }),
   };
 }
 

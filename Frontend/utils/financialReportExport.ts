@@ -18,8 +18,8 @@ export const REPORT_COLUMN_ORDER: Record<string, string[]> = {
 export const REPORT_SUMMARY_KEYS: Record<string, string[]> = {
   'platform-revenue-summary': ['platformCommissions', 'loyaltyReferralExpenses', 'commissionRefunds', 'paymentGatewayFees', 'platformReconciliation', 'netPlatformRevenue', 'netPlatformPosition', 'periodStart', 'periodEnd'],
   'platform-revenue': ['platformCommissions', 'loyaltyReferralExpenses', 'commissionRefunds', 'paymentGatewayFees', 'platformReconciliation', 'netPlatformRevenue', 'netPlatformPosition', 'periodStart', 'periodEnd'],
-  'sales-summary': ['totalSales', 'grossCommission', 'netCommission'],
-  'commission-summary': ['grossCommission', 'netCommission', 'gatewayFees'],
+  'sales-summary': ['totalSales', 'grossCommission', 'platformReconciliation', 'netCommission'],
+  'commission-summary': ['grossCommission', 'platformReconciliation', 'netCommission', 'gatewayFees'],
   'gateway-fees': ['gatewayFees'],
   'shipping-collected': ['shippingCollected'],
   'refunds-summary': ['totalRefunds', 'fullRefunds', 'partialRefunds'],

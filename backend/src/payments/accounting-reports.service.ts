@@ -704,7 +704,10 @@ export class AccountingReportsService {
     const loyaltyPaid = roundMoney(num(loyaltyAgg._sum.amount));
     const referralPaid = roundMoney(num(referralAgg._sum.amount));
     const gateway = roundMoney(num(allAgg._sum.gatewayFee));
+    const { sumPlatformReconciliations } = await import('./admin-financial.service');
+    const manualPlatformAdjustment = parsed.storeId ? 0 : await sumPlatformReconciliations(this.prisma, parsed.range);
     const byStore = await this.commissionByStore(parsed);
+    const profitInput = { storedCommission: stored, loyaltyPaid, referralPaid, gatewayFees: gateway, manualPlatformAdjustment };
     return this.envelope(parsed, 'تقرير عمولة المنصة', 'Platform commission', {
       notes: [
         {
@@ -719,8 +722,9 @@ export class AccountingReportsService {
         this.card('adjusted', 'عمولة الاسترداد داخل المبيعات', 'Commission refunded inside sales', adjusted),
         this.card('loyaltyReferral', 'إجمالي مصروف الولاء والإحالة', 'Loyalty and referral expense', roundMoney(loyaltyPaid + referralPaid)),
         this.card('gateway', 'رسوم بوابة الدفع', 'Payment gateway fees', gateway),
-        this.card('netCommission', 'الربح الصافي الحقيقي', 'Net profit', overviewNetCommission({ storedCommission: stored, loyaltyPaid, referralPaid, gatewayFees: gateway })),
-        this.card('netRevenue', 'صافي إيرادات المنصة', 'Net platform revenue', overviewNetPlatformRevenue({ storedCommission: stored, loyaltyPaid, referralPaid, commissionRefundsInSales: adjusted, gatewayFees: gateway })),
+        this.card('platformReconciliation', 'تسوية ربح المنصة', 'Platform profit reconciliation', manualPlatformAdjustment),
+        this.card('netCommission', 'الربح الصافي الحقيقي', 'Net profit', overviewNetCommission(profitInput)),
+        this.card('netRevenue', 'صافي إيرادات المنصة', 'Net platform revenue', overviewNetPlatformRevenue({ ...profitInput, commissionRefundsInSales: adjusted })),
       ],
       columns: this.paymentColumns(),
       rows: pageRows.map((row) => this.paymentRow(row)),
@@ -1061,7 +1065,7 @@ export class AccountingReportsService {
       loyaltyReversed,
       manualPlatformAdjustment,
     });
-    const netRevenue = overviewNetPlatformRevenue({ ...shared, commissionRefundsInSales: adjusted });
+    const netRevenue = overviewNetPlatformRevenue({ ...shared, commissionRefundsInSales: adjusted, manualPlatformAdjustment });
     const lines: Array<{ key: string; labelAr: string; labelEn: string; amount: number; treatmentAr: string; treatmentEn: string }> = [
       { key: 'commission', labelAr: 'إجمالي عمولات المنصة', labelEn: 'Platform commissions', amount: stored, treatmentAr: 'يُضاف', treatmentEn: 'Added' },
       { key: 'loyalty', labelAr: 'كاش باك الولاء المدفوع', labelEn: 'Loyalty cashback paid', amount: loyaltyPaid, treatmentAr: 'يُخصم', treatmentEn: 'Subtracted' },
@@ -1074,7 +1078,7 @@ export class AccountingReportsService {
       { key: 'platformReconciliation', labelAr: 'تسوية ربح المنصة', labelEn: 'Platform profit reconciliation', amount: manualPlatformAdjustment, treatmentAr: 'داخل صافي الربح', treatmentEn: 'Included in platform net profit' },
       { key: 'net', labelAr: 'صافي ربح المنصة', labelEn: 'Platform net profit', amount: net, treatmentAr: 'نفس بطاقة النظرة العامة', treatmentEn: 'Same as the overview card' },
       { key: 'adjusted', labelAr: 'عمولة الاسترداد داخل المبيعات', labelEn: 'Commission refunded inside sales', amount: adjusted, treatmentAr: 'تُخصم من صافي الإيرادات فقط', treatmentEn: 'Subtracted from net revenue only' },
-      { key: 'netRevenue', labelAr: 'صافي إيرادات المنصة', labelEn: 'Net platform revenue', amount: netRevenue, treatmentAr: 'نفس بطاقة النظرة العامة', treatmentEn: 'Same as the overview card' },
+      { key: 'netRevenue', labelAr: 'صافي إيرادات المنصة', labelEn: 'Net platform revenue', amount: netRevenue, treatmentAr: 'تشمل التسوية ولا تشمل الشحن', treatmentEn: 'Includes the reconciliation, not shipping' },
       { key: 'returns', labelAr: 'إرجاع وضمان تتحمله المنصة', labelEn: 'Returns and warranty borne by the platform', amount: platformReturnCosts, treatmentAr: 'خارج الرقمين — تفاصيل الإرجاع', treatmentEn: 'Outside both figures — see returns' },
       { key: 'subscription', labelAr: 'اشتراك المتاجر', labelEn: 'Store subscriptions', amount: 0, treatmentAr: 'غير مفعّل', treatmentEn: 'Not enabled' },
       { key: 'manual', labelAr: 'تسويات يدوية', labelEn: 'Manual adjustments', amount: manual, treatmentAr: 'عرض فقط', treatmentEn: 'Display only' },
@@ -1082,15 +1086,15 @@ export class AccountingReportsService {
     return this.envelope(parsed, 'صافي ربح المنصة', 'Platform net profit', {
       notes: [
         {
-          ar: 'صافي ربح المنصة هنا هو نفس بطاقة النظرة العامة لنفس الفترة: العمولة ناقص الولاء والإحالة ورسوم البوابة، ثم يُضاف شحن الدفعات الباقية ورسوم التاجر وما سددته شركة الشحن والولاء الراجع وتسوية ربح المنصة. سعر القطعة غير داخل الرقم. صافي إيرادات المنصة بطاقة ثانية ولا تُضاف إليها التسوية ولا الشحن.',
-          en: 'Platform net profit here is the same overview card for the same period: commission minus loyalty, referrals, and the gateway fee, plus shipping on the remaining payments, merchant fees, carrier collections, loyalty that came back, and the platform profit reconciliation. The part price is not inside the figure. Net platform revenue is the second overview card and does not add the reconciliation or shipping.',
+          ar: 'صافي ربح المنصة هنا هو نفس بطاقة النظرة العامة لنفس الفترة: العمولة ناقص الولاء والإحالة ورسوم البوابة، ثم يُضاف شحن الدفعات الباقية ورسوم التاجر وما سددته شركة الشحن والولاء الراجع وتسوية ربح المنصة. سعر القطعة غير داخل الرقم. صافي إيرادات المنصة والربح الصافي الحقيقي يشملان التسوية ولا يشملان الشحن. إضافة قيد تزيد الرقم، وقيد عكسي أو حذف الصف ينقصه.',
+          en: 'Platform net profit here is the same overview card for the same period: commission minus loyalty, referrals, and the gateway fee, plus shipping on the remaining payments, merchant fees, carrier collections, loyalty that came back, and the platform profit reconciliation. The part price is not inside the figure. Net platform revenue and real net profit include the reconciliation and do not include shipping. A new entry raises the figure, and a reversing entry or a deleted row lowers it.',
         },
       ],
       cards: [
         this.card('net', 'صافي ربح المنصة', 'Platform net profit', net),
         this.card('platformReconciliation', 'تسوية ربح المنصة', 'Platform profit reconciliation', manualPlatformAdjustment),
         this.card('netRevenue', 'صافي إيرادات المنصة', 'Net platform revenue', netRevenue),
-        this.card('netCommission', 'الربح الصافي الحقيقي', 'Net profit', overviewNetCommission(shared)),
+        this.card('netCommission', 'الربح الصافي الحقيقي', 'Net profit', overviewNetCommission({ ...shared, manualPlatformAdjustment })),
       ],
       columns: [
         { key: 'labelAr', labelAr: 'البند', labelEn: 'Line' },
