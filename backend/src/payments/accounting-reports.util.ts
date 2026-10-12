@@ -115,6 +115,65 @@ export function overviewNetPlatformPosition(input: OverviewPositionInput): numbe
   );
 }
 
+/** Same letters and spaces the admin account stores, without changing case. */
+export function normalizeSignerName(value: string | null | undefined): string {
+  return String(value ?? '').normalize('NFC').trim().replace(/\s+/g, ' ');
+}
+
+/** True only when both names are non-empty and equal after space cleanup. */
+export function signerNamesMatch(accountName: string | null | undefined, signerName: string | null | undefined): boolean {
+  const account = normalizeSignerName(accountName);
+  return account.length > 0 && account === normalizeSignerName(signerName);
+}
+
+/** Two decimal places inside the allowed range. Anything else is rejected. */
+export function reconciliationCents(value: number): number | null {
+  if (!Number.isFinite(value)) return null;
+  const cents = Math.round((value + Number.EPSILON) * 100);
+  const rounded = cents / 100;
+  if (Math.abs(value - rounded) > 1e-6) return null;
+  if (rounded < 0.01 || rounded > 1_000_000) return null;
+  return rounded;
+}
+
+/** Credit minus debit. Any other type is left out by the caller. */
+export function signedReconciliationTotal(credits: number, debits: number): number {
+  const credit = Number(credits);
+  const debit = Number(debits);
+  if (!Number.isFinite(credit) || !Number.isFinite(debit)) return 0;
+  return roundMoney(credit - debit);
+}
+
+/** Only a real boolean true moves platform profit. Missing and string values do not. */
+export function metadataAffectsPlatformProfit(metadata: unknown): boolean {
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return false;
+  return (metadata as Record<string, unknown>).affectsPlatformProfit === true;
+}
+
+/**
+ * Rows that stay on the display-only line.
+ * A missing flag, a false flag, and a string "true" stay visible.
+ * A JSON boolean true is the only value removed from that line.
+ */
+export const UNFLAGGED_ADJUSTMENT_SQL =
+  `NOT (COALESCE(metadata, '{}'::jsonb) @> '{"affectsPlatformProfit": true}'::jsonb)`;
+
+export function reconciliationIntentMatches(
+  existing: { type: string; amount: unknown; reason: string | null; metadata: unknown },
+  next: { type: string; amount: number; reason: string; notes: string; signerName: string },
+): boolean {
+  const meta = existing.metadata && typeof existing.metadata === 'object' && !Array.isArray(existing.metadata)
+    ? existing.metadata as Record<string, unknown>
+    : {};
+  const notes = typeof meta.notes === 'string' ? meta.notes : '';
+  const signer = typeof meta.signerName === 'string' ? meta.signerName : '';
+  return existing.type === next.type
+    && roundMoney(num(existing.amount)) === next.amount
+    && String(existing.reason || '').trim() === next.reason.trim()
+    && notes.trim() === next.notes.trim()
+    && normalizeSignerName(signer) === normalizeSignerName(next.signerName);
+}
+
 /** Same figure as the overview card "صافي إيرادات المنصة". Shipping is not included. */
 export function overviewNetPlatformRevenue(input: {
   storedCommission: number;

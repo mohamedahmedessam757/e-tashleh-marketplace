@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2, Scale } from 'lucide-react';
 import { GlassCard } from '../../ui/GlassCard';
 import { useLanguage } from '../../../contexts/LanguageContext';
@@ -24,12 +24,18 @@ function apiMessage(err: unknown): string {
   return err instanceof Error ? err.message : 'Error';
 }
 
+function apiStatus(err: unknown): number {
+  return Number((err as { response?: { status?: number } })?.response?.status || 0);
+}
+
 export const AdminPlatformReconciliation: React.FC<{ onSaved?: () => void }> = ({ onSaved }) => {
   const { t, language } = useLanguage();
   const isAr = language === 'ar';
   const copy = t.admin.billing.platformReconciliation;
   const currentAdmin = useAdminStore((s) => s.currentAdmin);
-  const canEdit = useAdminPermissionsStore((s) => s.canPerform)('billing', 'edit') || currentAdmin?.role === 'SUPER_ADMIN';
+  const canBill = useAdminPermissionsStore((s) => s.canPerform)('billing', 'edit');
+  const role = currentAdmin?.role;
+  const canEdit = canBill && (role === 'ADMIN' || role === 'SUPER_ADMIN');
   const [type, setType] = useState<'CREDIT' | 'DEBIT'>('CREDIT');
   const [amount, setAmount] = useState('');
   const [reason, setReason] = useState('');
@@ -41,6 +47,8 @@ export const AdminPlatformReconciliation: React.FC<{ onSaved?: () => void }> = (
   const [error, setError] = useState('');
   const [rows, setRows] = useState<Entry[]>([]);
   const [loading, setLoading] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const savingRef = useRef(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -48,6 +56,10 @@ export const AdminPlatformReconciliation: React.FC<{ onSaved?: () => void }> = (
       const response = await client.get('/payments/admin/platform-reconciliation');
       setRows(Array.isArray(response.data?.data) ? response.data.data : []);
     } catch (err) {
+      if (apiStatus(err) === 403) {
+        setHidden(true);
+        return;
+      }
       setError(apiMessage(err));
     } finally {
       setLoading(false);
@@ -58,8 +70,15 @@ export const AdminPlatformReconciliation: React.FC<{ onSaved?: () => void }> = (
     void load();
   }, [load]);
 
+  const ready = acknowledged
+    && Number(amount) >= 0.01
+    && reason.trim().length >= 10
+    && notes.trim().length >= 10
+    && signerName.trim().length >= 2;
+
   const submit = async () => {
-    if (saving || !canEdit) return;
+    if (savingRef.current || !canEdit || !acknowledged || !ready) return;
+    savingRef.current = true;
     setSaving(true);
     setError('');
     try {
@@ -69,7 +88,7 @@ export const AdminPlatformReconciliation: React.FC<{ onSaved?: () => void }> = (
         reason: reason.trim(),
         notes: notes.trim(),
         signerName: signerName.trim(),
-        acknowledged: true,
+        acknowledged,
         idempotencyKey,
       });
       setAmount('');
@@ -83,13 +102,17 @@ export const AdminPlatformReconciliation: React.FC<{ onSaved?: () => void }> = (
       await useAdminStore.getState().fetchAdminFinancials();
       onSaved?.();
     } catch (err) {
+      if (apiStatus(err) === 409) setIdempotencyKey(crypto.randomUUID());
       setError(apiMessage(err));
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
 
   const field = 'mt-1 w-full bg-black/30 border border-white/10 rounded-xl px-3 py-2 text-white text-xs [color-scheme:dark]';
+
+  if (hidden) return null;
 
   return (
     <GlassCard className="p-4 sm:p-6 no-entrance-anim border-gold-500/20" enableHover={false}>
@@ -130,7 +153,7 @@ export const AdminPlatformReconciliation: React.FC<{ onSaved?: () => void }> = (
           <div className="md:col-span-2">
             <button
               type="button"
-              disabled={saving || !acknowledged}
+              disabled={saving || !ready}
               onClick={() => void submit()}
               className="px-4 py-2 rounded-xl bg-gold-500 text-black text-[11px] font-black inline-flex items-center disabled:opacity-50"
             >

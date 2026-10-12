@@ -3,14 +3,20 @@ import {
   assertStoreId,
   casePartyAmounts,
   distinctCount,
+  metadataAffectsPlatformProfit,
   netSales,
   netStoredCommission,
   overviewNetCommission,
   overviewNetPlatformPosition,
   overviewNetPlatformRevenue,
+  reconciliationCents,
+  reconciliationIntentMatches,
   shippingClassLabels,
+  signedReconciliationTotal,
+  signerNamesMatch,
   storeNetPosition,
   stripeStatementGatewayFee,
+  UNFLAGGED_ADJUSTMENT_SQL,
   unpostedOpenObligations,
 } from './accounting-reports.util';
 
@@ -97,5 +103,51 @@ describe('accounting report formulas', () => {
     expect(shippingClassLabels(null)).toEqual({ ar: 'غير محدد', en: 'Unspecified' });
     expect(shippingClassLabels('gearbox').en).toBe('Transmission');
     expect(shippingClassLabels('engine').ar).toBe('مكينة');
+  });
+
+  it('adds credits and subtracts debits, and ignores a missing flag', () => {
+    expect(signedReconciliationTotal(10, 4)).toBe(6);
+    expect(signedReconciliationTotal(0, 4)).toBe(-4);
+    expect(metadataAffectsPlatformProfit(null)).toBe(false);
+    expect(metadataAffectsPlatformProfit({})).toBe(false);
+    expect(metadataAffectsPlatformProfit({ affectsPlatformProfit: 'true' })).toBe(false);
+    expect(metadataAffectsPlatformProfit({ affectsPlatformProfit: true })).toBe(true);
+    expect(UNFLAGGED_ADJUSTMENT_SQL).toContain('affectsPlatformProfit');
+    expect(UNFLAGGED_ADJUSTMENT_SQL.startsWith('NOT (')).toBe(true);
+  });
+
+  it('accepts the account name after space cleanup and rejects a different case or a blank account', () => {
+    expect(signerNamesMatch('  Mohamed   Essam ', 'Mohamed Essam')).toBe(true);
+    expect(signerNamesMatch('Mohamed Essam', 'mohamed essam')).toBe(false);
+    expect(signerNamesMatch('   ', 'Mohamed')).toBe(false);
+    expect(signerNamesMatch('', 'Mohamed')).toBe(false);
+  });
+
+  it('keeps fils amounts and rejects a third decimal, zero, and a non-number', () => {
+    expect(reconciliationCents(10.5)).toBe(10.5);
+    expect(reconciliationCents(0.01)).toBe(0.01);
+    expect(reconciliationCents(1000000)).toBe(1000000);
+    expect(reconciliationCents(10.555)).toBeNull();
+    expect(reconciliationCents(0)).toBeNull();
+    expect(reconciliationCents(Number.NaN)).toBeNull();
+    expect(reconciliationCents(Number.POSITIVE_INFINITY)).toBeNull();
+  });
+
+  it('treats the same confirmation as a replay and a changed amount as a different entry', () => {
+    const existing = {
+      type: 'CREDIT',
+      amount: 10,
+      reason: 'Stripe was higher',
+      metadata: { notes: 'Checked the payout', signerName: 'Mohamed Essam', affectsPlatformProfit: true },
+    };
+    expect(reconciliationIntentMatches(existing, {
+      type: 'CREDIT', amount: 10, reason: 'Stripe was higher', notes: 'Checked the payout', signerName: 'Mohamed  Essam',
+    })).toBe(true);
+    expect(reconciliationIntentMatches(existing, {
+      type: 'DEBIT', amount: 10, reason: 'Stripe was higher', notes: 'Checked the payout', signerName: 'Mohamed Essam',
+    })).toBe(false);
+    expect(reconciliationIntentMatches(existing, {
+      type: 'CREDIT', amount: 11, reason: 'Stripe was higher', notes: 'Checked the payout', signerName: 'Mohamed Essam',
+    })).toBe(false);
   });
 });

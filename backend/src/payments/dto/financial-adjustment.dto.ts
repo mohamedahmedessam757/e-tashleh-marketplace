@@ -1,4 +1,4 @@
-import { IsBoolean, IsIn, IsNumber, IsOptional, IsPositive, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { Equals, IsBoolean, IsIn, IsNumber, IsOptional, IsPositive, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 /** Validated body for admin financial adjustments (credit/debit). */
 export class CreateFinancialAdjustmentDto {
@@ -65,6 +65,7 @@ export class CreatePlatformReconciliationDto {
     signerName: string;
 
     @IsBoolean()
+    @Equals(true)
     acknowledged: boolean;
 
     @IsString()

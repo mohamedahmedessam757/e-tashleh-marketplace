@@ -1,9 +1,11 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { randomBytes } from 'crypto';
 import { ActorType, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
@@ -21,6 +23,14 @@ import {
   computeTopEarners,
   roundMoney,
 } from './admin-financial-metrics.util';
+import {
+  metadataAffectsPlatformProfit,
+  normalizeSignerName,
+  reconciliationCents,
+  reconciliationIntentMatches,
+  signedReconciliationTotal,
+  signerNamesMatch,
+} from './accounting-reports.util';
 import { buildAdminKpiBreakdown } from './admin-kpi-breakdown.util';
 import {
   computeMerchantGrossSales,
@@ -120,11 +130,31 @@ export async function sumPlatformReconciliations(
       _sum: { amount: true },
     }),
   ]);
-  return roundMoney(Number(credits._sum.amount || 0) - Number(debits._sum.amount || 0));
+  return signedReconciliationTotal(Number(credits._sum.amount || 0), Number(debits._sum.amount || 0));
 }
 
-function compactSignerName(value: string | null | undefined): string {
-  return String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+function publicReconciliation(row: {
+  id: string;
+  adjustmentNumber: string;
+  type: string;
+  amount: unknown;
+  reason: string;
+  metadata: unknown;
+  createdAt: Date;
+}) {
+  const meta = row.metadata && typeof row.metadata === 'object' && !Array.isArray(row.metadata)
+    ? row.metadata as Record<string, unknown>
+    : {};
+  return {
+    id: row.id,
+    adjustmentNumber: row.adjustmentNumber,
+    type: row.type,
+    amount: roundMoney(Number(row.amount)),
+    reason: row.reason,
+    notes: typeof meta.notes === 'string' ? meta.notes : '',
+    signerName: typeof meta.signerName === 'string' ? meta.signerName : '',
+    createdAt: row.createdAt,
+  };
 }
 
 @Injectable()
@@ -775,23 +805,7 @@ export class AdminFinancialService {
         createdAt: true,
       },
     });
-    return {
-      data: rows.map((row) => {
-        const meta = row.metadata && typeof row.metadata === 'object' && !Array.isArray(row.metadata)
-          ? row.metadata as Record<string, unknown>
-          : {};
-        return {
-          id: row.id,
-          adjustmentNumber: row.adjustmentNumber,
-          type: row.type,
-          amount: roundMoney(Number(row.amount)),
-          reason: row.reason,
-          notes: typeof meta.notes === 'string' ? meta.notes : '',
-          signerName: typeof meta.signerName === 'string' ? meta.signerName : '',
-          createdAt: row.createdAt,
-        };
-      }),
-    };
+    return { data: rows.filter((row) => metadataAffectsPlatformProfit(row.metadata)).map(publicReconciliation) };
   }
 
   async createPlatformReconciliation(
@@ -813,40 +827,66 @@ export class AdminFinancialService {
     if (body.acknowledged !== true) {
       throw new BadRequestException('Acknowledgement is required');
     }
+    const amount = reconciliationCents(body.amount);
+    if (amount == null) {
+      throw new BadRequestException('Amount must be between 0.01 and 1000000 with two decimal places');
+    }
+    const reason = body.reason.trim();
+    const notes = body.notes.trim();
+    const signerName = normalizeSignerName(body.signerName);
+    const idempotencyKey = body.idempotencyKey.trim();
+    if (reason.length < 10 || reason.length > 500) {
+      throw new BadRequestException('Reason must be 10 to 500 characters');
+    }
+    if (notes.length < 10 || notes.length > 1000) {
+      throw new BadRequestException('Notes must be 10 to 1000 characters');
+    }
+    if (idempotencyKey.length < 8 || idempotencyKey.length > 80 || /[\u0000-\u001f\u007f]/.test(idempotencyKey)) {
+      throw new BadRequestException('Invalid confirmation key');
+    }
     const admin = await this.prisma.user.findUnique({
       where: { id: adminId },
-      select: { name: true },
+      select: { name: true, role: true, status: true },
     });
-    const accountName = compactSignerName(admin?.name);
-    if (!accountName || accountName !== compactSignerName(body.signerName)) {
+    const dbRole = String(admin?.role || '');
+    if (!admin || (dbRole !== 'ADMIN' && dbRole !== 'SUPER_ADMIN') || admin.status === 'SUSPENDED' || admin.status === 'BLOCKED') {
+      throw new ForbiddenException('Admin only');
+    }
+    if (!signerNamesMatch(admin.name, signerName)) {
       throw new BadRequestException('Signer name must match the admin account name');
     }
 
     const result = await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(87201621, hashtext(${idempotencyKey}))`;
       const existing = await tx.financialAdjustment.findFirst({
         where: {
           AND: [
-            { metadata: { path: ['idempotencyKey'], equals: body.idempotencyKey } },
+            { metadata: { path: ['idempotencyKey'], equals: idempotencyKey } },
             { metadata: { path: ['affectsPlatformProfit'], equals: true } },
           ],
         },
       });
-      if (existing) return existing;
+      if (existing) {
+        if (!reconciliationIntentMatches(existing, { type: body.type, amount, reason, notes, signerName })) {
+          throw new ConflictException('This confirmation key was already used for a different entry');
+        }
+        return existing;
+      }
 
       const adjustment = await tx.financialAdjustment.create({
         data: {
-          adjustmentNumber: `PRC-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
+          adjustmentNumber: `PRC-${Date.now()}-${randomBytes(4).toString('hex').toUpperCase()}`,
           type: body.type,
-          amount: body.amount,
+          amount,
           currency: 'AED',
-          reason: body.reason.trim(),
+          reason,
           createdById: adminId,
           metadata: {
             affectsPlatformProfit: true,
-            notes: body.notes.trim(),
-            signerName: body.signerName.trim().replace(/\s+/g, ' '),
+            notes,
+            signerName,
             acknowledgedAt: new Date().toISOString(),
-            idempotencyKey: body.idempotencyKey,
+            idempotencyKey,
           },
         },
       });
@@ -856,21 +896,21 @@ export class AdminFinancialService {
         action: 'PLATFORM_RECONCILIATION_CREATED',
         actorType: ActorType.ADMIN,
         actorId: adminId,
-        actorName: admin?.name?.trim() || body.signerName.trim(),
-        reason: body.reason.trim(),
+        actorName: normalizeSignerName(admin.name),
+        reason,
         metadata: {
           adjustmentId: adjustment.id,
           adjustmentNumber: adjustment.adjustmentNumber,
           type: body.type,
-          amount: body.amount,
-          signerName: body.signerName.trim(),
+          amount,
+          signerName,
         },
       }, tx);
 
       return adjustment;
     });
 
-    return { ...result, amount: roundMoney(Number(result.amount)) };
+    return publicReconciliation(result);
   }
 
   async getFinancialAudit(filters?: { search?: string; page?: number; limit?: number }) {

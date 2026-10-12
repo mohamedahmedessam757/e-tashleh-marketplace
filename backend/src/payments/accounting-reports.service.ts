@@ -29,6 +29,7 @@ import {
   overviewNetPlatformRevenue,
   platformBorneCaseCost,
   roundMoney,
+  UNFLAGGED_ADJUSTMENT_SQL,
   sanitizeCarrier,
   shippingClassLabels,
   storeNetPosition,
@@ -981,7 +982,7 @@ export class AccountingReportsService {
     const createdAt = buildPaymentDateFilter(parsed.range);
     const walletDate = createdAt ? { createdAt } : {};
     const paymentStore = parsed.storeId ? { payment: { offer: { storeId: parsed.storeId } } } : {};
-    const [commissionAgg, adjustedAgg, loyaltyCredit, loyaltyDebit, referralCredit, merchantFees, carrierCollected, adjustments, returnRows, disputeRows] = await Promise.all([
+    const [commissionAgg, adjustedAgg, loyaltyCredit, loyaltyDebit, referralCredit, merchantFees, carrierCollected, manualRows, returnRows, disputeRows] = await Promise.all([
       this.prisma.paymentTransaction.aggregate({ where: gross, _sum: { commission: true, gatewayFee: true, shippingCost: true } }),
       this.prisma.paymentTransaction.aggregate({
         where: { ...gross, refundedAmount: { gt: 0 } },
@@ -1019,15 +1020,14 @@ export class AccountingReportsService {
         },
         _sum: { amount: true },
       }),
-      this.prisma.financialAdjustment.aggregate({
-        where: {
-          ...(createdAt ? { createdAt } : {}),
-          ...(parsed.storeId ? { targetStoreId: parsed.storeId } : {}),
-          NOT: { metadata: { path: ['affectsPlatformProfit'], equals: true } },
-        },
-        _sum: { amount: true },
-        _count: { id: true },
-      }),
+      this.prisma.$queryRaw<Array<{ total: unknown }>>`
+        SELECT COALESCE(SUM(amount), 0) AS total
+        FROM financial_adjustments
+        WHERE ${Prisma.raw(UNFLAGGED_ADJUSTMENT_SQL)}
+        ${parsed.storeId ? Prisma.sql`AND target_store_id = ${parsed.storeId}::uuid` : Prisma.empty}
+        ${createdAt?.gte ? Prisma.sql`AND created_at >= ${createdAt.gte}` : Prisma.empty}
+        ${createdAt?.lte ? Prisma.sql`AND created_at <= ${createdAt.lte}` : Prisma.empty}
+      `,
       this.prisma.returnRequest.findMany({
         where: { ...(createdAt ? { createdAt } : {}), ...(parsed.storeId ? { storeId: parsed.storeId } : {}) },
         select: this.caseFeeSelect(),
@@ -1049,7 +1049,7 @@ export class AccountingReportsService {
     const platformReturnCosts = roundMoney(
       [...returnRows, ...disputeRows].reduce((sum, row) => sum + platformBorneCaseCost(this.caseInput(row)), 0),
     );
-    const manual = roundMoney(num(adjustments._sum.amount));
+    const manual = roundMoney(num(manualRows[0]?.total));
     const { sumPlatformReconciliations } = await import('./admin-financial.service');
     const manualPlatformAdjustment = parsed.storeId ? 0 : await sumPlatformReconciliations(this.prisma, parsed.range);
     const shared = { storedCommission: stored, loyaltyPaid, referralPaid, gatewayFees: gateway };
