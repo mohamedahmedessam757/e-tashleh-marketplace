@@ -155,8 +155,11 @@ export function metadataAffectsPlatformProfit(metadata: unknown): boolean {
  * A missing flag, a false flag, and a string "true" stay visible.
  * A JSON boolean true is the only value removed from that line.
  */
+export const FLAGGED_ADJUSTMENT_SQL =
+  `(COALESCE(metadata, '{}'::jsonb) @> '{"affectsPlatformProfit": true}'::jsonb)`;
+
 export const UNFLAGGED_ADJUSTMENT_SQL =
-  `NOT (COALESCE(metadata, '{}'::jsonb) @> '{"affectsPlatformProfit": true}'::jsonb)`;
+  `NOT ${FLAGGED_ADJUSTMENT_SQL}`;
 
 export function reconciliationIntentMatches(
   existing: { type: string; amount: unknown; reason: string | null; metadata: unknown },

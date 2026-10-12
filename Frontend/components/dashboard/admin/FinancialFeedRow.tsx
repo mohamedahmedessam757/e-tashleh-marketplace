@@ -44,6 +44,9 @@ export const FinancialFeedRow = React.memo(function FinancialFeedRow({
     const debitAmount = item.debit ?? (isDebit ? item.amount : null);
     const creditAmount = item.credit ?? (isCredit ? item.amount : null);
     const executor = item.executorName || item.executor || (item.metadata as any)?.adminName || '—';
+    const sourceLabel = item.source === 'RECONCILIATION'
+        ? (isAr ? 'تسوية المنصة' : 'RECONCILIATION')
+        : item.source;
 
     const breakdownParts: string[] = [];
     if (item.commission != null && item.commission > 0) {
@@ -63,6 +66,7 @@ export const FinancialFeedRow = React.memo(function FinancialFeedRow({
     }
 
     const eventIcon = (() => {
+        if (item.eventType.includes('RECONCILIATION')) return <TrendingUp size={18} className="text-gold-400" />;
         if (item.eventType.includes('SHIPPING')) return <Truck size={18} className="text-cyan-400" />;
         if (item.eventType.includes('PAYMENT')) return <ArrowDownLeft size={18} className="text-emerald-400" />;
         if (item.eventType.includes('WITHDRAWAL')) return <ArrowUpRight size={18} className="text-rose-400" />;
@@ -102,7 +106,7 @@ export const FinancialFeedRow = React.memo(function FinancialFeedRow({
                                 </div>
                             )}
                             <div className="text-[10px] text-white/30 font-black uppercase">
-                                {item.source} • #{item.id.slice(-8).toUpperCase()}
+                                {sourceLabel} • #{item.transactionNumber ? item.transactionNumber.slice(-8).toUpperCase() : item.id.slice(-8).toUpperCase()}
                             </div>
                         </div>
                     </div>

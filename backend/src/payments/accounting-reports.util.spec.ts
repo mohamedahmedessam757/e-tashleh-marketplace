@@ -3,6 +3,7 @@ import {
   assertStoreId,
   casePartyAmounts,
   distinctCount,
+  FLAGGED_ADJUSTMENT_SQL,
   metadataAffectsPlatformProfit,
   netSales,
   netStoredCommission,
@@ -114,6 +115,7 @@ describe('accounting report formulas', () => {
     expect(metadataAffectsPlatformProfit({ affectsPlatformProfit: true })).toBe(true);
     expect(UNFLAGGED_ADJUSTMENT_SQL).toContain('affectsPlatformProfit');
     expect(UNFLAGGED_ADJUSTMENT_SQL.startsWith('NOT (')).toBe(true);
+    expect(FLAGGED_ADJUSTMENT_SQL).toContain(`@> '{"affectsPlatformProfit": true}'`);
   });
 
   it('accepts the account name after space cleanup and rejects a different case or a blank account', () => {

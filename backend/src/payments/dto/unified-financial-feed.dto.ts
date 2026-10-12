@@ -9,6 +9,7 @@ export enum FinancialEventSource {
   WALLET = 'WALLET',
   ESCROW = 'ESCROW',
   WITHDRAWAL = 'WITHDRAWAL',
+  RECONCILIATION = 'RECONCILIATION',
 }
 
 export enum FinancialDirection {

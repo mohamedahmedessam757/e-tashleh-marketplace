@@ -5859,8 +5859,9 @@ export class PaymentsService {
         const walletIds = rows.filter((r) => r.source === 'WALLET').map((r) => r.id);
         const escrowIds = rows.filter((r) => r.source === 'ESCROW').map((r) => r.id);
         const withdrawalIds = rows.filter((r) => r.source === 'WITHDRAWAL').map((r) => r.id);
+        const reconciliationIds = rows.filter((r) => r.source === 'RECONCILIATION').map((r) => r.id);
 
-        const [payments, walletTx, escrows, withdrawals] = await Promise.all([
+        const [payments, walletTx, escrows, withdrawals, reconciliations] = await Promise.all([
             paymentIds.length
                 ? this.prisma.paymentTransaction.findMany({
                       where: { id: { in: paymentIds } },
@@ -5927,12 +5928,18 @@ export class PaymentsService {
                       },
                   })
                 : [],
+            reconciliationIds.length
+                ? this.prisma.financialAdjustment.findMany({
+                      where: { id: { in: reconciliationIds } },
+                  })
+                : [],
         ]);
 
         const paymentMap = new Map(payments.map((p) => [p.id, p] as const));
         const walletMap = new Map(walletTx.map((w) => [w.id, w] as const));
         const escrowMap = new Map(escrows.map((e) => [e.id, e] as const));
         const withdrawalMap = new Map(withdrawals.map((w) => [w.id, w] as const));
+        const reconciliationMap = new Map(reconciliations.map((row) => [row.id, row] as const));
 
         const data: UnifiedFinancialEventDto[] = rows
             .map((row) => {
@@ -5947,6 +5954,10 @@ export class PaymentsService {
                 if (row.source === 'ESCROW') {
                     const e = escrowMap.get(row.id);
                     return e ? this.mapEscrowToUnified(e) : null;
+                }
+                if (row.source === 'RECONCILIATION') {
+                    const entry = reconciliationMap.get(row.id);
+                    return entry ? this.mapReconciliationToUnified(entry) : null;
                 }
                 const wd = withdrawalMap.get(row.id);
                 return wd ? this.mapWithdrawalToUnified(wd) : null;
@@ -6112,6 +6123,55 @@ export class PaymentsService {
                 ...meta,
                 displayDescriptionAr: copyAr.detail,
                 displayDescriptionEn: copyEn.detail,
+            },
+        };
+    }
+
+    private mapReconciliationToUnified(row: {
+        id: string;
+        adjustmentNumber: string;
+        type: string;
+        amount: unknown;
+        currency: string;
+        reason: string;
+        metadata: unknown;
+        createdAt: Date;
+    }): UnifiedFinancialEventDto {
+        const meta = row.metadata && typeof row.metadata === 'object' && !Array.isArray(row.metadata)
+            ? row.metadata as Record<string, unknown>
+            : {};
+        const isCredit = row.type === 'CREDIT';
+        const amount = Number(row.amount);
+        const signer = typeof meta.signerName === 'string' ? meta.signerName : '';
+        const notes = typeof meta.notes === 'string' ? meta.notes : '';
+        const detailAr = notes ? `${row.reason} — ${notes}` : row.reason;
+        const detailEn = detailAr;
+        return {
+            id: row.id,
+            source: FinancialEventSource.RECONCILIATION,
+            reference: row.adjustmentNumber,
+            transactionNumber: row.adjustmentNumber,
+            debit: isCredit ? undefined : amount,
+            credit: isCredit ? amount : undefined,
+            executorName: signer || undefined,
+            amount,
+            currency: row.currency || 'AED',
+            direction: isCredit ? FinancialDirection.CREDIT : FinancialDirection.DEBIT,
+            adminNotes: notes || undefined,
+            financialImpact: isCredit ? 'PLATFORM_REVENUE' : 'PLATFORM_EXPENSE',
+            eventType: 'PLATFORM_RECONCILIATION',
+            eventTypeAr: 'تسوية ربح المنصة',
+            eventTypeEn: 'Platform profit reconciliation',
+            status: 'COMPLETED',
+            description: row.reason,
+            createdAt: row.createdAt,
+            updatedAt: row.createdAt,
+            metadata: {
+                affectsPlatformProfit: true,
+                signerName: signer,
+                notes,
+                displayDescriptionAr: detailAr,
+                displayDescriptionEn: detailEn,
             },
         };
     }

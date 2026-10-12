@@ -15,7 +15,6 @@ import { NotificationsService } from '../notifications/notifications.service';
 import {
   computeAdminFinancialKpis,
   buildAdminDateRange,
-  buildPaymentDateFilter,
   type AdminDateRange,
   computeSalesTrend,
   computeShippingTrend,
@@ -26,6 +25,7 @@ import {
 import {
   metadataAffectsPlatformProfit,
   normalizeSignerName,
+  FLAGGED_ADJUSTMENT_SQL,
   reconciliationCents,
   reconciliationIntentMatches,
   signedReconciliationTotal,
@@ -115,22 +115,20 @@ export async function sumPlatformReconciliations(
   prisma: PrismaService | Prisma.TransactionClient,
   range: AdminDateRange,
 ): Promise<number> {
-  const dateFilter = buildPaymentDateFilter(range);
-  const flagged: Prisma.FinancialAdjustmentWhereInput = {
-    metadata: { path: ['affectsPlatformProfit'], equals: true },
-    ...(dateFilter ? { createdAt: dateFilter } : {}),
-  };
-  const [credits, debits] = await Promise.all([
-    prisma.financialAdjustment.aggregate({
-      where: { ...flagged, type: 'CREDIT' },
-      _sum: { amount: true },
-    }),
-    prisma.financialAdjustment.aggregate({
-      where: { ...flagged, type: 'DEBIT' },
-      _sum: { amount: true },
-    }),
-  ]);
-  return signedReconciliationTotal(Number(credits._sum.amount || 0), Number(debits._sum.amount || 0));
+  const rows = await prisma.$queryRaw<Array<{ total: unknown }>>`
+    SELECT COALESCE(SUM(
+      CASE
+        WHEN type = 'CREDIT' THEN amount
+        WHEN type = 'DEBIT' THEN -amount
+        ELSE 0
+      END
+    ), 0) AS total
+    FROM "financial_adjustments"
+    WHERE ${Prisma.raw(FLAGGED_ADJUSTMENT_SQL)}
+    ${range.startDate ? Prisma.sql`AND created_at >= ${range.startDate}` : Prisma.empty}
+    ${range.endDate ? Prisma.sql`AND created_at <= ${range.endDate}` : Prisma.empty}
+  `;
+  return signedReconciliationTotal(Number(rows[0]?.total || 0), 0);
 }
 
 function publicReconciliation(row: {

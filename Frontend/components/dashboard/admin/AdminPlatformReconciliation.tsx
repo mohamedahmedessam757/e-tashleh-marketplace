@@ -100,6 +100,7 @@ export const AdminPlatformReconciliation: React.FC<{ onSaved?: () => void }> = (
       setIdempotencyKey(crypto.randomUUID());
       await load();
       await useAdminStore.getState().fetchAdminFinancials();
+      await useAdminStore.getState().fetchFinancialFeed(true);
       onSaved?.();
     } catch (err) {
       if (apiStatus(err) === 409) setIdempotencyKey(crypto.randomUUID());

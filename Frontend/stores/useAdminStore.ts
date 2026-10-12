@@ -322,7 +322,7 @@ export interface WithdrawalLimits {
 
 export interface UnifiedFinancialEvent {
   id: string;
-  source: 'PAYMENT' | 'WALLET' | 'ESCROW' | 'WITHDRAWAL';
+  source: 'PAYMENT' | 'WALLET' | 'ESCROW' | 'WITHDRAWAL' | 'RECONCILIATION';
   orderId?: string;
   orderNumber?: string;
   customerId?: string;

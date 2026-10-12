@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { buildAdminDateRange } from './admin-financial-metrics.util';
+import { FLAGGED_ADJUSTMENT_SQL } from './accounting-reports.util';
 import {
   normalizeSearchQuery,
   resolveUserIds,
@@ -173,6 +174,27 @@ function buildEscrowSearchSql(ctx: FeedSearchContext | null): Prisma.Sql {
   return Prisma.sql`AND (${Prisma.join(parts, ' OR ')})`;
 }
 
+function includePlatformReconciliations(typeFilter: string | null, roleFilter: string | null): boolean {
+  if (roleFilter) return false;
+  if (!typeFilter) return true;
+  return typeFilter === 'ADJUSTMENT' || typeFilter === 'RECONCILIATION';
+}
+
+function buildReconciliationSearchSql(ctx: FeedSearchContext | null): Prisma.Sql {
+  if (!ctx) return Prisma.empty;
+  const like = `%${ctx.search}%`;
+  const parts: Prisma.Sql[] = [
+    Prisma.sql`fa."adjustment_number" ILIKE ${like}`,
+    Prisma.sql`fa."reason" ILIKE ${like}`,
+    Prisma.sql`COALESCE(fa.metadata->>'signerName', '') ILIKE ${like}`,
+    Prisma.sql`COALESCE(fa.metadata->>'notes', '') ILIKE ${like}`,
+  ];
+  if (isUuid(ctx.search)) {
+    parts.push(Prisma.sql`fa."id"::text = ${ctx.search}`);
+  }
+  return Prisma.sql`AND (${Prisma.join(parts, ' OR ')})`;
+}
+
 function buildWithdrawalSearchSql(ctx: FeedSearchContext | null): Prisma.Sql {
   if (!ctx) return Prisma.empty;
 
@@ -305,6 +327,16 @@ export async function fetchUnifiedFeedIndex(
       WHERE ${buildDateSql(range, 'wr."created_at"')}
         ${withdrawalRole}
         ${withdrawalSearch}
+    `);
+  }
+
+  if (includePlatformReconciliations(typeFilter, roleFilter)) {
+    unions.push(Prisma.sql`
+      SELECT 'RECONCILIATION'::text AS source, fa."id"::text AS id, fa."created_at" AS "sortAt"
+      FROM "financial_adjustments" fa
+      WHERE ${buildDateSql(range, 'fa."created_at"')}
+        AND ${Prisma.raw(FLAGGED_ADJUSTMENT_SQL)}
+        ${buildReconciliationSearchSql(searchCtx)}
     `);
   }
 
@@ -516,6 +548,18 @@ export async function countUnifiedFeed(
         },
       }),
     );
+  }
+
+  if (includePlatformReconciliations(typeFilter, roleFilter)) {
+    const dateSql = buildDateSql(range, 'fa."created_at"');
+    const counted = await prisma.$queryRaw<Array<{ total: number }>>`
+      SELECT COUNT(*)::int AS total
+      FROM "financial_adjustments" fa
+      WHERE ${dateSql}
+        AND ${Prisma.raw(FLAGGED_ADJUSTMENT_SQL)}
+        ${buildReconciliationSearchSql(searchCtx)}
+    `;
+    counts.push(Number(counted[0]?.total || 0));
   }
 
   return counts.reduce((a, b) => a + b, 0);
