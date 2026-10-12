@@ -86,6 +86,7 @@ const MONEY_KEYS = new Set([
   'loyaltyReferralExpenses',
   'commissionRefunds',
   'paymentGatewayFees',
+  'platformReconciliation',
   'netPlatformRevenue',
   'commissionBalance',
   'feesBalance',

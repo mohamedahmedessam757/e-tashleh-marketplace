@@ -14,6 +14,7 @@ export interface AdminFinancialKpis {
   grossCommission: number;
   netCommission: number;
   netPlatformPosition: number;
+  manualPlatformAdjustment: number;
   platformRevenue: number;
   platformCommissionBalance: number;
   platformFeesBalance: number;
@@ -521,6 +522,7 @@ export async function computeAdminFinancialKpis(
     grossCommission: roundMoney(grossCommission),
     netCommission: roundMoney(netCommission),
     netPlatformPosition: roundMoney(netPlatformPosition),
+    manualPlatformAdjustment: roundMoney(manualPlatformAdjustment),
     platformRevenue: roundMoney(platformTotalRevenue),
     platformCommissionBalance: roundMoney(platformCommissionBal),
     platformFeesBalance: roundMoney(platformFeesBal),

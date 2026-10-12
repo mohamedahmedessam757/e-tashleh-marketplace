@@ -19,7 +19,10 @@ describe('financial-report-export.util', () => {
       'platformCommissions',
       'loyaltyReferralExpenses',
       'commissionRefunds',
+      'paymentGatewayFees',
+      'platformReconciliation',
       'netPlatformRevenue',
+      'netPlatformPosition',
       'periodStart',
       'periodEnd',
     ]);

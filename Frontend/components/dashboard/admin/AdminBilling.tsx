@@ -374,7 +374,7 @@ export const AdminBilling: React.FC<AdminBillingProps> = ({ onNavigate }) => {
     }, [visibleTabs, activeTab]);
 
     const kpis = adminFinancials?.kpis || {
-        totalSales: 0, netCommission: 0, netPlatformPosition: 0,
+        totalSales: 0, netCommission: 0, netPlatformPosition: 0, manualPlatformAdjustment: 0,
         shippingCollected: 0, shippingProfit: 0, referralPaidOut: 0, referralEarnings: 0,
         referralCount: 0, loyaltyCashbackPaid: 0, pendingWithdrawals: 0, pendingWithdrawalsCount: 0,
         frozenFunds: 0, opsLast24h: 0, todayTransactionsCount: 0,
@@ -410,7 +410,9 @@ export const AdminBilling: React.FC<AdminBillingProps> = ({ onNavigate }) => {
         { label: t.admin.billing.kpis.loyaltyReferralExpenses || 'Loyalty & Referral Expenses', value: `${(kpis.loyaltyReferralExpenses ?? ((kpis.loyaltyCashbackPaid || 0) + (kpis.referralPaidOut || 0))).toLocaleString()} AED`, icon: Users, color: '#a855f7', onClick: () => openKpi('loyaltyReferralExpenses') },
         { label: t.admin.billing.kpis.commissionRefunds || 'Commission Refunds', value: `${(kpis.commissionRefunds || 0).toLocaleString()} AED`, icon: ArrowDownLeft, color: '#f87171', onClick: () => openKpi('commissionRefunds') },
         { label: t.admin.billing.kpis.paymentGatewayFees || t.admin.billing.kpis.gatewayFees, value: `${(kpis.paymentGatewayFees ?? 0).toLocaleString()} AED`, icon: CreditCard, color: '#f97316', onClick: () => openKpi('paymentGatewayFees') },
+        { label: t.admin.billing.platformReconciliation.title, value: `${Number(kpis.manualPlatformAdjustment || 0).toLocaleString()} AED`, icon: Scale, color: '#d4af37', onClick: () => openKpi('netPlatformPosition') },
         { label: t.admin.billing.kpis.netPlatformRevenue || 'Net Platform Revenue', value: `${((kpis.netPlatformRevenue ?? kpis.netPlatformPosition) || 0).toLocaleString()} AED`, icon: ShieldCheck, color: '#22d3ee', onClick: () => openKpi('netPlatformRevenue') },
+        { label: t.admin.billing.kpis.netPlatformPosition, value: `${(kpis.netPlatformPosition || 0).toLocaleString()} AED`, icon: ShieldCheck, color: '#22d3ee', onClick: () => openKpi('netPlatformPosition') },
     ], [kpis, t, financialFilters.startDate, financialFilters.endDate, onNavigate]);
 
     const revenueKpis = useMemo(() => [
@@ -602,7 +604,7 @@ export const AdminBilling: React.FC<AdminBillingProps> = ({ onNavigate }) => {
                         <StatCard 
                             label={t.admin.billing.kpis.netPlatformPosition}
                             value={`${(kpis.netPlatformPosition || 0).toLocaleString()} AED`}
-                            subValue={t.admin.billing.kpis.netPlatformSub}
+                            subValue={`${t.admin.billing.platformReconciliation.title}: ${Number(kpis.manualPlatformAdjustment || 0).toLocaleString()} AED`}
                             icon={ShieldCheck}
                             color="#22d3ee"
                             onClick={() => openKpi('netPlatformPosition')}

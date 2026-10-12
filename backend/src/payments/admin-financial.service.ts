@@ -1226,6 +1226,8 @@ export class AdminFinancialService {
         const commissionRefunds = roundMoney(Number(kpis.commissionRefunds || 0));
         const paymentGatewayFees = roundMoney(Number(kpis.paymentGatewayFees || 0));
         const netPlatformRevenue = roundMoney(Number(kpis.netPlatformRevenue || 0));
+        const platformReconciliation = roundMoney(Number(kpis.manualPlatformAdjustment || 0));
+        const netPlatformPosition = roundMoney(Number(kpis.netPlatformPosition || 0));
         return {
           ...base,
           summary: {
@@ -1233,7 +1235,9 @@ export class AdminFinancialService {
             loyaltyReferralExpenses,
             commissionRefunds,
             paymentGatewayFees,
+            platformReconciliation,
             netPlatformRevenue,
+            netPlatformPosition,
             periodStart: range.startDate,
             periodEnd: range.endDate,
           },
@@ -1259,9 +1263,19 @@ export class AdminFinancialService {
               amount: paymentGatewayFees,
             },
             {
+              metric: 'platformReconciliation',
+              label: 'platformReconciliation',
+              amount: platformReconciliation,
+            },
+            {
               metric: 'netPlatformRevenue',
               label: 'netPlatformRevenue',
               amount: netPlatformRevenue,
+            },
+            {
+              metric: 'netPlatformPosition',
+              label: 'netPlatformPosition',
+              amount: netPlatformPosition,
             },
           ],
         };

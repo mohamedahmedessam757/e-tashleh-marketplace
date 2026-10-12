@@ -16,8 +16,8 @@ export const REPORT_COLUMN_ORDER: Record<string, string[]> = {
 };
 
 export const REPORT_SUMMARY_KEYS: Record<string, string[]> = {
-  'platform-revenue-summary': ['platformCommissions', 'loyaltyReferralExpenses', 'commissionRefunds', 'paymentGatewayFees', 'netPlatformRevenue', 'periodStart', 'periodEnd'],
-  'platform-revenue': ['platformCommissions', 'loyaltyReferralExpenses', 'commissionRefunds', 'paymentGatewayFees', 'netPlatformRevenue', 'periodStart', 'periodEnd'],
+  'platform-revenue-summary': ['platformCommissions', 'loyaltyReferralExpenses', 'commissionRefunds', 'paymentGatewayFees', 'platformReconciliation', 'netPlatformRevenue', 'netPlatformPosition', 'periodStart', 'periodEnd'],
+  'platform-revenue': ['platformCommissions', 'loyaltyReferralExpenses', 'commissionRefunds', 'paymentGatewayFees', 'platformReconciliation', 'netPlatformRevenue', 'netPlatformPosition', 'periodStart', 'periodEnd'],
   'sales-summary': ['totalSales', 'grossCommission', 'netCommission'],
   'commission-summary': ['grossCommission', 'netCommission', 'gatewayFees'],
   'gateway-fees': ['gatewayFees'],
@@ -35,8 +35,8 @@ const MONEY_KEYS = new Set([
   'total', 'amount', 'commission', 'gatewayFee', 'totalAmount', 'refundAmount', 'netRefundAmount',
   'merchantAmount', 'commissionAmount', 'totalSpent', 'totalEarned', 'stripeBalance', 'escrowHeld',
   'transferable', 'transferred', 'reconciliationDelta', 'grossCommission', 'netCommission', 'gatewayFees',
-  'totalSales', 'totalPenalties', 'totalRefunds', 'shippingCollected', 'platformCommissions',
-  'loyaltyReferralExpenses', 'commissionRefunds', 'paymentGatewayFees', 'netPlatformRevenue', 'pendingAmount', 'approvedAmount',
+  'totalSales', 'totalPenalties', 'totalRefunds', 'shippingCollected',   'platformCommissions',
+  'loyaltyReferralExpenses', 'commissionRefunds', 'paymentGatewayFees', 'platformReconciliation', 'netPlatformRevenue', 'pendingAmount', 'approvedAmount',
   'transferredAmount', 'rejectedAmount', 'heldMerchantAmount', 'heldCommissionAmount',
   'releasedMerchantAmount', 'releasedCommissionAmount',
   'platformRevenue', 'platformCommissionBalance', 'platformFeesBalance', 'netPlatformPosition',

@@ -1082,12 +1082,13 @@ export class AccountingReportsService {
     return this.envelope(parsed, 'صافي ربح المنصة', 'Platform net profit', {
       notes: [
         {
-          ar: 'صافي ربح المنصة هنا هو نفس بطاقة النظرة العامة لنفس الفترة: العمولة ناقص الولاء والإحالة ورسوم البوابة، ثم يُضاف شحن الدفعات الباقية ورسوم التاجر وما سددته شركة الشحن والولاء الراجع. سعر القطعة غير داخل الرقم. صافي إيرادات المنصة بطاقة ثانية ولا يُضاف إليها الشحن.',
-          en: 'Platform net profit here is the same overview card for the same period: commission minus loyalty, referrals, and the gateway fee, plus shipping on the remaining payments, merchant fees, carrier collections, and loyalty that came back. The part price is not inside the figure. Net platform revenue is the second overview card and does not add shipping.',
+          ar: 'صافي ربح المنصة هنا هو نفس بطاقة النظرة العامة لنفس الفترة: العمولة ناقص الولاء والإحالة ورسوم البوابة، ثم يُضاف شحن الدفعات الباقية ورسوم التاجر وما سددته شركة الشحن والولاء الراجع وتسوية ربح المنصة. سعر القطعة غير داخل الرقم. صافي إيرادات المنصة بطاقة ثانية ولا تُضاف إليها التسوية ولا الشحن.',
+          en: 'Platform net profit here is the same overview card for the same period: commission minus loyalty, referrals, and the gateway fee, plus shipping on the remaining payments, merchant fees, carrier collections, loyalty that came back, and the platform profit reconciliation. The part price is not inside the figure. Net platform revenue is the second overview card and does not add the reconciliation or shipping.',
         },
       ],
       cards: [
         this.card('net', 'صافي ربح المنصة', 'Platform net profit', net),
+        this.card('platformReconciliation', 'تسوية ربح المنصة', 'Platform profit reconciliation', manualPlatformAdjustment),
         this.card('netRevenue', 'صافي إيرادات المنصة', 'Net platform revenue', netRevenue),
         this.card('netCommission', 'الربح الصافي الحقيقي', 'Net profit', overviewNetCommission(shared)),
       ],
