@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "outDir": "../dist-selftest",
+    "noEmit": true,
+    "tsBuildInfoFile": "../dist-selftest/.tsbuildinfo"
+  },
+  "include": ["./**/*.ts", "../src/**/*.ts"],
+  "exclude": ["../node_modules", "../dist", "../test"]
+}

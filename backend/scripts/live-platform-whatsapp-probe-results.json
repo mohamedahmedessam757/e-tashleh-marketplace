@@ -1,0 +1,106 @@
+[
+  {
+    "family": "welcome_vendor",
+    "templateName": "welcome_vendor_ar_v2",
+    "ok": true,
+    "message_id": 12082828,
+    "wamid": "wamid.HBgMOTY2NTY1MDQ4MTgzFQIAERgSQTA2NTZCRDdGNzNFNzU4NDJDAA==",
+    "error": null
+  },
+  {
+    "family": "txn_order_customer",
+    "templateName": "txn_order_customer_ar_v2",
+    "ok": true,
+    "message_id": 12082833,
+    "wamid": "wamid.HBgMOTY2NTY1MDQ4MTgzFQIAERgSQUY1MDZEMEREMEY3NDJBRTFDAA==",
+    "error": null
+  },
+  {
+    "family": "txn_order_merchant",
+    "templateName": "txn_order_merchant_ar_v2",
+    "ok": true,
+    "message_id": 12082834,
+    "wamid": "wamid.HBgMOTY2NTY1MDQ4MTgzFQIAERgSQUJCMkNFMDhBM0VGMTg2ODhCAA==",
+    "error": null
+  },
+  {
+    "family": "txn_shipment_customer",
+    "templateName": "txn_shipment_customer_ar_v2",
+    "ok": true,
+    "message_id": 12082835,
+    "wamid": "wamid.HBgMOTY2NTY1MDQ4MTgzFQIAERgSMjY2OEJBOUFDMDMyNEREQzlGAA==",
+    "error": null
+  },
+  {
+    "family": "txn_shipment_merchant",
+    "templateName": "txn_shipment_merchant_ar_v2",
+    "ok": true,
+    "message_id": 12082840,
+    "wamid": "wamid.HBgMOTY2NTY1MDQ4MTgzFQIAERgSNTk4MjY1MzY2NTBFNzI1NUIwAA==",
+    "error": null
+  },
+  {
+    "family": "txn_invoice_customer",
+    "templateName": "txn_invoice_customer_ar_v2",
+    "ok": true,
+    "message_id": 12082841,
+    "wamid": "wamid.HBgMOTY2NTY1MDQ4MTgzFQIAERgSNUUxNTQzQ0QzMEI4N0UxNDY1AA==",
+    "error": null
+  },
+  {
+    "family": "txn_invoice_merchant",
+    "templateName": "txn_invoice_merchant_ar_v2",
+    "ok": true,
+    "message_id": 12082845,
+    "wamid": "wamid.HBgMOTY2NTY1MDQ4MTgzFQIAERgSMzkyNzE5M0YwRkQyOEZBQTdEAA==",
+    "error": null
+  },
+  {
+    "family": "txn_waybill_customer",
+    "templateName": "txn_waybill_customer_ar_v2",
+    "ok": true,
+    "message_id": 12082846,
+    "wamid": "wamid.HBgMOTY2NTY1MDQ4MTgzFQIAERgSMEIwNjg2NTQzMzE1NThDOTg4AA==",
+    "error": null
+  },
+  {
+    "family": "txn_waybill_merchant",
+    "templateName": "txn_waybill_merchant_ar_v2",
+    "ok": true,
+    "message_id": 12082848,
+    "wamid": "wamid.HBgMOTY2NTY1MDQ4MTgzFQIAERgSRkU5RDg3OEVEREMxNUVFODM1AA==",
+    "error": null
+  },
+  {
+    "family": "txn_document_vendor",
+    "templateName": "txn_document_vendor_ar_v2",
+    "ok": true,
+    "message_id": 12082849,
+    "wamid": "wamid.HBgMOTY2NTY1MDQ4MTgzFQIAERgSOTg5NTI3NzBERTgyQkNERTQzAA==",
+    "error": null
+  },
+  {
+    "family": "txn_verification_customer",
+    "templateName": "txn_verification_customer_ar_v2",
+    "ok": true,
+    "message_id": 12082852,
+    "wamid": "wamid.HBgMOTY2NTY1MDQ4MTgzFQIAERgSREVEOTA3RDhFNkRGRUJENDlCAA==",
+    "error": null
+  },
+  {
+    "family": "txn_verification_vendor",
+    "templateName": "txn_verification_vendor_ar_v2",
+    "ok": true,
+    "message_id": 12082853,
+    "wamid": "wamid.HBgMOTY2NTY1MDQ4MTgzFQIAERgSMkNCQUIxQTM3MTUzQkU0NDY4AA==",
+    "error": null
+  },
+  {
+    "family": "auth_otp_vendor",
+    "templateName": "auth_otp_vendor_ar_v2",
+    "ok": true,
+    "message_id": 12082856,
+    "wamid": "wamid.HBgMOTY2NTY1MDQ4MTgzFQIAERgSMENGM0VBRjNBNUNGOTI3RTdEAA==",
+    "error": null
+  }
+]

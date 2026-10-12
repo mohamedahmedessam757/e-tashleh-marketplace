@@ -1,0 +1,389 @@
+{
+  "phone": "+971525700525",
+  "at": "2026-07-17T14:19:17.852Z",
+  "results": [
+    {
+      "name": "txn_waybill_customer_ar_v2",
+      "ok": true,
+      "attempt": 1,
+      "httpStatus": "success",
+      "id": 11687983,
+      "wamid": "wamid.HBgMOTcxNTI1NzAwNTI1FQIAERgSQTg2MkFFRDlDOUE2NjU4MzlGAA==",
+      "shape": "body:3",
+      "meta": {
+        "name": "txn_waybill_customer_ar_v2",
+        "lang": "ar",
+        "cat": "UTILITY",
+        "status": "APPROVED",
+        "bodyVars": 3,
+        "headerVars": 0,
+        "headerFormat": "TEXT",
+        "btnDynamicCount": 0,
+        "btnUrls": [],
+        "example": [
+          "name",
+          "order_number",
+          "status_detail"
+        ]
+      }
+    },
+    {
+      "name": "txn_order_customer_ar_v2",
+      "ok": true,
+      "attempt": 1,
+      "httpStatus": "success",
+      "id": 11687984,
+      "wamid": "wamid.HBgMOTcxNTI1NzAwNTI1FQIAERgSRTY3QkQxQjQ3OERCQTE1MkIxAA==",
+      "shape": "body:3",
+      "meta": {
+        "name": "txn_order_customer_ar_v2",
+        "lang": "ar",
+        "cat": "UTILITY",
+        "status": "APPROVED",
+        "bodyVars": 3,
+        "headerVars": 0,
+        "headerFormat": "TEXT",
+        "btnDynamicCount": 0,
+        "btnUrls": [],
+        "example": [
+          "name",
+          "order_number",
+          "status_detail"
+        ]
+      }
+    },
+    {
+      "name": "auth_otp_vendor_ar_v2",
+      "ok": true,
+      "attempt": 1,
+      "httpStatus": "success",
+      "id": 11687985,
+      "wamid": "wamid.HBgMOTcxNTI1NzAwNTI1FQIAERgSQzlDQzE4MzVGQjIyNzhCMTREAA==",
+      "shape": "body:1+button:1",
+      "meta": {
+        "name": "auth_otp_vendor_ar_v2",
+        "lang": "ar",
+        "cat": "AUTHENTICATION",
+        "status": "APPROVED",
+        "bodyVars": 1,
+        "headerVars": 0,
+        "headerFormat": null,
+        "btnDynamicCount": 1,
+        "btnUrls": [
+          "https://www.whatsapp.com/otp/code/?otp_type=COPY_CODE&code_expiration_minutes=3&code=otp{{1}}"
+        ],
+        "example": [
+          "123456"
+        ]
+      }
+    },
+    {
+      "name": "txn_shipment_merchant_ar_v2",
+      "ok": true,
+      "attempt": 1,
+      "httpStatus": "success",
+      "id": 11687986,
+      "wamid": "wamid.HBgMOTcxNTI1NzAwNTI1FQIAERgSOUUwRTQ1RENDRjQ5MTZCNEM0AA==",
+      "shape": "body:4",
+      "meta": {
+        "name": "txn_shipment_merchant_ar_v2",
+        "lang": "ar",
+        "cat": "UTILITY",
+        "status": "APPROVED",
+        "bodyVars": 4,
+        "headerVars": 0,
+        "headerFormat": "TEXT",
+        "btnDynamicCount": 0,
+        "btnUrls": [],
+        "example": [
+          "name",
+          "order_number",
+          "status_detail",
+          "tracking_number"
+        ]
+      }
+    },
+    {
+      "name": "welcome_customer_ar_v2",
+      "ok": true,
+      "attempt": 1,
+      "httpStatus": "success",
+      "id": 11687987,
+      "wamid": "wamid.HBgMOTcxNTI1NzAwNTI1FQIAERgSMTVENEQxQTMxRkI2NzE4RkNEAA==",
+      "shape": "body:1",
+      "meta": {
+        "name": "welcome_customer_ar_v2",
+        "lang": "ar",
+        "cat": "MARKETING",
+        "status": "APPROVED",
+        "bodyVars": 1,
+        "headerVars": 0,
+        "headerFormat": null,
+        "btnDynamicCount": 0,
+        "btnUrls": [],
+        "example": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "txn_order_merchant_ar_v2",
+      "ok": true,
+      "attempt": 1,
+      "httpStatus": "success",
+      "id": 11687990,
+      "wamid": "wamid.HBgMOTcxNTI1NzAwNTI1FQIAERgSQUU2RDUyRjZCMEEzRkRFMEM1AA==",
+      "shape": "body:3",
+      "meta": {
+        "name": "txn_order_merchant_ar_v2",
+        "lang": "ar",
+        "cat": "UTILITY",
+        "status": "APPROVED",
+        "bodyVars": 3,
+        "headerVars": 0,
+        "headerFormat": "TEXT",
+        "btnDynamicCount": 0,
+        "btnUrls": [],
+        "example": [
+          "name",
+          "order_number",
+          "status_detail"
+        ]
+      }
+    },
+    {
+      "name": "txn_waybill_merchant_ar_v2",
+      "ok": true,
+      "attempt": 1,
+      "httpStatus": "success",
+      "id": 11687991,
+      "wamid": "wamid.HBgMOTcxNTI1NzAwNTI1FQIAERgSODVFOUZDNjBGNzQ3ODMzRkZBAA==",
+      "shape": "body:3",
+      "meta": {
+        "name": "txn_waybill_merchant_ar_v2",
+        "lang": "ar",
+        "cat": "UTILITY",
+        "status": "APPROVED",
+        "bodyVars": 3,
+        "headerVars": 0,
+        "headerFormat": "TEXT",
+        "btnDynamicCount": 0,
+        "btnUrls": [],
+        "example": [
+          "name",
+          "order_number",
+          "status_detail"
+        ]
+      }
+    },
+    {
+      "name": "auth_otp_admin_ar_v2",
+      "ok": true,
+      "attempt": 1,
+      "httpStatus": "success",
+      "id": 11687993,
+      "wamid": "wamid.HBgMOTcxNTI1NzAwNTI1FQIAERgSN0JCNjk0ODJBQTc1MDcwMDVDAA==",
+      "shape": "body:1+button:1",
+      "meta": {
+        "name": "auth_otp_admin_ar_v2",
+        "lang": "ar",
+        "cat": "AUTHENTICATION",
+        "status": "APPROVED",
+        "bodyVars": 1,
+        "headerVars": 0,
+        "headerFormat": null,
+        "btnDynamicCount": 1,
+        "btnUrls": [
+          "https://www.whatsapp.com/otp/code/?otp_type=COPY_CODE&code_expiration_minutes=3&code=otp{{1}}"
+        ],
+        "example": [
+          "123456"
+        ]
+      }
+    },
+    {
+      "name": "txn_invoice_customer_ar_v2",
+      "ok": true,
+      "attempt": 1,
+      "httpStatus": "success",
+      "id": 11687994,
+      "wamid": "wamid.HBgMOTcxNTI1NzAwNTI1FQIAERgSMjIzRjYwNEZBQTVBRTcyREM4AA==",
+      "shape": "body:5",
+      "meta": {
+        "name": "txn_invoice_customer_ar_v2",
+        "lang": "ar",
+        "cat": "UTILITY",
+        "status": "APPROVED",
+        "bodyVars": 5,
+        "headerVars": 0,
+        "headerFormat": "TEXT",
+        "btnDynamicCount": 0,
+        "btnUrls": [],
+        "example": [
+          "name",
+          "order_number",
+          "invoice_number",
+          "amount",
+          "summary"
+        ]
+      }
+    },
+    {
+      "name": "auth_otp_customer_ar_v2",
+      "ok": true,
+      "skipped": true,
+      "note": "already proven SUCCESS"
+    },
+    {
+      "name": "txn_verification_customer_ar_v2",
+      "ok": true,
+      "attempt": 1,
+      "httpStatus": "success",
+      "id": 11687996,
+      "wamid": "wamid.HBgMOTcxNTI1NzAwNTI1FQIAERgSOThFMTdGMkVFQUYxNURFREZBAA==",
+      "shape": "body:3",
+      "meta": {
+        "name": "txn_verification_customer_ar_v2",
+        "lang": "ar",
+        "cat": "UTILITY",
+        "status": "APPROVED",
+        "bodyVars": 3,
+        "headerVars": 0,
+        "headerFormat": "TEXT",
+        "btnDynamicCount": 0,
+        "btnUrls": [],
+        "example": [
+          "name",
+          "order_number",
+          "status_detail"
+        ]
+      }
+    },
+    {
+      "name": "txn_shipment_customer_ar_v2",
+      "ok": true,
+      "attempt": 1,
+      "httpStatus": "success",
+      "id": 11687999,
+      "wamid": "wamid.HBgMOTcxNTI1NzAwNTI1FQIAERgSRUI4QjREMTg3RTY4RjY0RTZBAA==",
+      "shape": "body:4",
+      "meta": {
+        "name": "txn_shipment_customer_ar_v2",
+        "lang": "ar",
+        "cat": "UTILITY",
+        "status": "APPROVED",
+        "bodyVars": 4,
+        "headerVars": 0,
+        "headerFormat": "TEXT",
+        "btnDynamicCount": 0,
+        "btnUrls": [],
+        "example": [
+          "name",
+          "order_number",
+          "status_detail",
+          "tracking_number"
+        ]
+      }
+    },
+    {
+      "name": "txn_document_vendor_ar_v2",
+      "ok": true,
+      "attempt": 1,
+      "httpStatus": "success",
+      "id": 11688000,
+      "wamid": "wamid.HBgMOTcxNTI1NzAwNTI1FQIAERgSNTlEMjJDQjcyRDJGQkFGQ0I3AA==",
+      "shape": "body:3",
+      "meta": {
+        "name": "txn_document_vendor_ar_v2",
+        "lang": "ar",
+        "cat": "UTILITY",
+        "status": "APPROVED",
+        "bodyVars": 3,
+        "headerVars": 0,
+        "headerFormat": "TEXT",
+        "btnDynamicCount": 0,
+        "btnUrls": [],
+        "example": [
+          "store_name",
+          "doc_type",
+          "status_detail"
+        ]
+      }
+    },
+    {
+      "name": "txn_verification_vendor_ar_v2",
+      "ok": true,
+      "attempt": 1,
+      "httpStatus": "success",
+      "id": 11688001,
+      "wamid": "wamid.HBgMOTcxNTI1NzAwNTI1FQIAERgSNTUyQTZCRkM1NzM0RDIxMjNCAA==",
+      "shape": "body:3",
+      "meta": {
+        "name": "txn_verification_vendor_ar_v2",
+        "lang": "ar",
+        "cat": "UTILITY",
+        "status": "APPROVED",
+        "bodyVars": 3,
+        "headerVars": 0,
+        "headerFormat": "TEXT",
+        "btnDynamicCount": 0,
+        "btnUrls": [],
+        "example": [
+          "name",
+          "order_number",
+          "status_detail"
+        ]
+      }
+    },
+    {
+      "name": "txn_invoice_merchant_ar_v2",
+      "ok": true,
+      "attempt": 1,
+      "httpStatus": "success",
+      "id": 11688002,
+      "wamid": "wamid.HBgMOTcxNTI1NzAwNTI1FQIAERgSRUI1Q0U3NkM1Q0E1Qzc4RDlGAA==",
+      "shape": "body:5",
+      "meta": {
+        "name": "txn_invoice_merchant_ar_v2",
+        "lang": "ar",
+        "cat": "UTILITY",
+        "status": "APPROVED",
+        "bodyVars": 5,
+        "headerVars": 0,
+        "headerFormat": "TEXT",
+        "btnDynamicCount": 0,
+        "btnUrls": [],
+        "example": [
+          "name",
+          "order_number",
+          "invoice_number",
+          "amount",
+          "summary"
+        ]
+      }
+    },
+    {
+      "name": "welcome_vendor_ar_v2",
+      "ok": true,
+      "attempt": 1,
+      "httpStatus": "success",
+      "id": 11688004,
+      "wamid": "wamid.HBgMOTcxNTI1NzAwNTI1FQIAERgSNUJDQ0RFMTlDMTk2Q0FDMzM1AA==",
+      "shape": "body:1",
+      "meta": {
+        "name": "welcome_vendor_ar_v2",
+        "lang": "ar",
+        "cat": "UTILITY",
+        "status": "APPROVED",
+        "bodyVars": 1,
+        "headerVars": 0,
+        "headerFormat": "TEXT",
+        "btnDynamicCount": 0,
+        "btnUrls": [],
+        "example": [
+          "name"
+        ]
+      }
+    }
+  ]
+}

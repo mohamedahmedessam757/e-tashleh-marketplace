@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>مطابقة 566.04 مع رصيد Stripe</title>
+  <link rel="stylesheet" href="stripe-vs-platform-566.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="hero">
+      <div class="brand"><span class="brand-dot"></span> ELLIPP · STRIPE LIVE</div>
+      <h1>من 566.04 في المنصة إلى 504.68 المتاح في Stripe</h1>
+      <p class="lead">الفرق 61.36 درهم. هو صافي فلوس خرجت من Stripe والكارت لا يخصمها، ناقص فلوس ما زالت داخل Stripe والكارت لا يحسبها. مجموع صافي 60 حركة من الـ API = 535.83، وهذا يساوي المتاح 504.68 زائد الوارد 31.15.</p>
+      <div class="compare" aria-label="المقارنة الرئيسية">
+        <div class="metric platform">
+          <div class="k">كارت المنصة</div>
+          <div class="v num gold">566.04</div>
+          <div class="d">عمولة الدفعات الست الباقية</div>
+        </div>
+        <div class="compare-op">−</div>
+        <div class="metric gap">
+          <div class="k">الفرق الموزع</div>
+          <div class="v num neg">61.36</div>
+          <div class="d">حركات حقيقية، وليست خانة واحدة</div>
+        </div>
+        <div class="compare-op">=</div>
+        <div class="metric cash">
+          <div class="k">Stripe المتاح</div>
+          <div class="v num pos">504.68</div>
+          <div class="d">الوارد 31.15 يصل 14 أكتوبر</div>
+        </div>
+      </div>
+      <div class="meta-row">
+        <span class="chip gold">استعلام 9 أكتوبر 2026</span>
+        <span class="chip">الحساب acct_1RWfKNRuqz9CT4Pr</span>
+        <span class="chip">الإمارات · AED</span>
+        <span class="chip sky">التوقيت: آسيا/الرياض UTC+3</span>
+        <span class="chip">المصدر: Balance Transactions API</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav class="toc" aria-label="أقسام الصفحة">
+        <h2>الأقسام</h2>
+        <a href="#path">المسار السريع</a>
+        <a href="#formula">معادلة 566.04</a>
+        <a href="#bridge">الجسر حتى 504.68</a>
+        <a href="#gap">لماذا 61.36</a>
+        <a href="#sep30">عمليات 30 سبتمبر</a>
+        <a href="#ledger">دفتر القطع الست</a>
+        <a href="#refunds">الاسترداد 528</a>
+        <a href="#payouts">تحويلات البنك</a>
+        <a href="#transfers">تحويلات التجار</a>
+        <a href="#fees">فواتير Stripe</a>
+        <a href="#pending-sec">وارد 7 أكتوبر</a>
+        <a href="#older">العمليات الأقدم</a>
+        <a href="#all">كل الـ 60 حركة</a>
+        <a href="#limits">ما لا يُستنتج</a>
+      </nav>
+
+      <main>
+        <section class="panel" id="path">
+          <h2>المسار في أربع خطوات</h2>
+          <p>كل رقم تحت يظهر مرة أخرى بتفاصيله في القسم الخاص به.</p>
+          <div class="steps">
+            <article class="step"><span class="n">1</span><strong>الكارت 566.04</strong><span>عمولة 600، بعد رسم مخزّن 23.96 وولاء 10. الشحن وسعر القطعة خارج هذا الرقم.</span></article>
+            <article class="step"><span class="n">2</span><strong>كاش 30 سبتمبر 573.91</strong><span>11 عملية بإجمالي 1,161، رجع منها 528، وStripe أخذ رسمًا حقيقيًا 59.09.</span></article>
+            <article class="step"><span class="n">3</span><strong>باقي التاريخ</strong><span>عمليات قديمة بقيت، ورسوم على استرداد قديم، وتحويلات تجار، وفواتير، وتحويلان للبنك 580.</span></article>
+            <article class="step"><span class="n">4</span><strong>المتاح 504.68</strong><span>مجموع الكاش 535.83. الوارد 31.15 لم يصبح متاحًا بعد، فيُطرح من المجموع.</span></article>
+          </div>
+        </section>
+
+        <section class="panel" id="formula">
+          <h2>الرقمان يقيسان شيئين مختلفين</h2>
+          <div class="cards">
+            <article class="info"><div class="k">كارت الربح الصافي</div><div class="v num gold">566.04</div><p class="small">عمولة الدفعات الست التي بقيت ناجحة.</p></article>
+            <article class="info"><div class="k">Stripe المتاح</div><div class="v num pos">504.68</div><p class="small">كاش الحساب بعد كل العمليات والتحويلات.</p></article>
+            <article class="info"><div class="k">Stripe الوارد</div><div class="v num">31.15</div><p class="small">صافي عملية 7 أكتوبر. يصل 14 أكتوبر.</p></article>
+            <article class="info"><div class="k">مجموع كاش Stripe</div><div class="v num">535.83</div><p class="small">504.68 + 31.15.</p></article>
+          </div>
+          <h3>معادلة الكارت</h3>
+          <p>على الدفعات التي بقيت ناجحة ولم تُسترد.</p>
+          <div class="formula">
+            <div class="pill"><b class="num">600</b><span>عمولة 100 × 6</span></div>
+            <span class="op">−</span>
+            <div class="pill"><b class="num">23.96</b><span>الرسم المخزّن</span></div>
+            <span class="op">−</span>
+            <div class="pill"><b class="num">10</b><span>ولاء 2 × 5</span></div>
+            <span class="op">=</span>
+            <div class="pill"><b class="num gold">566.04</b><span>الكارت</span></div>
+          </div>
+          <div class="formula">
+            <div class="pill"><b class="num">633</b><span>ما دفعه العميل</span></div>
+            <span class="op">=</span>
+            <div class="pill"><b class="num">600</b><span>عمولة</span></div>
+            <span class="op">+</span>
+            <div class="pill"><b class="num">26</b><span>شحن</span></div>
+            <span class="op">+</span>
+            <div class="pill"><b class="num">7</b><span>سعر القطعة للتاجر</span></div>
+          </div>
+          <div class="callout">الدفعات المستردة الخمس = 528، وعمولتها 500 وشحنها 21 وسعر قطعتها 7. هذه العمولة خارج الـ 600، لأن الكارت يحسب الدفعات الباقية فقط.</div>
+        </section>
+
+        <section class="panel" id="bridge">
+          <h2>الجسر من 566.04 إلى 504.68</h2>
+          <p>كل سطر يغيّر الرصيد. الرقم على اليمين هو الأثر، والرقم على اليسار هو الرصيد بعد الخطوة. اضغط أي سطر للانتقال لتفاصيله.</p>
+          <div id="waterfall" class="waterfall"></div>
+          <div class="callout">كشف يوم 30 سبتمبر (بداية −60.71، نشاط +1,101.91، نهاية 1,041.20) لقطة لذلك اليوم. رصيد البداية ناتج الحركات الأقدم الموجودة في جدول الـ 60، ولا يُخصم مرة ثانية فوقها.</div>
+        </section>
+
+        <section class="panel" id="gap">
+          <h2>لماذا يظهر الفرق 61.36</h2>
+          <div class="cards two">
+            <article class="info">
+              <div class="k">خرج من Stripe والكارت لم يخصمه</div>
+              <div class="v num neg">697.56</div>
+              <div id="bars-out" class="bars" style="margin-top:10px"></div>
+            </article>
+            <article class="info">
+              <div class="k">داخل المتاح والكارت لا يحسبه</div>
+              <div class="v num pos">636.20</div>
+              <div id="bars-in" class="bars" style="margin-top:10px"></div>
+            </article>
+          </div>
+          <div class="formula">
+            <div class="pill"><b class="num neg">697.56</b><span>خرج</span></div>
+            <span class="op">−</span>
+            <div class="pill"><b class="num pos">636.20</b><span>ما زال داخل المتاح</span></div>
+            <span class="op">=</span>
+            <div class="pill"><b class="num gold">61.36</b><span>الفرق</span></div>
+          </div>
+          <p>566.04 − 61.36 = 504.68. الوارد 31.15 خارج هذا الفرق لأنه خارج رقم المتاح.</p>
+          <p>الـ 35.13 داخل «خرج» هي رسم العمليات المستردة الذي احتفظ به Stripe، مع فرق تحويل SAR عن الرسم الذي تخزّنه المنصة. الاسترداد يعيد مبلغ العميل ولا يعيد الرسم. الرسم الحقيقي على الـ 11 عملية = 59.09، والمخزّن على الست الباقية = 23.96، والفرق 35.13.</p>
+        </section>
+
+        <section class="panel" id="sep30">
+          <h2>عمليات 30 سبتمبر الإحدى عشرة</h2>
+          <p>مجموع التحصيل 1,161. رسم Stripe الحقيقي 59.09، والصافي قبل الاسترداد 1,101.91. بعد رجوع 528 يبقى 573.91 في الكاش. هذا أعلى من 566.04 بمقدار 7.87 لأن الشحن 26 وسعر القطعة 7 والولاء 10 ما زالوا داخل Stripe، بينما الرسم الحقيقي زاد 35.13 عن الرسم المخزّن.</p>
+          <div class="cards three">
+            <article class="info"><div class="k">إجمالي التحصيل</div><div class="v num">1,161.00</div></article>
+            <article class="info"><div class="k">رسم Stripe</div><div class="v num neg">59.09</div></article>
+            <article class="info"><div class="k">الصافي قبل الاسترداد</div><div class="v num pos">1,101.91</div></article>
+          </div>
+          <h3>كل عملية</h3>
+          <div id="sep30-table"></div>
+          <p>من هذه الإحدى عشرة: ست بقيت ناجحة في دفتر المنصة ومجموعها 633، وخمس استُردت ومجموعها 528.</p>
+        </section>
+
+        <section class="panel" id="ledger">
+          <h2>دفتر المنصة على القطع الست الباقية</h2>
+          <p>الشحن 26 والعمولة 600 يدخلان حسابين منفصلين في المنصة. Stripe يراهما داخل نفس عملية التحصيل، ثم يخصم رسمه من الرصيد. سعر التاجر 7 موزع داخل الـ 633 ومجموعه 7.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>القطعة</th><th>ما دفعه العميل</th><th>العمولة</th><th>الشحن</th><th>الرسم المخزّن</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>تجربة اختلاف الوزن</td><td class="num">106</td><td class="num">100</td><td class="num">5</td><td class="num">4.01</td></tr>
+                <tr><td>اصطبات</td><td class="num">106</td><td class="num">100</td><td class="num">5</td><td class="num">4.01</td></tr>
+                <tr><td>شمعات</td><td class="num">106</td><td class="num">100</td><td class="num">5</td><td class="num">4.01</td></tr>
+                <tr><td>ربلة صدام</td><td class="num">106</td><td class="num">100</td><td class="num">5</td><td class="num">4.01</td></tr>
+                <tr><td>كرونة</td><td class="num">107</td><td class="num">100</td><td class="num">5</td><td class="num">4.05</td></tr>
+                <tr><td>قير بوكس</td><td class="num">102</td><td class="num">100</td><td class="num">1</td><td class="num">3.87</td></tr>
+                <tr class="sum"><td>المجموع</td><td class="num">633</td><td class="num">600</td><td class="num">26</td><td class="num">23.96</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" id="refunds">
+          <h2>الاسترداد الخمسة = 528</h2>
+          <p>الرسم على سطر الاسترداد = 0، أي أن الرسم الأصلي لم يُرجع. رسائل البنك بتاريخ 6 أكتوبر هي تاريخ قيد البنك، والتواريخ هنا هي تنفيذ الاسترداد في Stripe.</p>
+          <div id="refund528-table"></div>
+        </section>
+
+        <section class="panel" id="payouts">
+          <h2>تحويلات البنك — 580</h2>
+          <p>هذه أكبر خانة خرجت من الرصيد، وهي خارج كارت 566.04. شاشة المدفوعات الأخيرة في Stripe قد تظهر فارغة، والـ API يسجّل تحويلين مكتملين. لا يوجد payout بعد 9 سبتمبر، فالمتاح 504.68 ما زال داخل Stripe.</p>
+          <div id="payout-table"></div>
+        </section>
+
+        <section class="panel" id="transfers">
+          <h2>تحويلات التجار — صافٍ 6</h2>
+          <p>خرج 11 درهم ورجع 5. الصافي −6.</p>
+          <div id="transfer-table"></div>
+        </section>
+
+        <section class="panel" id="fees">
+          <h2>فواتير Stripe — صافٍ 6.72</h2>
+          <p>هذه رسوم الحساب الدورية، وليست رسم عملية الدفع. كل سطر فيه رسم على الرسم.</p>
+          <div id="fee-table"></div>
+        </section>
+
+        <section class="panel" id="pending-sec">
+          <h2>وارد 7 أكتوبر — 31.15</h2>
+          <p>عملية 33.58 هي رسوم التاجر التي دخلت المنصة: حكم، وشحن على التاجر، وغرامة إلغاء. هي داخل دفتر المنصة في رقم 633.69، وخارج كارت 566.04. صافيها بعد رسم 2.43 هو سطر Incoming، ويصل 14 أكتوبر.</p>
+          <div id="pending-table"></div>
+        </section>
+
+        <section class="panel" id="older">
+          <h2>العمليات الأقدم</h2>
+          <h3>بقيت محصّلة — صافي 593.20</h3>
+          <p>هذه الفلوس داخل رصيد Stripe، وهي خارج عمولة كارت 566.04.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>التاريخ</th><th>العدد</th><th>الإجمالي</th><th>الرسم</th><th>الصافي</th></tr></thead>
+              <tbody>
+                <tr><td>19 أغسطس</td><td class="num">1 × 200</td><td class="num">200.00</td><td class="num">9.24</td><td class="num pos">190.76</td></tr>
+                <tr><td>2 و12 سبتمبر، أربع عمليات 106 لم تُسترد</td><td class="num">4 × 106</td><td class="num">424.00</td><td class="num">21.56</td><td class="num pos">402.44</td></tr>
+                <tr class="sum"><td>المجموع</td><td></td><td class="num">624.00</td><td class="num">30.80</td><td class="num pos">593.20</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>استُردت بالكامل وبقي الرسم — 69.71</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ما استُرد</th><th>العدد</th><th>المبلغ الراجع</th><th>الرسم الذي بقي</th></tr></thead>
+              <tbody>
+                <tr><td class="num">106</td><td class="num">10</td><td class="num">1,060.00</td><td class="num neg">53.90</td></tr>
+                <tr><td class="num">103</td><td class="num">3</td><td class="num">309.00</td><td class="num neg">15.81</td></tr>
+                <tr class="sum"><td>المجموع</td><td class="num">13</td><td class="num">1,369.00</td><td class="num neg">69.71</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="clean">
+            <li>تحصيل أصلي: 2 سبتمبر خمس عمليات 106، و12 سبتمبر تسع عمليات 106، و18 سبتمبر ثلاث عمليات 103.</li>
+            <li>استرداد: 5 سبتمبر عملية 106، و15 سبتمبر عمليتان 106، و20 سبتمبر سبع عمليات 106 وثلاث عمليات 103.</li>
+            <li>من عمليات الـ 106 الأقدم الأربع عشرة رجعت عشر وبقيت أربع. عمليات الـ 103 الثلاث رجعت كلها.</li>
+          </ul>
+          <p>صفوف هذه العمليات موجودة كاملة في جدول الـ 60، ويمكن عزلها من زر «تحصيل أقدم» و«استرداد أقدم».</p>
+        </section>
+
+        <section class="panel" id="all">
+          <h2>كل الـ 60 حركة</h2>
+          <p>الصافي هو ما دخل رصيد Stripe أو خرج منه. التصفية لا تحذف صفًا من المصدر، وتعرض مجموع الظاهر فقط.</p>
+          <div id="audit" class="audit"></div>
+          <div class="toolbar">
+            <div id="filters" class="filters"></div>
+            <input id="q" class="search" type="search" placeholder="ابحث بالوقت أو النوع أو المبلغ" />
+            <button id="order" class="ghost" type="button">الترتيب: الأحدث أولًا، كما في Stripe</button>
+          </div>
+          <div id="ledger-stats" class="statline"></div>
+          <div id="ledger"></div>
+          <h3>مجاميع الأنواع</h3>
+          <div id="types"></div>
+        </section>
+
+        <section class="panel" id="limits">
+          <h2>ما لا يُستنتج من هذه المطابقة</h2>
+          <ul class="clean">
+            <li>566.04 رقم عمولة في دفتر المنصة. رصيد Stripe المتاح رقم مستقل، وهو 504.68.</li>
+            <li>633.69 في كارت «صافي ربح المنصة بعد الاسترداد» يجمع العمولة والشحن ورسوم التاجر المحصّلة وما سددته شركة الشحن. هو دفتر المنصة، ورصيد Stripe رقم آخر.</li>
+            <li>سحب التاجر من محفظة المنصة (6 دراهم في الدفتر) يظهر في Stripe فقط إذا خرج تحويل. تحويلات Stripe للتجار هنا صافيها 6 دراهم، وهذا تطابق مبلغ، والصفحة لا تربط كل سطر محفظة بسطر Stripe بعينه.</li>
+            <li>المتاح 504.68 ما زال داخل Stripe. آخر تحويل للبنك في هذه القائمة بتاريخ 9 سبتمبر.</li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="stripe-vs-platform-566.js"></script>
+</body>
+</html>

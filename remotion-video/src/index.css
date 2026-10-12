@@ -1,0 +1,4 @@
+@import "tailwindcss";
+
+/* Do NOT style html/body here — Remotion Studio loads this CSS globally.
+   Composition-specific styles live on AbsoluteFill / FONT_STACK. */

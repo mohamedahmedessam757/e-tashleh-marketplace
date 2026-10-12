@@ -1,0 +1,10 @@
+[
+  { "time": "0:00", "scene": "hook", "text": "مرحباً بك في إي تشليح" },
+  { "time": "0:04", "scene": "roleSelect", "text": "اختر حساب العميل للبدء" },
+  { "time": "0:09", "scene": "loginEntry", "text": "من صفحة الدخول، اضغط سجّل الآن" },
+  { "time": "0:15", "scene": "registerForm", "text": "أدخل بياناتك ووافق على الشروط" },
+  { "time": "0:26.5", "scene": "otpMethod", "text": "اختر طريقة استلام رمز التحقق" },
+  { "time": "0:32.5", "scene": "otpVerify", "text": "أدخل الرمز المرسل إليك" },
+  { "time": "0:39.5", "scene": "welcome", "text": "تم! أنت جاهز للطلب" },
+  { "time": "0:43.5", "scene": "cta", "text": "ابدأ على e-tashleh.net" }
+]

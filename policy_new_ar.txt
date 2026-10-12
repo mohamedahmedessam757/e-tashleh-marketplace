@@ -1,0 +1,315 @@
+﻿
+
+
+Ø§Ù„Ø´Ø±ÙˆØ· ÙˆØ§Ù„Ø£Ø­ÙƒØ§Ù… ÙˆØ³ÙŠØ§Ø³Ø© Ø§Ù„Ø§Ø±Ø¬Ø§Ø¹
+
+Ø§Ù„Ù‚Ø¨ÙˆÙ„ ÙˆØ§Ù„Ø¥Ù„Ø²Ø§Ù… Ø§Ù„Ù‚Ø§Ù†ÙˆÙ†ÙŠ
+ÙŠÙØ¹Ø¯ Ø§Ø³ØªØ®Ø¯Ø§Ù… Ø§Ù„Ù…Ù†ØµØ© Ø£Ùˆ Ø§Ù„ØªØ³Ø¬ÙŠÙ„ ÙÙŠÙ‡Ø§ Ø£Ùˆ Ø¥ØªÙ…Ø§Ù… Ø£ÙŠ Ø·Ù„Ø¨ Ø£Ùˆ Ø¹Ù…Ù„ÙŠØ© Ø¯ÙØ¹ Ø¥Ù‚Ø±Ø§Ø±Ø§Ù‹ ØµØ±ÙŠØ­Ø§Ù‹ ÙˆÙ†Ù‡Ø§Ø¦ÙŠØ§Ù‹ Ù…Ù† Ø§Ù„Ø¹Ù…ÙŠÙ„ Ø¨Ø§Ù„Ù…ÙˆØ§ÙÙ‚Ø© Ø§Ù„ÙƒØ§Ù…Ù„Ø© ÙˆØ§Ù„Ù…Ù„Ø²Ù…Ø© Ù‚Ø§Ù†ÙˆÙ†Ø§Ù‹ Ø¹Ù„Ù‰ Ø¬Ù…ÙŠØ¹ Ø§Ù„Ø´Ø±ÙˆØ· ÙˆØ§Ù„Ø£Ø­ÙƒØ§Ù… ÙˆØ§Ù„Ø³ÙŠØ§Ø³Ø§Øª Ø§Ù„Ù…Ø±ØªØ¨Ø·Ø© Ø¨Ù‡Ø§ØŒ ÙˆØªÙƒÙˆÙ† Ù‡Ø°Ù‡ Ø§Ù„Ù…ÙˆØ§ÙÙ‚Ø© Ø­Ø¬Ø© Ù‚Ø§Ù†ÙˆÙ†ÙŠØ© Ù†Ø§ÙØ°Ø© ÙˆÙ„Ø§ ÙŠÙÙ‚Ø¨Ù„ Ø§Ù„Ø§Ø­ØªØ¬Ø§Ø¬ Ø¨Ø¹Ø¯Ù… Ø§Ù„Ø¹Ù„Ù… Ø¨Ù‡Ø§.
+Ø·Ø¨ÙŠØ¹Ø© Ø§Ù„Ù…Ù†ØµØ©
+Ø§Ù„Ù…Ù†ØµØ© ÙˆØ³ÙŠØ· Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ Ø¨ÙŠÙ† Ø§Ù„Ø¹Ù…ÙŠÙ„ ÙˆØ§Ù„Ù…ØªØ¬Ø±
+Ù„Ø§ ØªÙ…Ù„Ùƒ Ø§Ù„Ù…Ù†ØªØ¬Ø§Øª ÙˆÙ„Ø§ ØªØªØ­Ù…Ù„ Ù…Ø³Ø¤ÙˆÙ„ÙŠØ© Ø¬ÙˆØ¯ØªÙ‡Ø§
+Ø§Ù„Ù…ØªØ¬Ø± Ù‡Ùˆ Ø§Ù„Ù…Ø³Ø¤ÙˆÙ„ Ø§Ù„ÙƒØ§Ù…Ù„ Ø¹Ù† Ø§Ù„Ù…Ù†ØªØ¬
+Ø§Ù„Ø£Ù†Ø¸Ù…Ø© ÙˆØ§Ù„Ø§Ø®ØªØµØ§Øµ Ø§Ù„Ù‚Ø¶Ø§Ø¦ÙŠ
+ØªØ®Ø¶Ø¹ Ù‡Ø°Ù‡ Ø§Ù„Ø§ØªÙØ§Ù‚ÙŠØ© Ù„Ø£Ù†Ø¸Ù…Ø© Ø¯ÙˆÙ„Ø© Ù…Ù‚Ø± Ø§Ù„Ù…Ù†ØµØ©ØŒ Ù…Ø¹ Ù…Ø±Ø§Ø¹Ø§Ø© Ø§Ù„Ø£Ù†Ø¸Ù…Ø© Ø§Ù„Ø¥Ù„Ø²Ø§Ù…ÙŠØ© ÙÙŠ Ø¨Ù„Ø¯ Ø§Ù„Ø¹Ù…ÙŠÙ„ØŒ ÙˆÙŠÙƒÙˆÙ† Ø§Ù„Ø§Ø®ØªØµØ§Øµ Ø§Ù„Ù‚Ø¶Ø§Ø¦ÙŠ Ù„Ù„Ù…Ø­Ø§ÙƒÙ… Ø§Ù„Ù…Ø®ØªØµØ© Ø¨Ø°Ù„Ùƒ.
+Ø§Ù„Ø·Ù„Ø¨Ø§Øª ÙˆØ§Ù„Ø¹Ø±ÙˆØ¶
+ÙŠØªÙ… Ø¥Ø±Ø³Ø§Ù„ Ø§Ù„Ø¹Ø±ÙˆØ¶ Ø®Ù„Ø§Ù„ 24 Ø³Ø§Ø¹Ø©
+ØµØ§Ù„Ø­Ø© Ù„Ù…Ø¯Ø© 24 Ø³Ø§Ø¹Ø© ÙÙ‚Ø·
+ÙŠØªÙ… Ø¥Ù„ØºØ§Ø¤Ù‡Ø§ ØªÙ„Ù‚Ø§Ø¦ÙŠØ§Ù‹ ÙÙŠ Ø­Ø§Ù„ Ø¹Ø¯Ù… Ø§Ù„Ø¯ÙØ¹
+Ø§Ù„Ø¯ÙØ¹ ÙˆØ§Ù„Ø±Ø³ÙˆÙ…
+Ø¬Ù…ÙŠØ¹ Ø§Ù„Ù…Ø¯ÙÙˆØ¹Ø§Øª ØªØªÙ… Ø¹Ø¨Ø± Ø¨ÙˆØ§Ø¨Ø§Øª Ø¯ÙØ¹ Ù…Ø¹ØªÙ…Ø¯Ø©
+ÙŠÙˆØ§ÙÙ‚ Ø§Ù„Ø¹Ù…ÙŠÙ„ Ø¹Ù„Ù‰ Ø´Ø±ÙˆØ· Ø¨ÙˆØ§Ø¨Ø© Ø§Ù„Ø¯ÙØ¹
+ÙÙŠ Ø­Ø§Ù„ Ø§Ù„Ø¥Ù„ØºØ§Ø¡ Ù‚Ø¨Ù„ Ø§Ù„Ø´Ø­Ù†:
+ÙŠØªØ­Ù…Ù„ Ø§Ù„Ø¹Ù…ÙŠÙ„ Ø±Ø³ÙˆÙ… Ø¨ÙˆØ§Ø¨Ø© Ø§Ù„Ø¯ÙØ¹ 2%
+ÙˆØ£ÙŠ Ø±Ø³ÙˆÙ… ØªÙƒØ¨Ø¯ØªÙ‡Ø§ Ø§Ù„Ù…Ù†ØµØ© Ø£Ùˆ Ø´Ø±ÙƒØ§Ø¤Ù‡Ø§
+Ø§Ù„Ø´Ø­Ù† ÙˆØ§Ù„ØªÙˆØµÙŠÙ„
+Ù…Ø¯Ø© Ø§Ù„ØªÙˆØµÙŠÙ„: Ù…Ù† 7 Ø¥Ù„Ù‰ 21 ÙŠÙˆÙ… (ØªÙ‚Ø¯ÙŠØ±ÙŠØ© Ø­Ø³Ø¨ Ø§Ù„Ø¸Ø±ÙˆÙ)
+ÙŠØªØ­Ù…Ù„ Ø§Ù„Ø¹Ù…ÙŠÙ„ Ø§Ù„Ø±Ø³ÙˆÙ… Ø§Ù„Ø¬Ù…Ø±ÙƒÙŠØ© ÙˆØ§Ù„Ø¶Ø±Ø§Ø¦Ø¨
+ØªÙ†ØªÙ‚Ù„ Ø§Ù„Ù…Ø³Ø¤ÙˆÙ„ÙŠØ©:
+Ù„Ø´Ø±ÙƒØ© Ø§Ù„Ø´Ø­Ù† Ø¹Ù†Ø¯ ØªØ³Ù„ÙŠÙ…Ù‡Ø§
+Ù„Ù„Ø¹Ù…ÙŠÙ„ Ø¹Ù†Ø¯ Ø¥Ø«Ø¨Ø§Øª Ø§Ù„ØªØ³Ù„ÙŠÙ…
+Ù‚Ø¯ ØªØªØ£Ø®Ø± Ø§Ù„Ø´Ø­Ù†Ø§Øª Ø¨Ø³Ø¨Ø¨:
+Ø§Ù„Ø¥Ø¬Ø±Ø§Ø¡Ø§Øª Ø§Ù„Ø¬Ù…Ø±ÙƒÙŠØ©
+Ø§Ù„Ø£Ù†Ø¸Ù…Ø© ÙÙŠ Ø¨Ù„Ø¯ Ø§Ù„Ø¹Ù…ÙŠÙ„
+Ø§Ù„Ø¸Ø±ÙˆÙ Ø§Ù„Ù‚Ù‡Ø±ÙŠØ©
+Ù„Ø§ ÙŠØ¹Ø¯ Ø§Ù„ØªØ£Ø®ÙŠØ± Ø³Ø¨Ø¨Ø§Ù‹ Ù„Ù„Ø¥Ù„ØºØ§Ø¡ Ù…Ø§ Ù„Ù… ÙŠÙƒÙ† ØºÙŠØ± Ù…Ø¨Ø±Ø±
+Ø§Ù„ØªÙˆØ«ÙŠÙ‚ Ø¨Ø§Ù„ØµÙˆØ±
+ÙŠÙ„ØªØ²Ù… Ø§Ù„Ø¹Ù…ÙŠÙ„ Ø¨Ø±ÙØ¹ ØµÙˆØ±Ø© ÙˆØ§Ø¶Ø­Ø© Ù„Ù„Ø·Ù„Ø¨ Ø¹Ù†Ø¯ ØªÙ‚Ø¯ÙŠÙ…Ù‡
+ØªØ¹ØªØ¨Ø± Ø§Ù„ØµÙˆØ±Ø©:
+Ù…Ø±Ø¬Ø¹ Ù‚Ø§Ù†ÙˆÙ†ÙŠ ÙÙŠ Ø§Ù„Ù†Ø²Ø§Ø¹Ø§Øª
+Ù…Ø­ÙÙˆØ¸Ø© Ø¨ØªØ§Ø±ÙŠØ® ÙˆÙˆÙ‚Øª Ø§Ù„Ø·Ù„Ø¨
+ÙÙŠ Ø­Ø§Ù„ Ø¹Ø¯Ù… ØªÙˆÙØ± ØµÙˆØ±Ø©:
+ÙŠÙ…ÙƒÙ† Ø±ÙØ¹ ØµÙˆØ±Ø© ÙØ§Ø±ØºØ© Ù„Ø¥ÙƒÙ…Ø§Ù„ Ø§Ù„Ø·Ù„Ø¨
+ÙˆÙŠØ¹Ø¯ Ø°Ù„Ùƒ Ø¥Ù‚Ø±Ø§Ø±Ø§Ù‹ ØµØ±ÙŠØ­Ø§Ù‹ Ù…Ù† Ø§Ù„Ø¹Ù…ÙŠÙ„ Ø¨ØªØ­Ù…Ù„ Ù…Ø³Ø¤ÙˆÙ„ÙŠØ© Ø¥Ø«Ø¨Ø§Øª Ø­Ø§Ù„Ø© Ø§Ù„Ø·Ù„Ø¨ Ø¹Ù†Ø¯ Ø§Ù„Ù†Ø²Ø§Ø¹
+Ø§Ù„Ù…Ù†ØªØ¬Ø§Øª Ø§Ù„Ù…Ø­Ø¸ÙˆØ±Ø©
+ÙŠÙ‚Ø± Ø§Ù„Ø¹Ù…ÙŠÙ„ Ø¨Ø¹Ø¯Ù… Ø·Ù„Ø¨:
+Ù…Ù†ØªØ¬Ø§Øª Ù…Ù‚Ù„Ø¯Ø© Ø£Ùˆ ØºÙŠØ± Ø£ØµÙ„ÙŠØ©
+Ù…Ù†ØªØ¬Ø§Øª ØºÙŠØ± Ù†Ø¸Ø§Ù…ÙŠØ© Ø£Ùˆ ØºÙŠØ± Ù…Ø±Ø®ØµØ©
+ÙƒÙ…Ø§ ØªØ´Ù…Ù„ Ø§Ù„Ù…Ø­Ø¸ÙˆØ±Ø§Øª (Ø®Ø§ØµØ© Ø¨Ø§Ù„Ø³Ø¹ÙˆØ¯ÙŠØ©):
+Ø²Ø¬Ø§Ø¬ Ø§Ù„Ø³ÙŠØ§Ø±Ø§Øª
+Ø£Ø­Ø²Ù…Ø© Ø§Ù„Ø£Ù…Ø§Ù†
+Ø§Ù„ÙˆØ³Ø§Ø¦Ø¯ Ø§Ù„Ù‡ÙˆØ§Ø¦ÙŠØ©
+Ø£Ù†Ø¸Ù…Ø© Ø§Ù„ÙØ±Ø§Ù…Ù„ ÙˆØ£Ø¬Ø²Ø§Ø¦Ù‡Ø§
+Ø§Ù„Ø¨Ø·Ø§Ø±ÙŠØ§Øª Ø§Ù„Ø³Ø§Ø¦Ù„Ø©
+Ø§Ù„ÙƒÙØ±Ø§Øª Ø§Ù„Ù…Ø³ØªØ¹Ù…Ù„Ø©
+Ø§Ù„Ø£Ø³Ù„Ø§Ùƒ ÙˆØ§Ù„Ø¶ÙØ§Ø¦Ø± Ø§Ù„ÙƒÙ‡Ø±Ø¨Ø§Ø¦ÙŠØ©
+ÙˆÙŠØ­Ù‚ Ù„Ù„Ù…Ù†ØµØ©:
+Ø¥Ù„ØºØ§Ø¡ Ø§Ù„Ø·Ù„Ø¨ ÙÙˆØ±Ø§Ù‹
+Ø¯ÙˆÙ† Ø§Ù„Ø±Ø¬ÙˆØ¹ Ù„Ù„Ø¹Ù…ÙŠÙ„
+Ù…Ø¹ ØªØ­Ù…ÙŠÙ„Ù‡ ÙƒØ§Ù…Ù„ Ø§Ù„ØªÙƒØ§Ù„ÙŠÙ
+Ø­Ø¯ÙˆØ¯ Ø§Ù„Ù…Ø³Ø¤ÙˆÙ„ÙŠØ©
+Ù„Ø§ ØªØªØ­Ù…Ù„ Ø§Ù„Ù…Ù†ØµØ© Ø£ÙŠ Ø£Ø¶Ø±Ø§Ø± ØºÙŠØ± Ù…Ø¨Ø§Ø´Ø±Ø©
+Ù„Ø§ ØªØªØ­Ù…Ù„ Ù…Ø³Ø¤ÙˆÙ„ÙŠØ© Ø§Ù„Ø´Ø­Ù† Ø£Ùˆ Ø§Ù„Ù…ØªØ§Ø¬Ø±
+Ø§Ù„Ø­Ø¯ Ø§Ù„Ø£Ù‚ØµÙ‰ Ù„Ù„Ù…Ø³Ø¤ÙˆÙ„ÙŠØ© = Ù‚ÙŠÙ…Ø© Ø§Ù„Ø·Ù„Ø¨ ÙÙ‚Ø·
+Ø¥Ø®Ù„Ø§Ø¡ Ø§Ù„Ù…Ø³Ø¤ÙˆÙ„ÙŠØ©
+Ø§Ù„Ø®Ø¯Ù…Ø§Øª ØªÙ‚Ø¯Ù… "ÙƒÙ…Ø§ Ù‡ÙŠ" Ø¯ÙˆÙ† Ø£ÙŠ Ø¶Ù…Ø§Ù†Ø§ØªØŒ ÙˆÙ„Ø§ ØªØ¶Ù…Ù† Ø§Ù„Ù…Ù†ØµØ©:
+Ø¯Ù‚Ø© Ø§Ù„Ù…Ø¹Ù„ÙˆÙ…Ø§Øª
+Ø§Ø³ØªÙ…Ø±Ø§Ø±ÙŠØ© Ø§Ù„Ø®Ø¯Ù…Ø©
+Ø®Ù„ÙˆÙ‡Ø§ Ù…Ù† Ø§Ù„Ø£Ø®Ø·Ø§Ø¡
+Ù…ÙƒØ§ÙØ­Ø© Ø§Ù„ØªØ­Ø§ÙŠÙ„
+ÙŠÙÙ…Ù†Ø¹:
+ØªØ¨Ø§Ø¯Ù„ Ø£Ø±Ù‚Ø§Ù… Ø§Ù„Ù‡ÙˆØ§ØªÙ
+Ø£ÙŠ ÙˆØ³ÙŠÙ„Ø© ØªÙˆØ§ØµÙ„ Ø®Ø§Ø±Ø¬ Ø§Ù„Ù…Ù†ØµØ©
+ÙˆÙŠØªØ±ØªØ¨ Ø¹Ù„Ù‰ Ø§Ù„Ù…Ø®Ø§Ù„ÙØ©:
+Ø¥Ù„ØºØ§Ø¡ Ø§Ù„Ø·Ù„Ø¨
+Ø¥ÙŠÙ‚Ø§Ù Ø§Ù„Ø­Ø³Ø§Ø¨
+ÙØ±Ø¶ ØºØ±Ø§Ù…Ø© Ù„Ø§ ØªÙ‚Ù„ Ø¹Ù† 5000 Ø¯Ø±Ù‡Ù… Ø£Ùˆ Ù…Ø§ ÙŠØ¹Ø§Ø¯Ù„ Ø§Ù„Ø¶Ø±Ø± Ø£ÙŠÙ‡Ù…Ø§ Ø£Ø¹Ù„Ù‰
+Ø§Ù„Ø­Ø³Ø§Ø¨ ÙˆØ§Ù„Ø¨ÙŠØ§Ù†Ø§Øª
+Ø§Ù„Ø¹Ù…ÙŠÙ„ Ù…Ø³Ø¤ÙˆÙ„ Ø¹Ù† Ø­Ø³Ø§Ø¨Ù‡ Ø¨Ø§Ù„ÙƒØ§Ù…Ù„
+Ø£ÙŠ Ø§Ø³ØªØ®Ø¯Ø§Ù… ÙŠØ¹Ø¯ ØµØ§Ø¯Ø±Ø§Ù‹ Ù…Ù†Ù‡
+Ø§Ù„Ù†Ø²Ø§Ø¹Ø§Øª ÙˆØ§Ù„ØªØ­ÙƒÙŠÙ…
+ÙŠØªÙ… Ø­Ù„ Ø§Ù„Ù†Ø²Ø§Ø¹Ø§Øª ÙˆØ¯ÙŠØ§Ù‹ Ø£ÙˆÙ„Ø§Ù‹
+ÙÙŠ Ø­Ø§Ù„ Ø¹Ø¯Ù… Ø§Ù„Ø­Ù„:
+ÙŠØªÙ… Ø§Ù„Ù„Ø¬ÙˆØ¡ Ø¥Ù„Ù‰ Ø§Ù„ØªØ­ÙƒÙŠÙ…
+ÙÙŠ Ø¥Ù…Ø§Ø±Ø© Ø§Ù„Ø´Ø§Ø±Ù‚Ø© Ø£Ùˆ Ø±Ø£Ø³ Ø§Ù„Ø®ÙŠÙ…Ø©
+ÙˆÙŠÙƒÙˆÙ† Ø§Ù„Ù‚Ø±Ø§Ø± Ù†Ù‡Ø§Ø¦ÙŠ ÙˆÙ…Ù„Ø²Ù…
+Ø§Ù„Ù‚ÙˆØ© Ø§Ù„Ù‚Ø§Ù‡Ø±Ø©
+Ù„Ø§ ØªØªØ­Ù…Ù„ Ø§Ù„Ù…Ù†ØµØ© Ø£ÙŠ Ù…Ø³Ø¤ÙˆÙ„ÙŠØ© Ø¹Ù† Ø§Ù„Ø¸Ø±ÙˆÙ Ø§Ù„Ø®Ø§Ø±Ø¬Ø© Ø¹Ù† Ø§Ù„Ø¥Ø±Ø§Ø¯Ø©
+Ø£Ø­ÙƒØ§Ù… Ø¹Ø§Ù…Ø©
+Ø¬Ù…ÙŠØ¹ Ø§Ù„Ø¨Ù†ÙˆØ¯ Ù…ÙƒÙ…Ù„Ø© Ù„Ø¨Ø¹Ø¶Ù‡Ø§
+ÙŠØ­Ù‚ Ø§Ù„ØªØ¹Ø¯ÙŠÙ„ ÙÙŠ Ø£ÙŠ ÙˆÙ‚Øª
+Ø§Ø³ØªÙ…Ø±Ø§Ø± Ø§Ù„Ø§Ø³ØªØ®Ø¯Ø§Ù… = Ù…ÙˆØ§ÙÙ‚Ø©
+
+Ø³ÙŠØ§Ø³Ø© Ø§Ù„Ø§Ø³ØªØ±Ø¬Ø§Ø¹ ÙˆØ§Ù„Ø§Ø³ØªØ¨Ø¯Ø§Ù„
+Ø·Ù„Ø¨ Ø§Ù„Ø§Ø³ØªØ±Ø¬Ø§Ø¹
+ÙŠØ¬Ø¨ ØªÙ‚Ø¯ÙŠÙ… Ø·Ù„Ø¨ Ø§Ù„Ø§Ø³ØªØ±Ø¬Ø§Ø¹ Ø®Ù„Ø§Ù„: 24 Ø³Ø§Ø¹Ø© Ù…Ù† Ø§Ø³ØªÙ„Ø§Ù… Ø§Ù„Ù…Ù†ØªØ¬
+Ø§Ù„ØªØ³ÙˆÙŠØ©
+Ø¨Ø¹Ø¯ Ø±ÙØ¹ Ø·Ù„Ø¨ Ø§Ù„Ø§Ø³ØªØ±Ø¬Ø§Ø¹ Ø®Ù„Ø§Ù„ 24 Ø³Ø§Ø¹Ø©:
+ÙŠÙ…Ù†Ø­ Ø§Ù„Ø¹Ù…ÙŠÙ„ ÙˆØ§Ù„Ù…ØªØ¬Ø± Ù…Ù‡Ù„Ø© 3 Ø£ÙŠØ§Ù… Ù„Ù„ØªÙØ§Ù‡Ù… ÙˆØ§Ù„ØªØ³ÙˆÙŠØ©
+ÙÙŠ Ø­Ø§Ù„ Ø¹Ø¯Ù… Ø§Ù„ÙˆØµÙˆÙ„ Ù„ØªØ³ÙˆÙŠØ©:
+ÙŠØªÙ… ØªØµØ¹ÙŠØ¯ Ø§Ù„Ø·Ù„Ø¨ Ù„Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„Ù…Ù†ØµØ©
+ÙˆÙŠÙƒÙˆÙ† Ù‚Ø±Ø§Ø±Ù‡Ø§ Ù†Ù‡Ø§Ø¦ÙŠ ÙˆÙ…Ù„Ø²Ù… Ù„Ù„Ø·Ø±ÙÙŠÙ†
+Ø§Ù„Ø§Ø³ØªØ±Ø¬Ø§Ø¹ Ø¨Ø³Ø¨Ø¨ Ø¹Ø¯Ù… Ø§Ù„Ø±ØºØ¨Ø©
+ÙŠØªØ­Ù…Ù„ Ø§Ù„Ø¹Ù…ÙŠÙ„:
+Ø±Ø³ÙˆÙ… Ø§Ù„Ø´Ø­Ù† (Ø°Ù‡Ø§Ø¨ + Ø¥ÙŠØ§Ø¨)
+Ø±Ø³ÙˆÙ… Ø¨ÙˆØ§Ø¨Ø© Ø§Ù„Ø¯ÙØ¹ 2%
+Ø§Ù„Ø±Ø³ÙˆÙ… Ø§Ù„Ø¬Ù…Ø±ÙƒÙŠØ©
+Ø£ÙŠ Ø±Ø³ÙˆÙ… Ø¥Ø¶Ø§ÙÙŠØ© Ø£Ø®Ø±Ù‰
+Ø§Ù„Ø§Ø³ØªØ±Ø¬Ø§Ø¹ Ø¨Ø³Ø¨Ø¨ Ø®Ø·Ø£ Ø£Ùˆ Ø¹ÙŠØ¨
+ÙŠØªØ­Ù…Ù„ Ø§Ù„Ù…ØªØ¬Ø±:
+ÙƒØ§Ù…Ù„ Ø§Ù„Ø´Ø­Ù†
+Ø¬Ù…ÙŠØ¹ Ø§Ù„Ø±Ø³ÙˆÙ…
+ÙˆÙ‚Ø¯ ÙŠØªÙ… ÙØ±Ø¶ Ø±Ø³ÙˆÙ… Ø¥Ø¶Ø§ÙÙŠØ© Ø¹Ù„ÙŠÙ‡
+
+Ø´Ø±Ø· Ø­Ø§Ù„Ø© Ø§Ù„Ù…Ù†ØªØ¬
+ÙŠØ¬Ø¨ Ø£Ù† ÙŠÙƒÙˆÙ† Ø§Ù„Ù…Ù†ØªØ¬:
+Ø¨Ø­Ø§Ù„ØªÙ‡ Ø§Ù„Ø£ØµÙ„ÙŠØ©
+ØºÙŠØ± Ù…Ø³ØªØ®Ø¯Ù…
+ØºÙŠØ± Ù…ØªØ¶Ø±Ø±
+Ù…Ø¹ Ø§Ù„ØªØºÙ„ÙŠÙ ÙˆØ§Ù„ÙØ§ØªÙˆØ±Ø©
+Ù…Ù‡Ù„Ø© Ø¥Ø¹Ø§Ø¯Ø© Ø§Ù„Ø´Ø­Ù†
+Ø¨Ø¹Ø¯ Ø§Ù„Ù…ÙˆØ§ÙÙ‚Ø© Ø¹Ù„Ù‰ Ø·Ù„Ø¨ Ø§Ù„Ø§Ø³ØªØ±Ø¬Ø§Ø¹:
+ÙŠÙ…Ù†Ø­ Ø§Ù„Ø¹Ù…ÙŠÙ„ Ù…Ø¯Ø© 3 Ø£ÙŠØ§Ù… ÙƒØ­Ø¯ Ø£Ù‚ØµÙ‰
+Ù„Ø§Ø³ØªØ®Ø¯Ø§Ù… Ø¨ÙˆÙ„ÙŠØµØ© Ø§Ù„Ø´Ø­Ù†
+ÙˆØªØ³Ù„ÙŠÙ… Ø§Ù„Ù…Ù†ØªØ¬ Ù„Ø´Ø±ÙƒØ© Ø§Ù„Ø´Ø­Ù† Ø§Ù„Ù…ÙˆØ¶Ø­Ø© Ø¨Ø§Ù„Ø¨ÙˆÙ„ÙŠØµØ© Ø®Ù„Ø§Ù„ ØªÙ„Ùƒ Ø§Ù„Ù…Ø¯Ø©
+ÙÙŠ Ø­Ø§Ù„ Ø¹Ø¯Ù… Ø§Ù„Ø§Ù„ØªØ²Ø§Ù…: ÙŠØ³Ù‚Ø· Ø­Ù‚ Ø§Ù„Ø¹Ù…ÙŠÙ„ ÙÙŠ Ø£ÙŠ Ù…Ø·Ø§Ù„Ø¨Ø©
+Ø§Ù„Ø§Ø³ØªØ¨Ø¯Ø§Ù„
+ÙŠØ­Ù‚ Ù„Ù„Ø¹Ù…ÙŠÙ„:
+Ø§Ù„Ø§Ø³ØªØ¨Ø¯Ø§Ù„ ÙÙ‚Ø· (Ø¨Ø¯ÙˆÙ† Ø§Ø³ØªØ±Ø¬Ø§Ø¹ Ù…Ø§Ù„ÙŠ)
+ÙŠØªØ­Ù…Ù„ Ø§Ù„Ø¹Ù…ÙŠÙ„ ØªÙƒØ§Ù„ÙŠÙ Ø§Ù„Ø´Ø­Ù†
+Ø¹Ø¯Ù… Ø§Ø³ØªÙ„Ø§Ù… Ø§Ù„Ø·Ù„Ø¨
+ÙÙŠ Ø­Ø§Ù„:
+Ø±ÙØ¶ Ø§Ù„Ø§Ø³ØªÙ„Ø§Ù…
+Ø£Ùˆ Ø¹Ø¯Ù… Ø§Ù„Ø±Ø¯
+ÙŠØªÙ…:
+Ø¥Ù„ØºØ§Ø¡ Ø­Ù‚ Ø§Ù„Ø§Ø³ØªØ±Ø¬Ø§Ø¹
+ØªØ®Ø²ÙŠÙ† Ø§Ù„Ø´Ø­Ù†Ø© Ù„Ù…Ø¯Ø© 7 Ø£ÙŠØ§Ù…
+ÙŠØ­Ù‚ Ù„Ù„Ù…ØªØ¬Ø± Ø§Ù„ØªØµØ±Ù Ø¨Ù‡Ø§ Ø¨Ø¹Ø¯ Ø°Ù„Ùƒ
+Ø§Ù„Ù…Ù†ØªØ¬Ø§Øª ØºÙŠØ± Ø§Ù„Ù‚Ø§Ø¨Ù„Ø© Ù„Ù„Ø¥Ø±Ø¬Ø§Ø¹
+Ø§Ù„Ù‚Ø·Ø¹ Ø§Ù„ÙƒÙ‡Ø±Ø¨Ø§Ø¦ÙŠØ©
+Ø§Ù„Ø£ÙÙŠØ§Ø´
+Ø§Ù„Ø³ÙŠÙˆØ±
+Ø§Ù„Ù…Ù†ØªØ¬Ø§Øª Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù…Ø©
+Ø§Ù„Ù…Ù†ØªØ¬Ø§Øª Ø§Ù„Ù…ØªØ¶Ø±Ø±Ø©
+Ø§Ø³ØªØ±Ø¬Ø§Ø¹ Ø§Ù„Ø£Ù…ÙˆØ§Ù„
+Ø®Ù„Ø§Ù„: 14 â€“ 45 ÙŠÙˆÙ… Ø¹Ù…Ù„
+Ø¥Ø³Ø§Ø¡Ø© Ø§Ø³ØªØ®Ø¯Ø§Ù… Ø³ÙŠØ§Ø³Ø© Ø§Ù„Ø¥Ø±Ø¬Ø§Ø¹
+ÙŠØ­Ù‚ Ù„Ù„Ù…Ù†ØµØ©:
+Ø±ÙØ¶ Ø·Ù„Ø¨Ø§Øª Ø§Ù„Ø¥Ø±Ø¬Ø§Ø¹
+Ø¥ÙŠÙ‚Ø§Ù Ø§Ù„Ø­Ø³Ø§Ø¨
+ÙØ±Ø¶ Ù‚ÙŠÙˆØ¯
+ÙÙŠ Ø­Ø§Ù„:
+ØªÙƒØ±Ø§Ø± Ø§Ù„Ø¥Ø±Ø¬Ø§Ø¹ Ø¨Ø´ÙƒÙ„ ØºÙŠØ± Ù…Ø¨Ø±Ø±
+Ø£Ùˆ ÙˆØ¬ÙˆØ¯ Ø´Ø¨Ù‡Ø© Ø¥Ø³Ø§Ø¡Ø© Ø§Ø³ØªØ®Ø¯Ø§Ù…
+ØªØ¬Ù…ÙŠØ¹ Ø§Ù„Ø´Ø­Ù†Ø§Øª
+Ù…Ø¯Ø© Ø§Ù„ØªØ®Ø²ÙŠÙ†: 7 Ø£ÙŠØ§Ù…
+Ø¨Ø¹Ø¯ Ø°Ù„Ùƒ ÙŠØªÙ… Ø§Ù„Ø´Ø­Ù† ØªÙ„Ù‚Ø§Ø¦ÙŠØ§Ù‹ Ø£Ùˆ ØªØ­ÙˆÙŠÙ„Ù‡Ø§ Ù„Ø´Ø­Ù† Ù…ÙØ±Ø¯
+Ø§Ù„Ø¥Ù„ØºØ§Ø¡ Ù‚Ø¨Ù„ Ø§Ù„Ø´Ø­Ù†
+ÙŠØªØ­Ù…Ù„ Ø§Ù„Ø¹Ù…ÙŠÙ„:
+Ø±Ø³ÙˆÙ… 2%
+Ø£ÙŠ ØªÙƒØ§Ù„ÙŠÙ Ø¥Ø¶Ø§ÙÙŠØ©
+Ø§Ù„Ù‚ÙˆØ© Ø§Ù„Ù‚Ø§Ù‡Ø±Ø©
+Ù„Ø§ ØªØªØ­Ù…Ù„ Ø§Ù„Ù…Ù†ØµØ© Ø£ÙŠ Ù…Ø³Ø¤ÙˆÙ„ÙŠØ©
+Ø£Ø­ÙƒØ§Ù… Ø¹Ø§Ù…Ø©
+Ø¬Ù…ÙŠØ¹ Ø§Ù„Ø³ÙŠØ§Ø³Ø§Øª Ù…ÙƒÙ…Ù„Ø© Ù„Ø¨Ø¹Ø¶Ù‡Ø§
+Ø§Ù„ØªØ­Ø¯ÙŠØ« Ù…ØªØ§Ø­ ÙÙŠ Ø£ÙŠ ÙˆÙ‚Øª
+
+
+
+
+
+Terms & Conditions + Return Policy 
+1. Acceptance and Legal Binding
+Using the platform, registering, placing orders, or making payments constitutes explicit and legally binding acceptance of all terms, conditions, and policies. This acceptance is final and enforceable, and lack of awareness shall not be considered a valid defense.
+2. Platform Nature
+The platform acts as an intermediary between the customer and the store
+The platform does not own the products and is not responsible for their quality
+The store bears full responsibility for the product
+3. Governing Law and Jurisdiction
+This agreement is governed by the laws of the country where the platform is established, while respecting mandatory laws in the customerâ€™s country. Jurisdiction shall be assigned to the competent courts.
+4. Orders and Offers
+Offers are sent within 24 hours
+Offers are valid for 24 hours only
+Orders are automatically cancelled if payment is not completed
+5. Payments and Fees
+All payments are processed through approved payment gateways.
+The customer agrees to the gateway terms.
+In case of cancellation before shipping:
+A 2% payment gateway fee applies
+Any additional costs incurred by the platform or its partners shall be charged
+6. Shipping and Delivery
+Delivery time: 7 to 21 days (estimated)
+The customer is responsible for customs duties and taxes
+Responsibility transfers:
+To the shipping company upon handover
+To the customer upon confirmed delivery
+Delays may occur due to:
+Customs procedures
+Regulations in the customerâ€™s country
+Force majeure
+Delays do not justify cancellation unless unjustified
+7. Image Documentation
+The customer must upload a clear image of the order
+The image serves as:
+Legal reference in disputes
+Stored with timestamp
+If no image is available:
+A blank image may be uploaded
+âš ï¸ This constitutes full responsibility by the customer in proving the order condition
+8. Prohibited Products
+The customer agrees not to request:
+Counterfeit or non-original products
+Illegal or unlicensed products
+Prohibited items (especially in Saudi Arabia) include:
+Car glass
+Seat belts
+Airbags
+Brake systems and components
+Liquid batteries
+Used tires
+Electrical wiring systems
+The platform has the right to:
+Cancel the order immediately
+Without customer approval
+Charge the customer all related costs
+9. Limitation of Liability
+The platform is not liable for indirect damages
+Not responsible for shipping or stores
+Maximum liability is limited to the order value
+10. Disclaimer
+Services are provided â€œas isâ€ without any warranties, including:
+Accuracy of information
+Service continuity
+Error-free operation
+11. Anti-Fraud Policy
+It is prohibited to:
+Exchange phone numbers
+Off- platform Communicate 
+Violations may result in:
+Order cancellation
+Account suspension
+A minimum fine of 5000 AED or equivalent damages
+12. Account Responsibility
+The customer is fully responsible for their account
+Any activity is considered authorized by the customer
+13. Disputes and Arbitration
+Disputes are resolved amicably first
+If unresolved:
+Arbitration is applied
+In Sharjah or Ras Al Khaimah
+Decision is final and binding
+14. Force Majeure
+The platform is not liable for events beyond control
+15. General Terms
+All clauses are complementary
+Terms may be updated anytime
+Continued use constitutes acceptance
+Return & Exchange Policy
+16. Return Request
+Must be submitted within 24 hours of receiving the product
+17. Resolution
+3-day settlement period between customer and store
+If unresolved, escalated to platform
+Platform decision is final and binding
+18. Return Without Reason
+Customer bears:
+Shipping fees (both ways)
+2% payment fee
+Customs fees
+Any additional costs
+19. Defective or Incorrect Product
+Store bears:
+Full shipping cost
+All fees
+Possible penalties
+20. Product Condition
+Product must be:
+Original condition
+Unused
+Undamaged
+With packaging and invoice
+21. Return Shipping Deadline
+Customer must ship within 3 days using provided label
+Failure results in loss of claim rights
+22. Replacement
+Replacement only (no refund)
+Customer pays shipping
+23. Non-Receipt
+If customer refuses or does not respond:
+Return rights are cancelled
+The Shipment will be stored for 7 days
+Store may dispose of it after that
+24. Non-Returnable Items
+Electrical parts
+Plugs
+Belts
+Used items
+Damaged items
+25. Refunds
+Processed within 14â€“45 business days
+26. Abuse of Policy
+Platform may:
+Reject returns
+Suspend accounts
+Apply restrictions
+27. Shipment Consolidation
+Storage up to 7 days, then auto-ship
+28. Cancellation Before Shipping
+Customer pays:
+2% fee
+Any additional costs
+29. Force Majeure
+No liability
+30. General Terms
+Policies are complementary
+Subject to updates
+

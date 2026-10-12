@@ -1,0 +1,8 @@
+node_modules
+dist
+.DS_Store
+.env
+
+# Rendered MP4s are served from the VPS, not GitHub.
+*.mp4
+out/*.mp4

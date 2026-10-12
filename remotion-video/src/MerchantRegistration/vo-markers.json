@@ -1,0 +1,12 @@
+[
+  { "time": "0:00", "scene": "hook", "text": "من متجر… إلى تاجر موثّق" },
+  { "time": "0:03.3", "scene": "roleSelect", "text": "دخول المتاجر" },
+  { "time": "0:06.8", "scene": "loginEntry", "text": "تاجر — سجّل الآن" },
+  { "time": "0:11.5", "scene": "accountStep", "text": "الخطوة 1: الحساب" },
+  { "time": "0:18.4", "scene": "otp", "text": "الخطوة 2: التحقق" },
+  { "time": "0:24.7", "scene": "storeGps", "text": "الخطوة 3: المتجر والموقع" },
+  { "time": "0:39.6", "scene": "contract", "text": "الخطوة 4: بيانات العقد والموافقة" },
+  { "time": "1:02.9", "scene": "docs", "text": "الخطوة 5: رفع المستندات الخمسة" },
+  { "time": "1:13.8", "scene": "pending", "text": "طلبك قيد المراجعة" },
+  { "time": "1:18.4", "scene": "cta", "text": "سجّل كتاجر — e-tashleh.net" }
+]
