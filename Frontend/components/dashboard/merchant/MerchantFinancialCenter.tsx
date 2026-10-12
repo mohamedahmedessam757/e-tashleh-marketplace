@@ -25,7 +25,7 @@ type Report = AccountingReportPayload & { page?: number; pageSize?: number };
 type MoneyCard = AccountingReportPayload['cards'][number] & { hintAr?: string; hintEn?: string };
 
 const MOVEMENTS = [
-  'PAYMENT', 'SALE', 'ESCROW_RELEASE', 'ESCROW_TRANSFER', 'COMMISSION', 'REFERRAL_PROFIT',
+  'PAYMENT', 'SALE', 'ESCROW_RELEASE', 'ESCROW_TRANSFER', 'REFERRAL_PROFIT',
   'SHIPPING_FEE', 'ADJUDICATION_FEE', 'REFUND', 'PENALTY', 'FRAUD_PENALTY', 'WITHDRAWAL',
   'MANUAL_PAYOUT', 'OBLIGATION_SETTLEMENT', 'WALLET_TOPUP',
 ];
@@ -37,7 +37,6 @@ const MOVEMENT_LABEL: Record<string, { ar: string; en: string }> = {
   SALE: { ar: 'بيع', en: 'Sale' },
   ESCROW_RELEASE: { ar: 'تحرير الضمان', en: 'Escrow release' },
   ESCROW_TRANSFER: { ar: 'تحويل الضمان', en: 'Escrow transfer' },
-  COMMISSION: { ar: 'عمولة', en: 'Commission' },
   REFERRAL_PROFIT: { ar: 'ربح إحالة', en: 'Referral' },
   SHIPPING_FEE: { ar: 'رسم شحن', en: 'Shipping fee' },
   ADJUDICATION_FEE: { ar: 'رسم خطأ', en: 'Fault fee' },
@@ -188,7 +187,6 @@ export const MerchantFinancialCenter: React.FC<{ onNavigate?: (page: string, id?
   const byKey = (key: string) => (summary?.cards || []).find((card) => card.key === key) as MoneyCard | undefined;
   const sales = byKey('sales');
   const charges = byKey('charges');
-  const commission = byKey('commission');
   const otherFees = byKey('otherFees');
   const refundsInside = byKey('refundsInside');
   const caseRefunds = byKey('caseRefunds');
@@ -277,8 +275,8 @@ export const MerchantFinancialCenter: React.FC<{ onNavigate?: (page: string, id?
         <SummaryCard label={c.sales} value={moneyText(sales?.value)} hint={isAr ? sales?.hintAr : sales?.hintEn} icon={ShoppingBag} onClick={() => setSection('commission')} />
         <SummaryCard
           label={c.charges}
-          value={moneyText(charges?.value)}
-          hint={[commission, otherFees].filter(Boolean).map((card) => `${isAr ? card!.labelAr : card!.labelEn}: ${moneyText(card!.value)}`).join(isAr ? ' · ' : ' · ')}
+          value={moneyText(otherFees?.value ?? charges?.value)}
+          hint={isAr ? charges?.hintAr : charges?.hintEn}
           icon={BadgeDollarSign}
           onClick={() => setSection('commission')}
         />

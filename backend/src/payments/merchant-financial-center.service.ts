@@ -24,7 +24,6 @@ import {
   MerchantReportId,
   assertAllowList,
   assertMerchantReportId,
-  merchantChargesTotal,
   merchantFeesTotal,
   merchantNetPosition,
   pickLatestOfferPayments,
@@ -198,7 +197,6 @@ export class MerchantFinancialCenterService {
     ]);
     const sales = sumPickedMerchantSales(picked);
     const otherFees = merchantFeesTotal(fees);
-    const charges = merchantChargesTotal(sales.commission, otherFees);
     const caseRefunds = roundMoney(fees.reduce((sum, row) => sum + num(row.finalCustomerRefundAmount), 0));
     const available = roundMoney(num(store.balance));
     const openDebt = roundMoney(ledger.totalDue);
@@ -212,9 +210,7 @@ export class MerchantFinancialCenterService {
       ],
       cards: [
         this.card('sales', 'إجمالي المبيعات', 'Sales', sales.sales, true, 'سعر القطعة مرة واحدة لكل عرض', 'Part price once per offer'),
-        this.card('charges', 'إجمالي العمولات والخصومات', 'Commissions and deductions', charges, true, 'عمولة المنصة المخزّنة + الرسوم التي يتحملها المتجر', 'Stored commission plus fees the store bears'),
-        this.card('commission', 'عمولة المنصة', 'Platform commission', sales.commission),
-        this.card('otherFees', 'رسوم يتحملها المتجر', 'Fees borne by the store', otherFees),
+        this.card('charges', 'الخصومات', 'Deductions', otherFees, true, 'ما يتحمله المتجر من رسوم الإرجاع والنزاع', 'Fees the store bears on returns and disputes'),
         this.card('refundsInside', 'مسترد داخل المبيعات', 'Refunds inside sales', sales.refundsInside),
         this.card('caseRefunds', 'استرداد القضايا', 'Case refunds', caseRefunds),
         this.card('available', 'المستحقات المتاحة', 'Available', available, true, 'لقطة حالية من رصيد المتجر', 'Current store balance'),
@@ -243,6 +239,7 @@ export class MerchantFinancialCenterService {
         ],
       });
     }
+    and.push({ NOT: { transactionType: { equals: 'COMMISSION', mode: 'insensitive' } } });
     if (parsed.settlement) {
       and.push({
         OR: [
@@ -401,28 +398,31 @@ export class MerchantFinancialCenterService {
     const filtered = parsed.orderNumber
       ? picked.filter((row) => row.orderNumber.toLowerCase().includes(parsed.orderNumber!.toLowerCase()))
       : picked;
-    const totals = sumPickedMerchantSales(filtered);
     const cases = await this.caseRows(store.id, parsed);
     const otherFees = roundMoney(cases.reduce((sum, row) => sum + num(row.merchantDeducted), 0));
+    const deductedByOrder = new Map<string, number>();
+    for (const row of cases) {
+      const orderId = String(row.orderId || '');
+      if (!orderId) continue;
+      deductedByOrder.set(orderId, roundMoney((deductedByOrder.get(orderId) || 0) + num(row.merchantDeducted)));
+    }
     const start = (parsed.page - 1) * parsed.pageSize;
     const pageRows = filtered.slice(start, start + parsed.pageSize);
-    return this.envelope(parsed, 'commission', 'العمولات والخصومات', 'Commissions and deductions', {
+    return this.envelope(parsed, 'commission', 'الخصومات', 'Deductions', {
       notes: [
         {
-          ar: 'العمولة هي المبلغ المخزّن وقت الدفع، مرة واحدة لكل عرض. لا تُعاد حساب النسبة. الخصومات الأخرى هي ما يتحمله المتجر من الإرجاع والنزاع.',
-          en: 'Commission is the amount stored at payment, once per offer. The rate is not recalculated. Other deductions are what the store bears on returns and disputes.',
+          ar: 'خصم الطلب هو ما تحمّله المتجر في الإرجاع والنزاع. تفاصيل كل خصم تبقى في جدول الخصومات الأخرى.',
+          en: 'An order deduction is what the store bears on returns and disputes. Each deduction stays listed in the other-deductions table.',
         },
       ],
       cards: [
-        this.card('commission', 'عمولة المنصة', 'Platform commission', totals.commission),
-        this.card('otherFees', 'رسوم يتحملها المتجر', 'Fees borne by the store', otherFees),
-        this.card('sales', 'قيمة القطع', 'Part value', totals.sales),
+        this.card('otherFees', 'الخصومات', 'Deductions', otherFees),
       ],
       columns: [
         { key: 'paidAt', labelAr: 'التاريخ', labelEn: 'Date' },
         { key: 'orderNumber', labelAr: 'الطلب', labelEn: 'Order' },
         { key: 'unitPrice', labelAr: 'سعر القطعة', labelEn: 'Part price', money: true },
-        { key: 'commission', labelAr: 'العمولة', labelEn: 'Commission', money: true },
+        { key: 'merchantDeducted', labelAr: 'الخصومات', labelEn: 'Deductions', money: true },
         { key: 'refundedAmount', labelAr: 'مسترد داخل الدفعة', labelEn: 'Refunded on the payment', money: true },
       ],
       rows: pageRows.map((row) => ({
@@ -430,7 +430,7 @@ export class MerchantFinancialCenterService {
         orderNumber: row.orderNumber,
         paidAt: row.paidAt instanceof Date ? row.paidAt.toISOString() : String(row.paidAt),
         unitPrice: roundMoney(num(row.unitPrice)),
-        commission: roundMoney(num(row.commission)),
+        merchantDeducted: deductedByOrder.get(String(row.orderId || '')) || 0,
         refundedAmount: roundMoney(num(row.refundedAmount)),
       })),
       sections: [this.deductionTable(cases, parsed)],
