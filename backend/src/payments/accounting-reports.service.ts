@@ -1020,7 +1020,11 @@ export class AccountingReportsService {
         _sum: { amount: true },
       }),
       this.prisma.financialAdjustment.aggregate({
-        where: { ...(createdAt ? { createdAt } : {}), ...(parsed.storeId ? { targetStoreId: parsed.storeId } : {}) },
+        where: {
+          ...(createdAt ? { createdAt } : {}),
+          ...(parsed.storeId ? { targetStoreId: parsed.storeId } : {}),
+          NOT: { metadata: { path: ['affectsPlatformProfit'], equals: true } },
+        },
         _sum: { amount: true },
         _count: { id: true },
       }),
@@ -1046,6 +1050,8 @@ export class AccountingReportsService {
       [...returnRows, ...disputeRows].reduce((sum, row) => sum + platformBorneCaseCost(this.caseInput(row)), 0),
     );
     const manual = roundMoney(num(adjustments._sum.amount));
+    const { sumPlatformReconciliations } = await import('./admin-financial.service');
+    const manualPlatformAdjustment = parsed.storeId ? 0 : await sumPlatformReconciliations(this.prisma, parsed.range);
     const shared = { storedCommission: stored, loyaltyPaid, referralPaid, gatewayFees: gateway };
     const net = overviewNetPlatformPosition({
       ...shared,
@@ -1053,6 +1059,7 @@ export class AccountingReportsService {
       merchantFeeIncome,
       carrierCollected: carrierPaid,
       loyaltyReversed,
+      manualPlatformAdjustment,
     });
     const netRevenue = overviewNetPlatformRevenue({ ...shared, commissionRefundsInSales: adjusted });
     const lines: Array<{ key: string; labelAr: string; labelEn: string; amount: number; treatmentAr: string; treatmentEn: string }> = [
@@ -1064,6 +1071,7 @@ export class AccountingReportsService {
       { key: 'merchantFees', labelAr: 'رسوم محصّلة من التاجر', labelEn: 'Fees collected from the merchant', amount: merchantFeeIncome, treatmentAr: 'يُضاف', treatmentEn: 'Added' },
       { key: 'carrier', labelAr: 'ما سددته شركة الشحن', labelEn: 'Collected from the carrier', amount: carrierPaid, treatmentAr: 'يُضاف', treatmentEn: 'Added' },
       { key: 'loyaltyReversed', labelAr: 'ولاء رجع للمنصة', labelEn: 'Loyalty returned to the platform', amount: loyaltyReversed, treatmentAr: 'يُضاف', treatmentEn: 'Added' },
+      { key: 'platformReconciliation', labelAr: 'تسوية ربح المنصة', labelEn: 'Platform profit reconciliation', amount: manualPlatformAdjustment, treatmentAr: 'داخل صافي الربح', treatmentEn: 'Included in platform net profit' },
       { key: 'net', labelAr: 'صافي ربح المنصة', labelEn: 'Platform net profit', amount: net, treatmentAr: 'نفس بطاقة النظرة العامة', treatmentEn: 'Same as the overview card' },
       { key: 'adjusted', labelAr: 'عمولة الاسترداد داخل المبيعات', labelEn: 'Commission refunded inside sales', amount: adjusted, treatmentAr: 'تُخصم من صافي الإيرادات فقط', treatmentEn: 'Subtracted from net revenue only' },
       { key: 'netRevenue', labelAr: 'صافي إيرادات المنصة', labelEn: 'Net platform revenue', amount: netRevenue, treatmentAr: 'نفس بطاقة النظرة العامة', treatmentEn: 'Same as the overview card' },

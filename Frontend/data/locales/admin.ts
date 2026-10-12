@@ -1013,6 +1013,21 @@ export const admin = {
         salesTrend: 'اتجاه المبيعات (الرؤية المالية)',
         salesTrendSub: 'نظرة شاملة على أداء المنصة المالي'
       },
+      platformReconciliation: {
+        title: 'تسوية ربح المنصة',
+        hint: 'القيد يصحّح صافي ربح المنصة ولا يحرّك محفظة عميل أو متجر ولا يرسل شيئًا إلى Stripe.',
+        credit: 'دائن',
+        debit: 'مدين',
+        amount: 'المبلغ',
+        reason: 'السبب',
+        notes: 'الملاحظات',
+        signerName: 'الاسم والتوقيع',
+        acknowledge: 'أقر أن هذا القيد يوازن صافي ربح المنصة، وأوقّع عليه باسمي.',
+        save: 'حفظ القيد',
+        saving: 'جاري الحفظ',
+        empty: 'لا توجد تسويات لربح المنصة',
+        list: 'آخر التسويات',
+      },
       panels: {
         overview: 'نظرة عامة',
         customerInvoices: 'فواتير العملاء',
@@ -2678,6 +2693,21 @@ export const admin = {
       charts: {
         salesTrend: 'Sales Trend (Financial Vision)',
         salesTrendSub: 'Overview of platform financial performance'
+      },
+      platformReconciliation: {
+        title: 'Platform profit reconciliation',
+        hint: 'This entry corrects platform net profit. It does not move a customer or store wallet and it does not send anything to Stripe.',
+        credit: 'Credit',
+        debit: 'Debit',
+        amount: 'Amount',
+        reason: 'Reason',
+        notes: 'Notes',
+        signerName: 'Name and signature',
+        acknowledge: 'I confirm this entry balances platform net profit, and I sign it with my name.',
+        save: 'Save entry',
+        saving: 'Saving',
+        empty: 'No platform profit reconciliations yet',
+        list: 'Recent entries',
       },
       panels: {
         overview: 'Intelligence Overview',

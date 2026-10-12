@@ -93,6 +93,8 @@ export interface OverviewPositionInput {
   merchantFeeIncome: number;
   carrierCollected: number;
   loyaltyReversed: number;
+  /** Signed platform reconciliation. Omitted means zero, so older callers stay unchanged. */
+  manualPlatformAdjustment?: number;
 }
 
 /**
@@ -108,7 +110,8 @@ export function overviewNetPlatformPosition(input: OverviewPositionInput): numbe
       num(input.shippingOnSales) +
       num(input.merchantFeeIncome) +
       num(input.carrierCollected) +
-      num(input.loyaltyReversed),
+      num(input.loyaltyReversed) +
+      num(input.manualPlatformAdjustment),
   );
 }
 

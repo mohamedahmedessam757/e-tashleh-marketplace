@@ -10,7 +10,7 @@ import { ProcessPaymentDto } from './dto/process-payment.dto';
 import { CreateIntentDto } from './dto/create-intent.dto';
 import { AdminManualPayoutDto } from './dto/admin-payout.dto';
 import { WithdrawalRequestDto } from './dto/withdrawal-request.dto';
-import { CreateFinancialAdjustmentDto } from './dto/financial-adjustment.dto';
+import { CreateFinancialAdjustmentDto, CreatePlatformReconciliationDto } from './dto/financial-adjustment.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { getAuditContext } from '../common/audit-context.util';
 import { Response } from 'express';
@@ -609,6 +609,20 @@ export class PaymentsController {
     @Permissions('billing', 'view')
     getFinancialAudit(@Query() filters: any) {
         return this.adminFinancialService.getFinancialAudit(filters);
+    }
+
+    @Get('admin/platform-reconciliation')
+    @UseGuards(PermissionsGuard)
+    @Permissions('billing', 'view')
+    listPlatformReconciliations(@Request() req) {
+        return this.adminFinancialService.listPlatformReconciliations(req.user?.role);
+    }
+
+    @Post('admin/platform-reconciliation')
+    @UseGuards(PermissionsGuard)
+    @Permissions('billing', 'edit')
+    createPlatformReconciliation(@Request() req, @Body() body: CreatePlatformReconciliationDto) {
+        return this.adminFinancialService.createPlatformReconciliation(req.user.id, req.user?.role, body);
     }
 
     @Get('admin/accounting-reports/:reportId')

@@ -477,10 +477,12 @@ export async function computeAdminFinancialKpis(
   const merchantFeeIncome = Number(merchantFeeAgg._sum.amount || 0);
   const carrierCollected = Number(carrierCollectedAgg._sum.amount || 0);
   const loyaltyReversed = Number(loyaltyReversalAgg._sum.amount || 0);
+  const { sumPlatformReconciliations } = await import('./admin-financial.service');
+  const manualPlatformAdjustment = await sumPlatformReconciliations(prisma, range);
   // Refunded orders are already outside gross commission. Subtracting the
   // customer's full refund would remove the merchant's part price as well.
   const netPlatformPosition =
-    netCommission + successShipping + merchantFeeIncome + carrierCollected + loyaltyReversed;
+    netCommission + successShipping + merchantFeeIncome + carrierCollected + loyaltyReversed + manualPlatformAdjustment;
   const commissionRefundsInSales = Number(commissionRefundsInSalesAgg._sum.commission || 0);
 
   const platformCommissionBal = Number(platformWallet?.commissionBalance || 0);

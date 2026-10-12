@@ -6,6 +6,7 @@ import { useAdminStore } from '../../../stores/useAdminStore';
 import { useAdminPermissionsStore } from '../../../stores/useAdminPermissionsStore';
 import { downloadAccountingReportPdf } from '../../../utils/accountingReportPdf';
 import type { AccountingColumn, AccountingReportPayload, AccountingSection } from './reports/AccountingReportDocument';
+import { AdminPlatformReconciliation } from './AdminPlatformReconciliation';
 
 const REPORTS = [
   'sales',
@@ -301,6 +302,7 @@ export const AdminAccountingReports: React.FC<{
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-6 duration-700" dir={isAr ? 'rtl' : 'ltr'}>
+      <AdminPlatformReconciliation onSaved={() => { if (reportId === 'platform-profit') void load(); }} />
       <GlassCard className="p-6 sm:p-8 bg-gradient-to-br from-[#151310] via-[#12100d] to-[#0d0c0a] border-white/5">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="flex items-center gap-4">

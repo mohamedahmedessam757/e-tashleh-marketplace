@@ -32,6 +32,8 @@ describe('accounting report formulas', () => {
     expect(overviewNetCommission(input)).toBe(224);
     expect(overviewNetPlatformRevenue({ ...input, commissionRefundsInSales: 40 })).toBe(184);
     expect(overviewNetPlatformRevenue({ ...input, commissionRefundsInSales: 40 })).not.toBe(profit);
+    expect(overviewNetPlatformPosition({ ...input, manualPlatformAdjustment: 10 })).toBe(326);
+    expect(overviewNetPlatformPosition({ ...input, manualPlatformAdjustment: -4 })).toBe(312);
   });
 
   it('subtracts the stored gateway fee once and leaves the refund fee out of Stripe', () => {

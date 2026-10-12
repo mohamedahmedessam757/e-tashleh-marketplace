@@ -464,7 +464,9 @@ async function buildNetPlatformPositionBreakdown(
   const merchantFeeIncome = roundMoney(Number(merchantFeeAgg._sum.amount || 0));
   const carrierCollected = roundMoney(Number(carrierAgg._sum.amount || 0));
   const loyaltyReversed = roundMoney(Number(loyaltyBackAgg._sum.amount || 0));
-  const total = roundMoney(netCommission + shippingRetained + merchantFeeIncome + carrierCollected + loyaltyReversed);
+  const { sumPlatformReconciliations } = await import('./admin-financial.service');
+  const manualPlatformAdjustment = await sumPlatformReconciliations(prisma, range);
+  const total = roundMoney(netCommission + shippingRetained + merchantFeeIncome + carrierCollected + loyaltyReversed + manualPlatformAdjustment);
   const paymentHasMore = payments.length > limit;
   const paymentPage = paymentHasMore ? payments.slice(0, limit) : payments;
   const linkedIds = [...loyaltyCredits, ...loyaltyDebits, ...referralCredits, ...merchantFees, ...carrierRows]
@@ -522,8 +524,8 @@ async function buildNetPlatformPositionBreakdown(
   return {
     metricId: 'netPlatformPosition',
     total,
-    formulaAr: 'صافي العمولة على الدفعات الباقية، زائد شحن تلك الدفعات في حساب مستقل، زائد الرسوم المحصّلة من التاجر وما سددته شركة الشحن، زائد كاش باك الولاء الذي رجع. مبلغ الاسترداد الكامل للعميل لا يُطرح مرة ثانية.',
-    formulaEn: 'Net commission on the payments that remain, plus their shipping in a separate account, plus fees collected from the merchant and cash the carrier has paid, plus loyalty cashback that came back. The customer’s full refund is not subtracted again.',
+    formulaAr: 'صافي العمولة على الدفعات الباقية، زائد شحن تلك الدفعات في حساب مستقل، زائد الرسوم المحصّلة من التاجر وما سددته شركة الشحن، زائد كاش باك الولاء الذي رجع، زائد تسوية ربح المنصة. مبلغ الاسترداد الكامل للعميل لا يُطرح مرة ثانية.',
+    formulaEn: 'Net commission on the payments that remain, plus their shipping in a separate account, plus fees collected from the merchant and cash the carrier has paid, plus loyalty cashback that came back, plus the signed platform reconciliation. The customer’s full refund is not subtracted again.',
     notStripeCash: true,
     outside: [
       ...OUTSIDE_SALES_FORMULA,
@@ -542,6 +544,7 @@ async function buildNetPlatformPositionBreakdown(
       { metricId: 'netPlatformPosition', labelAr: 'رسوم محصّلة من التاجر', labelEn: 'Fees collected from the merchant', amount: merchantFeeIncome, sign: 'plus' },
       { metricId: 'netPlatformPosition', labelAr: 'ما سددته شركة الشحن', labelEn: 'Collected from the carrier', amount: carrierCollected, sign: 'plus' },
       { metricId: 'netPlatformPosition', labelAr: 'ولاء رجع للمنصة', labelEn: 'Loyalty returned to the platform', amount: loyaltyReversed, sign: 'plus' },
+      { metricId: 'netPlatformPosition', labelAr: 'تسوية ربح المنصة', labelEn: 'Platform profit reconciliation', amount: Math.abs(manualPlatformAdjustment), sign: manualPlatformAdjustment < 0 ? 'minus' : 'plus' },
     ] as KpiBreakdownSource[]).filter((source) => source.amount !== 0 || source.metricId === 'netCommission'),
     included,
     excluded: [],

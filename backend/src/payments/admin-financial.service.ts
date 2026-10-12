@@ -13,6 +13,8 @@ import { NotificationsService } from '../notifications/notifications.service';
 import {
   computeAdminFinancialKpis,
   buildAdminDateRange,
+  buildPaymentDateFilter,
+  type AdminDateRange,
   computeSalesTrend,
   computeShippingTrend,
   computeTopSpenders,
@@ -97,6 +99,33 @@ type CoreReportId =
   | 'shipping-collected';
 
 export type FinancialReportId = (typeof FINANCIAL_REPORT_IDS)[number];
+
+/** Signed platform-profit corrections. Older adjustment rows stay out of this sum. */
+export async function sumPlatformReconciliations(
+  prisma: PrismaService | Prisma.TransactionClient,
+  range: AdminDateRange,
+): Promise<number> {
+  const dateFilter = buildPaymentDateFilter(range);
+  const flagged: Prisma.FinancialAdjustmentWhereInput = {
+    metadata: { path: ['affectsPlatformProfit'], equals: true },
+    ...(dateFilter ? { createdAt: dateFilter } : {}),
+  };
+  const [credits, debits] = await Promise.all([
+    prisma.financialAdjustment.aggregate({
+      where: { ...flagged, type: 'CREDIT' },
+      _sum: { amount: true },
+    }),
+    prisma.financialAdjustment.aggregate({
+      where: { ...flagged, type: 'DEBIT' },
+      _sum: { amount: true },
+    }),
+  ]);
+  return roundMoney(Number(credits._sum.amount || 0) - Number(debits._sum.amount || 0));
+}
+
+function compactSignerName(value: string | null | undefined): string {
+  return String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+}
 
 @Injectable()
 export class AdminFinancialService {
@@ -723,6 +752,122 @@ export class AdminFinancialService {
         beforeData: null,
         afterData: result,
       },
+    });
+
+    return { ...result, amount: roundMoney(Number(result.amount)) };
+  }
+
+  async listPlatformReconciliations(role?: string) {
+    if (role && role !== 'ADMIN' && role !== 'SUPER_ADMIN') {
+      throw new ForbiddenException('Admin only');
+    }
+    const rows = await this.prisma.financialAdjustment.findMany({
+      where: { metadata: { path: ['affectsPlatformProfit'], equals: true } },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+      select: {
+        id: true,
+        adjustmentNumber: true,
+        type: true,
+        amount: true,
+        reason: true,
+        metadata: true,
+        createdAt: true,
+      },
+    });
+    return {
+      data: rows.map((row) => {
+        const meta = row.metadata && typeof row.metadata === 'object' && !Array.isArray(row.metadata)
+          ? row.metadata as Record<string, unknown>
+          : {};
+        return {
+          id: row.id,
+          adjustmentNumber: row.adjustmentNumber,
+          type: row.type,
+          amount: roundMoney(Number(row.amount)),
+          reason: row.reason,
+          notes: typeof meta.notes === 'string' ? meta.notes : '',
+          signerName: typeof meta.signerName === 'string' ? meta.signerName : '',
+          createdAt: row.createdAt,
+        };
+      }),
+    };
+  }
+
+  async createPlatformReconciliation(
+    adminId: string,
+    role: string | undefined,
+    body: {
+      type: 'CREDIT' | 'DEBIT';
+      amount: number;
+      reason: string;
+      notes: string;
+      signerName: string;
+      acknowledged: boolean;
+      idempotencyKey: string;
+    },
+  ) {
+    if (role && role !== 'ADMIN' && role !== 'SUPER_ADMIN') {
+      throw new ForbiddenException('Admin only');
+    }
+    if (body.acknowledged !== true) {
+      throw new BadRequestException('Acknowledgement is required');
+    }
+    const admin = await this.prisma.user.findUnique({
+      where: { id: adminId },
+      select: { name: true },
+    });
+    const accountName = compactSignerName(admin?.name);
+    if (!accountName || accountName !== compactSignerName(body.signerName)) {
+      throw new BadRequestException('Signer name must match the admin account name');
+    }
+
+    const result = await this.prisma.$transaction(async (tx) => {
+      const existing = await tx.financialAdjustment.findFirst({
+        where: {
+          AND: [
+            { metadata: { path: ['idempotencyKey'], equals: body.idempotencyKey } },
+            { metadata: { path: ['affectsPlatformProfit'], equals: true } },
+          ],
+        },
+      });
+      if (existing) return existing;
+
+      const adjustment = await tx.financialAdjustment.create({
+        data: {
+          adjustmentNumber: `PRC-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
+          type: body.type,
+          amount: body.amount,
+          currency: 'AED',
+          reason: body.reason.trim(),
+          createdById: adminId,
+          metadata: {
+            affectsPlatformProfit: true,
+            notes: body.notes.trim(),
+            signerName: body.signerName.trim().replace(/\s+/g, ' '),
+            acknowledgedAt: new Date().toISOString(),
+            idempotencyKey: body.idempotencyKey,
+          },
+        },
+      });
+
+      await this.auditLogs.logAction({
+        entity: 'FINANCIAL',
+        action: 'PLATFORM_RECONCILIATION_CREATED',
+        actorType: ActorType.ADMIN,
+        actorId: adminId,
+        actorName: admin?.name?.trim() || body.signerName.trim(),
+        reason: body.reason.trim(),
+        metadata: {
+          adjustmentId: adjustment.id,
+          adjustmentNumber: adjustment.adjustmentNumber,
+          type: body.type,
+          amount: body.amount,
+          signerName: body.signerName.trim(),
+        },
+      }, tx);
+
+      return adjustment;
     });
 
     return { ...result, amount: roundMoney(Number(result.amount)) };

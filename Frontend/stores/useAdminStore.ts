@@ -1649,6 +1649,9 @@ export const useAdminStore = create<AdminState>()(
           .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'wallet_transactions' }, scheduleFeedRefresh)
           .on('postgres_changes', { event: '*', schema: 'public', table: 'escrow_transactions' }, scheduleFeedRefresh)
           .on('postgres_changes', { event: '*', schema: 'public', table: 'withdrawal_requests' }, scheduleFeedRefresh)
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'financial_adjustments' }, () => {
+            scheduleDebouncedFinancialsRefresh(get);
+          })
           .subscribe();
 
         set({ financialFeedSubscription: channel });
