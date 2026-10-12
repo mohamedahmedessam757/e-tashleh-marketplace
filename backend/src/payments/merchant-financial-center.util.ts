@@ -26,6 +26,7 @@ export const MERCHANT_MOVEMENT_TYPES = [
   'PENALTY',
   'FRAUD_PENALTY',
   'WITHDRAWAL',
+  'MANUAL_PAYOUT',
   'OBLIGATION_SETTLEMENT',
   'WALLET_TOPUP',
 ] as const;
@@ -87,7 +88,8 @@ export function pickLatestOfferPayments<T extends { offerId: string | null; at: 
     const prev = chosen.get(row.offerId);
     const rowAt = new Date(row.at).getTime();
     const prevAt = prev ? new Date(prev.at).getTime() : -1;
-    if (!prev || rowAt >= prevAt) chosen.set(row.offerId, row);
+    // Strictly newer replaces. Equal timestamps keep the first row, so a createdAt-desc list matches the wallet.
+    if (!prev || rowAt > prevAt) chosen.set(row.offerId, row);
   }
   return [...chosen.values()];
 }
@@ -115,6 +117,11 @@ export function sumPickedMerchantSales(rows: Array<Pick<OfferPaymentRow, 'unitPr
 
 export function merchantFeesTotal(rows: CasePartyInput[]): number {
   return roundMoney(rows.reduce((sum, row) => sum + casePartyAmounts(row).merchantDeducted, 0));
+}
+
+/** Platform commission plus merchant-borne case fees. Refund amounts are not included. */
+export function merchantChargesTotal(commission: number, otherFees: number): number {
+  return roundMoney(num(commission) + num(otherFees));
 }
 
 /** Gateway fee the merchant bears, without the separate refund-processing fee. */

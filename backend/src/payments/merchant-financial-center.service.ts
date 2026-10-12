@@ -24,6 +24,7 @@ import {
   MerchantReportId,
   assertAllowList,
   assertMerchantReportId,
+  merchantChargesTotal,
   merchantFeesTotal,
   merchantNetPosition,
   pickLatestOfferPayments,
@@ -34,7 +35,15 @@ import {
 type QueryBag = Record<string, unknown>;
 type Row = Record<string, string | number | null>;
 type Col = { key: string; labelAr: string; labelEn: string; money?: boolean };
-type Card = { key: string; labelAr: string; labelEn: string; value: number | string; money?: boolean };
+type Card = {
+  key: string;
+  labelAr: string;
+  labelEn: string;
+  value: number | string;
+  money?: boolean;
+  hintAr?: string;
+  hintEn?: string;
+};
 type Section = { id: string; titleAr: string; titleEn: string; columns: Col[]; rows: Row[] };
 
 type ReportPayload = {
@@ -76,12 +85,18 @@ function asText(value: unknown): string {
   return String(value ?? '').trim();
 }
 
+function sheetText(value: string | number | null | undefined): string | number {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  const text = value == null ? '' : String(value);
+  return /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+}
+
 @Injectable()
 export class MerchantFinancialCenterService {
   constructor(private readonly prisma: PrismaService) {}
 
   async getReport(userId: string, role: string | undefined, reportId: string, query: QueryBag, isExport = false): Promise<ReportPayload> {
-    if (role && role !== 'VENDOR') throw new ForbiddenException('Vendor only');
+    if (String(role || '').toUpperCase() !== 'VENDOR') throw new ForbiddenException('Vendor only');
     let id: MerchantReportId;
     try {
       id = assertMerchantReportId(reportId);
@@ -183,6 +198,7 @@ export class MerchantFinancialCenterService {
     ]);
     const sales = sumPickedMerchantSales(picked);
     const otherFees = merchantFeesTotal(fees);
+    const charges = merchantChargesTotal(sales.commission, otherFees);
     const caseRefunds = roundMoney(fees.reduce((sum, row) => sum + num(row.finalCustomerRefundAmount), 0));
     const available = roundMoney(num(store.balance));
     const openDebt = roundMoney(ledger.totalDue);
@@ -195,14 +211,15 @@ export class MerchantFinancialCenterService {
         },
       ],
       cards: [
-        this.card('sales', 'إجمالي المبيعات', 'Sales', sales.sales),
+        this.card('sales', 'إجمالي المبيعات', 'Sales', sales.sales, true, 'سعر القطعة مرة واحدة لكل عرض', 'Part price once per offer'),
+        this.card('charges', 'إجمالي العمولات والخصومات', 'Commissions and deductions', charges, true, 'عمولة المنصة المخزّنة + الرسوم التي يتحملها المتجر', 'Stored commission plus fees the store bears'),
         this.card('commission', 'عمولة المنصة', 'Platform commission', sales.commission),
         this.card('otherFees', 'رسوم يتحملها المتجر', 'Fees borne by the store', otherFees),
         this.card('refundsInside', 'مسترد داخل المبيعات', 'Refunds inside sales', sales.refundsInside),
         this.card('caseRefunds', 'استرداد القضايا', 'Case refunds', caseRefunds),
-        this.card('available', 'المستحقات المتاحة', 'Available', available),
-        this.card('pending', 'المستحقات المعلقة', 'Pending', escrow.pending),
-        this.card('frozen', 'المجمّد', 'Frozen', escrow.frozen),
+        this.card('available', 'المستحقات المتاحة', 'Available', available, true, 'لقطة حالية من رصيد المتجر', 'Current store balance'),
+        this.card('pending', 'المستحقات المعلقة', 'Pending', escrow.pending, true, 'ضمان معلّق الآن', 'Escrow held now'),
+        this.card('frozen', 'المجمّد', 'Frozen', escrow.frozen, true, 'لقطة حالية', 'Current snapshot'),
         this.card('withdrawn', 'إجمالي المبالغ المحولة', 'Transferred', withdrawn),
         this.card('openDebt', 'المبالغ المستحقة على المتجر', 'Owed by the store', openDebt),
         this.card('net', 'صافي الرصيد', 'Net position', net),
@@ -228,14 +245,17 @@ export class MerchantFinancialCenterService {
     }
     if (parsed.settlement) {
       and.push({
-        OR: [{ payment: { status: parsed.settlement } }, { escrow: { status: parsed.settlement } }],
+        OR: [
+          { payment: { status: { equals: parsed.settlement, mode: 'insensitive' } } },
+          { escrow: { status: { equals: parsed.settlement, mode: 'insensitive' } } },
+        ],
       });
     }
     const where: Prisma.WalletTransactionWhereInput = {
       userId: store.ownerId,
       role: 'VENDOR',
       ...(createdAt ? { createdAt } : {}),
-      ...(parsed.movement ? { transactionType: parsed.movement } : {}),
+      ...(parsed.movement ? { transactionType: { equals: parsed.movement, mode: 'insensitive' } } : {}),
       ...(and.length ? { AND: and } : {}),
     };
     const [total, pageRows] = await Promise.all([
@@ -382,17 +402,20 @@ export class MerchantFinancialCenterService {
       ? picked.filter((row) => row.orderNumber.toLowerCase().includes(parsed.orderNumber!.toLowerCase()))
       : picked;
     const totals = sumPickedMerchantSales(filtered);
+    const cases = await this.caseRows(store.id, parsed);
+    const otherFees = roundMoney(cases.reduce((sum, row) => sum + num(row.merchantDeducted), 0));
     const start = (parsed.page - 1) * parsed.pageSize;
     const pageRows = filtered.slice(start, start + parsed.pageSize);
     return this.envelope(parsed, 'commission', 'العمولات والخصومات', 'Commissions and deductions', {
       notes: [
         {
-          ar: 'العمولة هي المبلغ المخزّن وقت الدفع، مرة واحدة لكل عرض. لا تُعاد حساب النسبة.',
-          en: 'Commission is the amount stored at payment, once per offer. The rate is not recalculated.',
+          ar: 'العمولة هي المبلغ المخزّن وقت الدفع، مرة واحدة لكل عرض. لا تُعاد حساب النسبة. الخصومات الأخرى هي ما يتحمله المتجر من الإرجاع والنزاع.',
+          en: 'Commission is the amount stored at payment, once per offer. The rate is not recalculated. Other deductions are what the store bears on returns and disputes.',
         },
       ],
       cards: [
         this.card('commission', 'عمولة المنصة', 'Platform commission', totals.commission),
+        this.card('otherFees', 'رسوم يتحملها المتجر', 'Fees borne by the store', otherFees),
         this.card('sales', 'قيمة القطع', 'Part value', totals.sales),
       ],
       columns: [
@@ -405,21 +428,21 @@ export class MerchantFinancialCenterService {
       rows: pageRows.map((row) => ({
         orderId: row.orderId,
         orderNumber: row.orderNumber,
-        paidAt: row.at instanceof Date ? row.at.toISOString() : String(row.at),
+        paidAt: row.paidAt instanceof Date ? row.paidAt.toISOString() : String(row.paidAt),
         unitPrice: roundMoney(num(row.unitPrice)),
         commission: roundMoney(num(row.commission)),
         refundedAmount: roundMoney(num(row.refundedAmount)),
       })),
-      sections: [],
+      sections: [this.deductionTable(cases, parsed)],
       total: filtered.length,
-      truncated: parsed.isExport && filtered.length > parsed.pageSize,
+      truncated: parsed.isExport && (filtered.length > parsed.pageSize || cases.length > parsed.pageSize),
     });
   }
 
-  private async returns(store: { id: string }, parsed: ReturnType<MerchantFinancialCenterService['parseQuery']>): Promise<ReportPayload> {
+  private async caseRows(storeId: string, parsed: ReturnType<MerchantFinancialCenterService['parseQuery']>): Promise<Row[]> {
     const createdAt = buildPaymentDateFilter(parsed.range);
     const where = {
-      storeId: store.id,
+      storeId,
       ...(createdAt ? { createdAt } : {}),
       ...(parsed.orderNumber
         ? { order: { orderNumber: { contains: parsed.orderNumber, mode: 'insensitive' as const } } }
@@ -449,10 +472,32 @@ export class MerchantFinancialCenterService {
       this.prisma.returnRequest.findMany({ where, orderBy: { createdAt: 'desc' }, select: { ...select, returnType: true } }),
       this.prisma.dispute.findMany({ where, orderBy: { createdAt: 'desc' }, select }),
     ]);
-    const merged = [
+    return [
       ...returns.map((row) => this.returnRow(row, 'return')),
       ...disputes.map((row) => this.returnRow(row, 'dispute')),
     ].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  }
+
+  private deductionTable(rows: Row[], parsed: ReturnType<MerchantFinancialCenterService['parseQuery']>): Section {
+    const start = (parsed.page - 1) * parsed.pageSize;
+    return {
+      id: 'deductions',
+      titleAr: 'الخصومات الأخرى',
+      titleEn: 'Other deductions',
+      columns: [
+        { key: 'createdAt', labelAr: 'التاريخ', labelEn: 'Date' },
+        { key: 'orderNumber', labelAr: 'الطلب', labelEn: 'Order' },
+        { key: 'source', labelAr: 'المصدر', labelEn: 'Source' },
+        { key: 'reason', labelAr: 'السبب', labelEn: 'Reason' },
+        { key: 'merchantDeducted', labelAr: 'خُصم على المتجر', labelEn: 'Charged to store', money: true },
+        { key: 'merchantRemaining', labelAr: 'متبقي على المتجر', labelEn: 'Still due', money: true },
+      ],
+      rows: rows.slice(start, start + parsed.pageSize),
+    };
+  }
+
+  private async returns(store: { id: string }, parsed: ReturnType<MerchantFinancialCenterService['parseQuery']>): Promise<ReportPayload> {
+    const merged = await this.caseRows(store.id, parsed);
     const start = (parsed.page - 1) * parsed.pageSize;
     const pageRows = merged.slice(start, start + parsed.pageSize);
     const customerRefund = roundMoney(merged.reduce((sum, row) => sum + num(row.customerRefund), 0));
@@ -546,6 +591,7 @@ export class MerchantFinancialCenterService {
           ? { OR: [{ paidAt: dateFilter }, { paidAt: null, createdAt: dateFilter }] }
           : {}),
       },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       select: {
         offerId: true,
         paidAt: true,
@@ -561,7 +607,8 @@ export class MerchantFinancialCenterService {
     return pickLatestOfferPayments(
       rows.map((row) => ({
         offerId: row.offerId,
-        at: row.paidAt || row.createdAt,
+        at: row.createdAt,
+        paidAt: row.paidAt || row.createdAt,
         unitPrice: row.unitPrice,
         commission: row.commission,
         refundedAmount: row.refundedAmount,
@@ -647,24 +694,32 @@ export class MerchantFinancialCenterService {
     };
   }
 
-  private card(key: string, labelAr: string, labelEn: string, value: number, money = true): Card {
-    return { key, labelAr, labelEn, value: roundMoney(value), money };
+  private card(key: string, labelAr: string, labelEn: string, value: number, money = true, hintAr?: string, hintEn?: string): Card {
+    return { key, labelAr, labelEn, value: roundMoney(value), money, hintAr, hintEn };
   }
 
   private toCsv(report: ReportPayload, lang: 'ar' | 'en'): string {
     const lines: string[] = [];
     lines.push(this.csv([lang === 'ar' ? report.titleAr : report.titleEn, report.generatedAt]));
     lines.push(this.csv([report.period.start || '', report.period.end || '', report.currency]));
+    for (const note of report.notes) lines.push(this.csv([lang === 'ar' ? note.ar : note.en]));
     for (const card of report.cards) lines.push(this.csv([lang === 'ar' ? card.labelAr : card.labelEn, card.value]));
-    if (report.columns.length) {
-      lines.push(this.csv(report.columns.map((col) => (lang === 'ar' ? col.labelAr : col.labelEn))));
-      for (const row of report.rows) lines.push(this.csv(report.columns.map((col) => row[col.key] ?? '')));
+    this.writeCsvTable(lines, report.columns, report.rows, lang);
+    for (const section of report.sections) {
+      lines.push(this.csv([lang === 'ar' ? section.titleAr : section.titleEn]));
+      this.writeCsvTable(lines, section.columns, section.rows, lang);
     }
     return lines.join('\n');
   }
 
+  private writeCsvTable(lines: string[], columns: Col[], rows: Row[], lang: 'ar' | 'en') {
+    if (!columns.length) return;
+    lines.push(this.csv(columns.map((col) => (lang === 'ar' ? col.labelAr : col.labelEn))));
+    for (const row of rows) lines.push(this.csv(columns.map((col) => row[col.key] ?? '')));
+  }
+
   private csv(cells: Array<string | number | null>): string {
-    return cells.map((cell) => `"${cell == null ? '' : String(cell).replace(/"/g, '""')}"`).join(',');
+    return cells.map((cell) => `"${String(sheetText(cell)).replace(/"/g, '""')}"`).join(',');
   }
 
   private fillWorkbook(workbook: import('exceljs').Workbook, report: ReportPayload, lang: 'ar' | 'en') {
@@ -681,30 +736,51 @@ export class MerchantFinancialCenterService {
     sheet.getCell('A3').value = lang === 'ar' ? 'الفترة' : 'Period';
     sheet.getCell('B3').value = `${report.period.start || '—'} → ${report.period.end || '—'}`;
     let rowIndex = 5;
-    for (const card of report.cards) {
-      sheet.getCell(rowIndex, 1).value = lang === 'ar' ? card.labelAr : card.labelEn;
-      sheet.getCell(rowIndex, 2).value = card.value;
+    for (const note of report.notes) {
+      sheet.getCell(rowIndex, 1).value = sheetText(lang === 'ar' ? note.ar : note.en);
       rowIndex += 1;
     }
     rowIndex += 1;
-    if (report.columns.length) {
-      report.columns.forEach((col, index) => {
-        const cell = sheet.getCell(rowIndex, index + 1);
-        cell.value = lang === 'ar' ? col.labelAr : col.labelEn;
-        cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFB8860B' } };
-      });
-      report.rows.forEach((row, offset) => {
-        report.columns.forEach((col, index) => {
-          const cell = sheet.getCell(rowIndex + 1 + offset, index + 1);
-          cell.value = row[col.key] ?? '';
-          if (offset % 2) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8F1DE' } };
-        });
-      });
-      sheet.views = [{ state: 'frozen', ySplit: rowIndex }];
+    for (const card of report.cards) {
+      sheet.getCell(rowIndex, 1).value = sheetText(lang === 'ar' ? card.labelAr : card.labelEn);
+      sheet.getCell(rowIndex, 2).value = sheetText(card.value);
+      rowIndex += 1;
+    }
+    rowIndex += 1;
+    rowIndex = this.writeSheetTable(sheet, rowIndex, report.columns, report.rows, lang);
+    for (const section of report.sections) {
+      rowIndex += 2;
+      sheet.getCell(rowIndex, 1).value = sheetText(lang === 'ar' ? section.titleAr : section.titleEn);
+      sheet.getCell(rowIndex, 1).font = { bold: true };
+      rowIndex += 1;
+      rowIndex = this.writeSheetTable(sheet, rowIndex, section.columns, section.rows, lang);
     }
     sheet.columns.forEach((column) => {
       column.width = 24;
     });
+  }
+
+  private writeSheetTable(
+    sheet: import('exceljs').Worksheet,
+    rowIndex: number,
+    columns: Col[],
+    rows: Row[],
+    lang: 'ar' | 'en',
+  ): number {
+    if (!columns.length) return rowIndex;
+    columns.forEach((col, index) => {
+      const cell = sheet.getCell(rowIndex, index + 1);
+      cell.value = sheetText(lang === 'ar' ? col.labelAr : col.labelEn);
+      cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFB8860B' } };
+    });
+    rows.forEach((row, offset) => {
+      columns.forEach((col, index) => {
+        const cell = sheet.getCell(rowIndex + 1 + offset, index + 1);
+        cell.value = sheetText(row[col.key] ?? '');
+        if (offset % 2) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8F1DE' } };
+      });
+    });
+    return rowIndex + 1 + rows.length;
   }
 }
