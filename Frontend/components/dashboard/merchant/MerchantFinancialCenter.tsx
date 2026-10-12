@@ -73,7 +73,7 @@ function when(value: unknown, allTime: string): string {
 export const MerchantFinancialCenter: React.FC<{ onNavigate?: (page: string, id?: string) => void }> = ({ onNavigate }) => {
   const { t, language } = useLanguage();
   const isAr = language === 'ar';
-  const c = t.dashboard.merchant.wallet.center;
+  const c = t.dashboard?.merchant?.wallet?.center;
   const walletStamp = useMerchantWalletStore((state) => {
     const stats = state.stats;
     if (!stats) return '';
@@ -182,6 +182,8 @@ export const MerchantFinancialCenter: React.FC<{ onNavigate?: (page: string, id?
       setExporting(null);
     }
   };
+
+  if (!c) return null;
 
   const byKey = (key: string) => (summary?.cards || []).find((card) => card.key === key) as MoneyCard | undefined;
   const sales = byKey('sales');

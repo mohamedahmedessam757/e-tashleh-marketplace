@@ -773,10 +773,10 @@ export const MerchantWallet: React.FC<MerchantWalletProps> = ({ onNavigate }) =>
         <div dir={isAr ? 'rtl' : 'ltr'} className="space-y-5 sm:space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-20 min-w-0 overflow-x-clip">
             <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={() => setWalletPane('wallet')} className={`px-4 py-2 rounded-xl border text-xs font-black ${walletPane === 'wallet' ? 'bg-gold-500 text-black border-gold-500' : 'bg-white/5 text-white/60 border-white/10'}`}>
-                    {w.center.tabWallet}
+                    {w.center?.tabWallet || (isAr ? 'المحفظة' : 'Wallet')}
                 </button>
                 <button type="button" onClick={() => setWalletPane('center')} className={`px-4 py-2 rounded-xl border text-xs font-black ${walletPane === 'center' ? 'bg-gold-500 text-black border-gold-500' : 'bg-white/5 text-white/60 border-white/10'}`}>
-                    {w.center.tabCenter}
+                    {w.center?.tabCenter || (isAr ? 'المركز المالي' : 'Financial center')}
                 </button>
             </div>
             {walletPane === 'center' ? (
