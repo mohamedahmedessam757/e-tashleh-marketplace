@@ -9,7 +9,7 @@ import {
   Globe, Plus, Trash2, ShieldCheck, Activity, RefreshCw,
   Mail, Phone, Percent, Box, Lock, Unlock, MessageSquare,
   Coins, Languages, Clock, Monitor, MapPin, Hash, User, Calendar,
-  CreditCard, Zap, AlertCircle, Building2, Sparkles,
+  CreditCard, Zap, AlertCircle, Building2, Sparkles, Play,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { VehicleCatalogManager } from './VehicleCatalogManager';
@@ -47,6 +47,7 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
     isAttachmentsEnabled, setAttachmentsEnabled,
     isAccountDeletionEnabled, setAccountDeletionEnabled,
     isPreferencesStepEnabled, setPreferencesStepEnabled,
+    isHelpVideosEnabled, setHelpVideosEnabled,
     isLoading: isPlatformLoading,
     fetchSettings, subscribeToSettings: subscribeToPlatformSettings
   } = usePlatformSettingsStore();
@@ -260,13 +261,14 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
 
   /** Instant ON/OFF for platform feature flags */
   const persistFeatureFlag = async (
-    key: 'CHAT_ATTACHMENTS_ENABLED' | 'ALLOW_CUSTOMER_ACCOUNT_DELETION' | 'ENABLE_PREFERENCES_STEP',
+    key: 'CHAT_ATTACHMENTS_ENABLED' | 'ALLOW_CUSTOMER_ACCOUNT_DELETION' | 'ENABLE_PREFERENCES_STEP' | 'HELP_VIDEOS_ENABLED',
     next: boolean,
   ) => {
     if (togglingFlag) return;
     const prevAttach = attachmentsDraft;
     const prevDeletion = deletionDraft;
     const prevPrefs = isPreferencesStepEnabled;
+    const prevHelpVideos = isHelpVideosEnabled;
 
     if (key === 'CHAT_ATTACHMENTS_ENABLED') {
       setAttachmentsDraft(next);
@@ -274,6 +276,8 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
     } else if (key === 'ALLOW_CUSTOMER_ACCOUNT_DELETION') {
       setDeletionDraft(next);
       setAccountDeletionEnabled(next);
+    } else if (key === 'HELP_VIDEOS_ENABLED') {
+      setHelpVideosEnabled(next);
     } else {
       setPreferencesStepEnabled(next);
       setFormData((fd: any) => ({
@@ -300,6 +304,8 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
         } else if (key === 'ALLOW_CUSTOMER_ACCOUNT_DELETION') {
           setDeletionDraft(prevDeletion);
           setAccountDeletionEnabled(prevDeletion);
+        } else if (key === 'HELP_VIDEOS_ENABLED') {
+          setHelpVideosEnabled(prevHelpVideos);
         } else {
           setPreferencesStepEnabled(prevPrefs);
           setFormData((fd: any) => ({
@@ -327,6 +333,8 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
       } else if (key === 'ALLOW_CUSTOMER_ACCOUNT_DELETION') {
         setDeletionDraft(prevDeletion);
         setAccountDeletionEnabled(prevDeletion);
+      } else if (key === 'HELP_VIDEOS_ENABLED') {
+        setHelpVideosEnabled(prevHelpVideos);
       } else {
         setPreferencesStepEnabled(prevPrefs);
         setFormData((fd: any) => ({
@@ -630,6 +638,36 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
                       </header>
 
                       <div className="space-y-6">
+                        <div className="p-8 rounded-3xl bg-gold-500/[0.03] border border-gold-500/10 shadow-inner group hover:border-gold-500/30 transition-all mb-4">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
+                            <div className="flex items-center gap-4 min-w-0">
+                              <div className="w-12 h-12 rounded-2xl bg-gold-500/10 flex items-center justify-center text-gold-500 group-hover:scale-110 transition-transform shrink-0">
+                                <Play size={22} />
+                              </div>
+                              <div className="min-w-0">
+                                <h4 className="text-sm font-black text-white uppercase tracking-tight">{isAr ? 'فيديوهات الشرح' : 'Help videos'}</h4>
+                                <p className="text-[11px] text-white/30 mt-1 leading-relaxed max-w-xs">
+                                  {isAr
+                                    ? 'إظهار أو إخفاء أيقونات فيديوهات الشرح لكل الزوار فوراً.'
+                                    : 'Show or hide the help-video icons for everyone immediately.'}
+                                </p>
+                              </div>
+                            </div>
+                            {isPlatformLoading ? (
+                              <div className="w-14 h-7 flex items-center justify-center">
+                                <RefreshCw size={16} className="text-gold-500/50 animate-spin" />
+                              </div>
+                            ) : (
+                              renderOnOffToggle(
+                                isHelpVideosEnabled,
+                                (next) => void persistFeatureFlag('HELP_VIDEOS_ENABLED', next),
+                                'gold',
+                                togglingFlag === 'HELP_VIDEOS_ENABLED',
+                              )
+                            )}
+                          </div>
+                        </div>
+
                         {/* 2026 Chat Attachments Master Toggle */}
                         <div className="p-8 rounded-3xl bg-gold-500/[0.03] border border-gold-500/10 shadow-inner group hover:border-gold-500/30 transition-all mb-4">
                           <div className="flex items-center justify-between gap-6">

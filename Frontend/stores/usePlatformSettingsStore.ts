@@ -17,26 +17,34 @@ interface PlatformSettingsState {
     isAttachmentsEnabled: boolean;
     isAccountDeletionEnabled: boolean;
     isPreferencesStepEnabled: boolean;
+    isHelpVideosEnabled: boolean;
     isLoading: boolean;
     fetchSettings: () => Promise<void>;
     subscribeToSettings: () => () => void;
     setAttachmentsEnabled: (val: boolean) => void;
     setAccountDeletionEnabled: (val: boolean) => void;
     setPreferencesStepEnabled: (val: boolean) => void;
+    setHelpVideosEnabled: (val: boolean) => void;
 }
 
 /**
  * 2026 High-Performance Platform Settings Store
  * Manages global system toggles with Supabase Realtime synchronization.
+ * One shared channel so admin and public pages stay in sync without duplicate sockets.
  */
+let platformSettingsSubscribers = 0;
+let platformSettingsChannel: ReturnType<typeof supabase.channel> | null = null;
+
 export const usePlatformSettingsStore = create<PlatformSettingsState>((set) => ({
     isAttachmentsEnabled: true,
     isAccountDeletionEnabled: true,
     isPreferencesStepEnabled: true,
+    isHelpVideosEnabled: true,
     isLoading: true,
     setAttachmentsEnabled: (val) => set({ isAttachmentsEnabled: val }),
     setAccountDeletionEnabled: (val) => set({ isAccountDeletionEnabled: val }),
     setPreferencesStepEnabled: (val) => set({ isPreferencesStepEnabled: val }),
+    setHelpVideosEnabled: (val) => set({ isHelpVideosEnabled: val }),
 
     fetchSettings: async () => {
         try {
@@ -48,11 +56,13 @@ export const usePlatformSettingsStore = create<PlatformSettingsState>((set) => (
                 const attachVal = parseBool(data.CHAT_ATTACHMENTS_ENABLED, true);
                 const delVal = parseBool(data.ALLOW_CUSTOMER_ACCOUNT_DELETION, true);
                 const prefsVal = parseBool(data.ENABLE_PREFERENCES_STEP, true);
+                const helpVideosVal = parseBool(data.HELP_VIDEOS_ENABLED, true);
 
                 set({
                     isAttachmentsEnabled: attachVal,
                     isAccountDeletionEnabled: delVal,
                     isPreferencesStepEnabled: prefsVal,
+                    isHelpVideosEnabled: helpVideosVal,
                 });
             } else {
                 console.error('[PlatformSettingsStore] API returned error:', res.status);
@@ -65,38 +75,47 @@ export const usePlatformSettingsStore = create<PlatformSettingsState>((set) => (
     },
 
     subscribeToSettings: () => {
-        const channel = supabase
-            .channel('platform_settings_realtime')
-            .on(
-                'postgres_changes',
-                {
-                    event: '*',
-                    schema: 'public',
-                    table: 'platform_settings',
-                },
-                (payload) => {
-                    const data = payload.new as any;
-                    if (!data || !data.setting_key) return;
+        platformSettingsSubscribers += 1;
+        if (!platformSettingsChannel) {
+            platformSettingsChannel = supabase
+                .channel('platform_settings_realtime')
+                .on(
+                    'postgres_changes',
+                    {
+                        event: '*',
+                        schema: 'public',
+                        table: 'platform_settings',
+                    },
+                    (payload) => {
+                        const data = payload.new as any;
+                        if (!data || !data.setting_key) return;
 
-                    const { setting_key, setting_value } = data;
+                        const { setting_key, setting_value } = data;
 
-                    if (setting_key === 'CHAT_ATTACHMENTS_ENABLED') {
-                        set({ isAttachmentsEnabled: parseBool(setting_value, true) });
-                    } else if (setting_key === 'ALLOW_CUSTOMER_ACCOUNT_DELETION') {
-                        set({ isAccountDeletionEnabled: parseBool(setting_value, true) });
-                    } else if (setting_key === 'ENABLE_PREFERENCES_STEP') {
-                        set({ isPreferencesStepEnabled: parseBool(setting_value, true) });
-                    } else if (setting_key === 'system_config') {
-                        void import('../stores/useAdminStore').then(({ useAdminStore }) => {
-                            useAdminStore.getState().fetchPublicConfig();
-                        });
+                        if (setting_key === 'CHAT_ATTACHMENTS_ENABLED') {
+                            set({ isAttachmentsEnabled: parseBool(setting_value, true) });
+                        } else if (setting_key === 'ALLOW_CUSTOMER_ACCOUNT_DELETION') {
+                            set({ isAccountDeletionEnabled: parseBool(setting_value, true) });
+                        } else if (setting_key === 'ENABLE_PREFERENCES_STEP') {
+                            set({ isPreferencesStepEnabled: parseBool(setting_value, true) });
+                        } else if (setting_key === 'HELP_VIDEOS_ENABLED') {
+                            set({ isHelpVideosEnabled: parseBool(setting_value, true) });
+                        } else if (setting_key === 'system_config') {
+                            void import('../stores/useAdminStore').then(({ useAdminStore }) => {
+                                useAdminStore.getState().fetchPublicConfig();
+                            });
+                        }
                     }
-                }
-            )
-            .subscribe();
+                )
+                .subscribe();
+        }
 
         return () => {
-            supabase.removeChannel(channel);
+            platformSettingsSubscribers = Math.max(0, platformSettingsSubscribers - 1);
+            if (platformSettingsSubscribers === 0 && platformSettingsChannel) {
+                supabase.removeChannel(platformSettingsChannel);
+                platformSettingsChannel = null;
+            }
         };
     },
 }));

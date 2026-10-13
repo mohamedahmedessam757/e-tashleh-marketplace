@@ -20,6 +20,7 @@ export class PlatformSettingsService {
     CHAT_ATTACHMENTS_ENABLED: 'CHAT_ATTACHMENTS_ENABLED',
     ALLOW_CUSTOMER_ACCOUNT_DELETION: 'ALLOW_CUSTOMER_ACCOUNT_DELETION',
     ENABLE_PREFERENCES_STEP: 'ENABLE_PREFERENCES_STEP',
+    HELP_VIDEOS_ENABLED: 'HELP_VIDEOS_ENABLED',
     SYSTEM_CONFIG: 'system_config',
     SYSTEM_STATUS: 'system_status',
   };
@@ -66,6 +67,16 @@ export class PlatformSettingsService {
     }
   }
 
+  /** Global switch for the optional help-video icons across the platform. */
+  async isHelpVideosEnabled(): Promise<boolean> {
+    try {
+      const setting = await this.getSetting(PlatformSettingsService.KEYS.HELP_VIDEOS_ENABLED);
+      return this.parseBoolSetting(setting, true);
+    } catch {
+      return true;
+    }
+  }
+
   /** Global switch for customer create-order preferences step (new/used) */
   async isPreferencesStepEnabled(): Promise<boolean> {
     try {
@@ -87,16 +98,19 @@ export class PlatformSettingsService {
     CHAT_ATTACHMENTS_ENABLED: boolean;
     ALLOW_CUSTOMER_ACCOUNT_DELETION: boolean;
     ENABLE_PREFERENCES_STEP: boolean;
+    HELP_VIDEOS_ENABLED: boolean;
   }> {
-    const [attachments, deletion, preferences] = await Promise.all([
+    const [attachments, deletion, preferences, helpVideos] = await Promise.all([
       this.isChatAttachmentsEnabled(),
       this.isAccountDeletionEnabled(),
       this.isPreferencesStepEnabled(),
+      this.isHelpVideosEnabled(),
     ]);
     return {
       CHAT_ATTACHMENTS_ENABLED: attachments,
       ALLOW_CUSTOMER_ACCOUNT_DELETION: deletion,
       ENABLE_PREFERENCES_STEP: preferences,
+      HELP_VIDEOS_ENABLED: helpVideos,
     };
   }
 

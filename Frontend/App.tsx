@@ -12,6 +12,7 @@ import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { Footer } from './components/Footer';
 import { siteContacts, hydrateSiteConfig } from './config/site';
+import { usePlatformSettingsStore } from './stores/usePlatformSettingsStore';
 import { AuthLayout } from './components/auth/AuthLayout';
 
 const SupportModal = lazy(() =>
@@ -162,6 +163,11 @@ function AppContent() {
 
   useEffect(() => {
     void hydrateSiteConfig();
+  }, []);
+
+  useEffect(() => {
+    void usePlatformSettingsStore.getState().fetchSettings();
+    return usePlatformSettingsStore.getState().subscribeToSettings();
   }, []);
 
   // Handle Scrolling to Landing Section

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Layers, Package, Play, type LucideIcon } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { usePlatformSettingsStore } from '../../stores/usePlatformSettingsStore';
 import { PLATFORM_VIDEOS, type PlatformVideoKey } from '../../utils/platformVideos';
 import { CloseIconButton } from './CloseIconButton';
 
@@ -21,6 +22,7 @@ function stopVideo(el: HTMLVideoElement | null) {
 export const PlatformVideoHelp: React.FC<{ videoKey: PlatformVideoKey }> = ({ videoKey }) => {
     const { language } = useLanguage();
     const isAr = language === 'ar';
+    const enabled = usePlatformSettingsStore((s) => s.isHelpVideosEnabled);
     const video = PLATFORM_VIDEOS[videoKey];
     const caption = isAr ? video.captionAr : video.captionEn;
     const [open, setOpen] = useState(false);
@@ -35,6 +37,11 @@ export const PlatformVideoHelp: React.FC<{ videoKey: PlatformVideoKey }> = ({ vi
         setOpen(false);
         setFailed(false);
     };
+
+    useEffect(() => {
+        if (enabled || !open) return;
+        close();
+    }, [enabled, open]);
 
     useEffect(() => {
         if (!open) return;
@@ -66,6 +73,8 @@ export const PlatformVideoHelp: React.FC<{ videoKey: PlatformVideoKey }> = ({ vi
     }, [open]);
 
     const Icon = ICONS[video.icon];
+
+    if (!enabled) return null;
 
     return (
         <>
