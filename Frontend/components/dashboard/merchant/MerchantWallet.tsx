@@ -45,6 +45,7 @@ import {
 } from 'lucide-react';
 import { useVendorStore } from '../../../stores/useVendorStore';
 import { GlassCard } from '../../ui/GlassCard';
+import { PlatformVideoHelp } from '../../ui/PlatformVideoHelp';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { MerchantStoreTierProgress } from './MerchantStoreTierProgress';
 import { useMerchantWalletStore, subscribeToMerchantWalletUpdates } from '../../../stores/useMerchantWalletStore';
@@ -1498,6 +1499,9 @@ export const MerchantWallet: React.FC<MerchantWalletProps> = ({ onNavigate }) =>
                     <GlassCard className="p-6 border-blue-500/20 relative group bg-gradient-to-br from-blue-600/[0.08] via-transparent to-transparent overflow-hidden">
                         <div className="absolute top-0 right-0 p-24 bg-blue-500/10 rounded-full -mr-12 -mt-12 blur-3xl pointer-events-none group-hover:bg-blue-500/20 transition-colors" />
                         <div className="relative z-10">
+                            <div className="flex justify-end mb-3">
+                                <PlatformVideoHelp videoKey="referrals" />
+                            </div>
                             <div className="flex items-center justify-between mb-4">
                                 <h3 className="text-[11px] font-black text-white uppercase tracking-widest flex items-center gap-2">
                                     <span className="w-1 h-4 bg-gold-500 rounded-full" />

@@ -21,6 +21,7 @@ import {
   requestGeolocationCoords,
   reverseGeocodeLatLng,
 } from '../../utils/geolocation';
+import { PlatformVideoHelp } from '../ui/PlatformVideoHelp';
 
 const generateSecurePassword = () => {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+';
@@ -546,6 +547,9 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
             </button>
           )}
 
+          <div className="flex justify-center mb-4">
+            <PlatformVideoHelp videoKey="merchantRegistration" />
+          </div>
           <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-2">{t.merchants.cta}</h2>
           <p className="text-white/50 text-sm mb-4">{t.merchants.desc}</p>
 

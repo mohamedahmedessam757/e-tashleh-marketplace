@@ -74,9 +74,11 @@ import {
     merchantOfferNeedsCorrection,
     computeShipmentDeliverySummary,
     allShipmentBatchesDelivered,
+    getOrderTimelineStepIndex,
     pickPrimaryOutboundShipment,
     resolveOrderTimelineStatus,
 } from '../../utils/offerFulfillmentHelpers';
+import { PlatformVideoHelp } from '../ui/PlatformVideoHelp';
 import { MerchantHandoverPendingBanner } from './shared/MerchantHandoverPendingBanner';
 import { CartShipmentBadge } from './shared/CartShipmentBadge';
 import { PartShipmentStatus } from './shared/PartShipmentStatus';
@@ -1138,6 +1140,32 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderId, onBack, onN
         return d.toISOString();
     };
 
+    const timelineStep = getOrderTimelineStepIndex(String(timelineStatus || order.status));
+    const partStep = (fulfillmentSummary?.parts ?? []).reduce(
+        (max, part) => Math.max(max, getOrderTimelineStepIndex(part.fulfillmentStatus)),
+        0,
+    );
+    const reachedStep = Math.max(timelineStep, partStep);
+    const showMatchingVideo = reachedStep >= 4;
+    const showShippingVideo = reachedStep >= 5;
+    const showReturnsVideo = isMultiPartOrder
+        ? (fulfillmentSummary?.parts ?? []).some((part) => part.isReturnEligible === true)
+        : firstAcceptedOffer?.isReturnEligible === true ||
+          (firstAcceptedOffer?.isReturnEligible == null &&
+              clientReturnEligible(
+                  firstAcceptedOffer?.deliveredAt ?? order.deliveredAt ?? null,
+                  Boolean(firstAcceptedOffer?.resolutionLocked),
+                  Boolean(firstAcceptedOffer?.hasOpenCase),
+              ));
+    const orderJourneyVideos =
+        showMatchingVideo || showShippingVideo || showReturnsVideo ? (
+            <div className="flex flex-wrap items-start justify-center gap-4 sm:gap-6 mb-4 sm:mb-6">
+                {showMatchingVideo ? <PlatformVideoHelp videoKey="matching" /> : null}
+                {showShippingVideo ? <PlatformVideoHelp videoKey="shipping" /> : null}
+                {showReturnsVideo ? <PlatformVideoHelp videoKey="returns" /> : null}
+            </div>
+        ) : null;
+
     const handleConfirmDelivery = async () => {
         setIsConfirmingDelivery(true);
         try {
@@ -1570,6 +1598,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderId, onBack, onN
                             {shouldShowVerificationBanner(order.status) && (
                                 <VerificationPhaseBanner className="mb-4 sm:mb-6" status={order.status} />
                             )}
+                            {orderJourneyVideos}
                             <div className="flex justify-between items-center mb-4 sm:mb-6 min-w-0 overflow-hidden">
                                 <StatusTimeline
                                     currentStatus={(timelineStatus || order.status) as any}
@@ -1640,6 +1669,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderId, onBack, onN
                         </div>
                     ) : (
                         <div className="p-4 sm:p-6 min-w-0 overflow-hidden">
+                        {orderJourneyVideos}
                         <StatusTimeline
                             currentStatus={(timelineStatus || order.status) as any}
                             fulfillmentSummary={fulfillmentSummary}

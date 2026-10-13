@@ -2,6 +2,7 @@ import React from 'react';
 import { MessageSquare, Crown, Star, Shield, Zap, TrendingUp, Trophy } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { GlassCard } from '../../ui/GlassCard';
+import { PlatformVideoHelp } from '../../ui/PlatformVideoHelp';
 import { LoyaltyTab } from '../profile/tabs/LoyaltyTab';
 import { useLanguage } from '../../../contexts/LanguageContext';
 
@@ -26,7 +27,7 @@ export const LoyaltyPage: React.FC = () => {
                             : 'Advanced Loyalty System: Share platform profits and unlock exclusive rewards up to 6% of platform commission on every completed order.'}
                     </p>
                 </div>
-                
+
                 <div className="hidden lg:flex items-center gap-2 bg-white/5 border border-white/10 p-2 rounded-2xl">
                     <div className="flex -space-x-3">
                         {[1, 2, 3, 4].map(i => (
@@ -40,6 +41,7 @@ export const LoyaltyPage: React.FC = () => {
                         <p className="text-xs font-bold text-emerald-400">+1.2k {isAr ? 'عضو جديد' : 'New Members'}</p>
                     </div>
                 </div>
+                <PlatformVideoHelp videoKey="loyalty" />
             </div>
 
             {/* Loyalty Tiers Grid */}

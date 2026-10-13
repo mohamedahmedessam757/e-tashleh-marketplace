@@ -15,6 +15,7 @@ import {
 } from '../../utils/otpConfig';
 import { emptyOtpDigits, otpDigitsToCode } from '../../utils/otpDigits';
 import { OtpDigitInputs } from './OtpDigitInputs';
+import { PlatformVideoHelp } from '../ui/PlatformVideoHelp';
 
 interface AccountRecoveryWizardProps {
   onBackToLogin: () => void;
@@ -972,6 +973,9 @@ export const AccountRecoveryWizard: React.FC<AccountRecoveryWizardProps> = ({
 
   return (
     <div className="w-full min-w-0 max-w-full">
+      <div className="flex justify-center mb-4">
+        <PlatformVideoHelp videoKey="accountRecovery" />
+      </div>
       <AnimatePresence mode="wait">
         <motion.div
           key={step}

@@ -138,7 +138,7 @@ const DashboardShell: React.FC<DashboardShellProps> = ({
         {dashboardPath === 'profile' && <ProfileView />}
         {dashboardPath === 'wallet' && <WalletView onNavigate={onNavigate} />}
         {dashboardPath === 'billing' && <BillingPage />}
-        {dashboardPath === 'shipments' && <ShipmentsPage onNavigate={onNavigate} />}
+        {dashboardPath === 'shipments' && <ShipmentsPage onNavigate={onNavigate} showShippingVideo />}
         {dashboardPath === 'shipment-details' && (
           <ShipmentDetailsPage
             shipmentId={viewId}

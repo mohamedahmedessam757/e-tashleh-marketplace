@@ -20,6 +20,7 @@ import {
     pickFeaturedOrder,
 } from '../../utils/orderStatusFilter.util';
 import { CustomerActiveOrderCard } from './CustomerActiveOrderCard';
+import { PlatformVideoHelp } from '../ui/PlatformVideoHelp';
 
 interface DashboardHomeProps {
     onNavigate: (path: string, id?: number) => void;
@@ -153,6 +154,10 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({ onNavigate }) => {
 
             <motion.div variants={itemVariants}>
                 <PendingStoreReviewBanner onNavigate={onNavigate} />
+            </motion.div>
+
+            <motion.div variants={itemVariants} className="flex justify-end">
+                <PlatformVideoHelp videoKey="orderGuarantee" />
             </motion.div>
 
             <motion.div variants={itemVariants} className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#A88B3E] to-[#655020] shadow-2xl group">

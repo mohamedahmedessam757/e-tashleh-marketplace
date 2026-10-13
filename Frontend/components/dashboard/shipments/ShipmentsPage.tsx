@@ -5,8 +5,12 @@ import { Truck, RefreshCcw, AlertCircle } from 'lucide-react';
 import { ShipmentCard } from './ShipmentCard';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { useShipmentsStore } from '../../../stores/useShipmentsStore';
+import { PlatformVideoHelp } from '../../ui/PlatformVideoHelp';
 
-export const ShipmentsPage: React.FC<{ onNavigate?: (path: string, id?: any) => void }> = ({ onNavigate }) => {
+export const ShipmentsPage: React.FC<{
+    onNavigate?: (path: string, id?: any) => void;
+    showShippingVideo?: boolean;
+}> = ({ onNavigate, showShippingVideo = false }) => {
     const { t, language } = useLanguage();
     const isAr = language === 'ar';
 
@@ -27,6 +31,7 @@ export const ShipmentsPage: React.FC<{ onNavigate?: (path: string, id?: any) => 
                     </h1>
                     <p className="text-white/50 mt-2 text-sm md:text-base">{t.dashboard.shipments?.subtitle || (isAr ? 'تتبع شحناتك ومعرفة موقعها الحالي' : 'Track your shipments and their current status')}</p>
                 </div>
+                {showShippingVideo ? <PlatformVideoHelp videoKey="shipping" /> : null}
                 <button 
                     onClick={fetchShipments} 
                     disabled={loading}

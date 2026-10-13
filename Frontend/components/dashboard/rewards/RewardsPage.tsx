@@ -3,6 +3,7 @@ import { Trophy } from 'lucide-react';
 import { useLoyaltyStore } from '../../../stores/useLoyaltyStore';
 import { useLanguage } from '../../../contexts/LanguageContext';
 // TierProgressCard removed — displayed exclusively in Wallet page
+import { PlatformVideoHelp } from '../../ui/PlatformVideoHelp';
 import { ReferralHubCard } from './ReferralHubCard';
 import { ReferralHistoryCard } from './ReferralHistoryCard';
 import { supabase } from '../../../services/supabase';
@@ -102,6 +103,7 @@ export const RewardsPage: React.FC = () => {
                             : 'Share your personal link with friends and earn 1% of the platform commission on every completed order they place for 6 months from their signup.'}
                     </p>
                 </div>
+                <PlatformVideoHelp videoKey="referrals" />
             </div>
 
             {/* TierProgressCard removed — displayed in Wallet page only */}

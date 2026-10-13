@@ -15,6 +15,7 @@ import { OrderCreateQuotaBanner } from './OrderCreateQuotaBanner';
 import { OrderCreateRuleAlert } from './OrderCreateRuleAlert';
 import { hasDuplicatePartNames } from '../../../utils/normalizePartName';
 import { ordersApi } from '../../../services/api/orders';
+import { PlatformVideoHelp } from '../../ui/PlatformVideoHelp';
 
 function extractApiErrorMessage(error: unknown, fallback: string, preferAr: boolean): string {
   const data = (error as { response?: { data?: any } })?.response?.data;
@@ -354,6 +355,10 @@ export const CreateOrderWizard: React.FC<CreateOrderWizardProps> = ({ onComplete
             ? 'اطلب قطع غيار أصلية مستعملة من التشاليح في دول الخليج عبر منصة اي-تشليح'
             : 'Order original used auto parts from scrapyards in the GCC via E-Tashleh platform'}
         </p>
+        <div className="flex flex-wrap items-start justify-center gap-6 sm:gap-10 mt-5">
+          <PlatformVideoHelp videoKey="orderJourney" />
+          <PlatformVideoHelp videoKey="bulkOrder" />
+        </div>
       </div>
 
       {isReorderPrefill && (

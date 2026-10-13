@@ -8,6 +8,7 @@ import { OTPVerification } from './OTPVerification';
 import { otpSecondsFromMinutes } from '../../utils/otpConfig';
 import { consumeRegisterPrefill } from '../../utils/registerPrefill';
 import { setAccessToken } from '../../utils/auth';
+import { PlatformVideoHelp } from '../ui/PlatformVideoHelp';
 
 interface CustomerRegisterProps {
   onLoginClick: () => void;
@@ -330,6 +331,9 @@ export const CustomerRegister: React.FC<CustomerRegisterProps> = ({ onLoginClick
 
   return (
     <div className="space-y-6">
+      <div className="flex justify-center">
+        <PlatformVideoHelp videoKey="customerRegistration" />
+      </div>
       <div className="text-center mb-6">
         <h2 className="text-2xl font-bold text-white mb-2">{t.auth.register.title}</h2>
         <p className="text-white/60 text-sm">{t.auth.register.subtitle}</p>
