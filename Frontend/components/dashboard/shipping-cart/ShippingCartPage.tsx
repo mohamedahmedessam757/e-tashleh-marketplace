@@ -4,7 +4,6 @@ import { ArrowRight, Info, PackageCheck, CheckSquare, Square } from 'lucide-reac
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { CartItem } from './CartItem';
 import { AssemblyCartHandoverBanner } from './AssemblyCartHandoverBanner';
-import { AssemblyCartAutoShipNote } from './AssemblyCartAutoShipNote';
 import { AssemblyCartLoadState } from './AssemblyCartLoadState';
 import { useCartStore } from '../../../stores/useCartStore';
 import { getCurrentUserId } from '../../../utils/auth';
@@ -111,7 +110,6 @@ export const ShippingCartPage: React.FC = () => {
                 </div>
             </div>
 
-            <AssemblyCartAutoShipNote />
             <AssemblyCartHandoverBanner items={items} />
 
             {error && (loaded || items.length > 0) && (

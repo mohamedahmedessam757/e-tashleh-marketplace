@@ -45,22 +45,27 @@ export const AdminSettingsCompanyTab: React.FC<Props> = ({
           ['taxNumber', isAr ? 'الرقم الضريبي' : 'Tax number'],
           ['licenseNumber', isAr ? 'رقم الرخصة' : 'License number'],
           ['licenseExpiry', isAr ? 'انتهاء الرخصة' : 'License expiry'],
-        ].map(([key, label]) => (
+        ].map(([key, label]) => {
+          const isLtr = key !== 'legalNameAr';
+          return (
           <div key={key} className="space-y-2">
             <label className="text-[11px] font-black text-white/30 uppercase">{label}</label>
             <input
-              className={inputCls}
+              dir={isLtr ? 'ltr' : 'rtl'}
+              className={`${inputCls} ${isLtr ? 'text-left' : 'text-right'}`}
               value={company[key] || ''}
               onChange={(e) => updateField('company', key, e.target.value)}
             />
           </div>
-        ))}
+          );
+        })}
         <div className="space-y-2">
           <label className="text-[11px] font-black text-white/30 uppercase">
             {isAr ? 'العنوان (عربي)' : 'HQ address (AR)'}
           </label>
           <textarea
-            className={`${inputCls} min-h-[80px]`}
+            dir="rtl"
+            className={`${inputCls} min-h-[80px] text-right`}
             value={company.hqAddressAr || ''}
             onChange={(e) => updateField('company', 'hqAddressAr', e.target.value)}
           />
@@ -70,7 +75,8 @@ export const AdminSettingsCompanyTab: React.FC<Props> = ({
             {isAr ? 'العنوان (إنجليزي)' : 'HQ address (EN)'}
           </label>
           <textarea
-            className={`${inputCls} min-h-[80px]`}
+            dir="ltr"
+            className={`${inputCls} min-h-[80px] text-left`}
             value={company.hqAddressEn || ''}
             onChange={(e) => updateField('company', 'hqAddressEn', e.target.value)}
           />
@@ -89,7 +95,8 @@ export const AdminSettingsCompanyTab: React.FC<Props> = ({
             {isAr ? 'رقم السجل الاقتصادي' : 'Registry number'}
           </label>
           <input
-            className={inputCls}
+            dir="ltr"
+            className={`${inputCls} text-left`}
             value={company.economicRegistryNumber || ''}
             onChange={(e) => updateField('company', 'economicRegistryNumber', e.target.value)}
           />
@@ -99,7 +106,8 @@ export const AdminSettingsCompanyTab: React.FC<Props> = ({
             {isAr ? 'محتوى الصفحة (عربي)' : 'Page content (AR)'}
           </label>
           <textarea
-            className={`${inputCls} min-h-[120px] font-mono text-xs`}
+            dir="rtl"
+            className={`${inputCls} min-h-[120px] font-mono text-xs text-right`}
             value={company.economicRegistryContentAr || ''}
             onChange={(e) => updateField('company', 'economicRegistryContentAr', e.target.value)}
           />
@@ -109,7 +117,8 @@ export const AdminSettingsCompanyTab: React.FC<Props> = ({
             {isAr ? 'محتوى الصفحة (إنجليزي)' : 'Page content (EN)'}
           </label>
           <textarea
-            className={`${inputCls} min-h-[120px] font-mono text-xs`}
+            dir="ltr"
+            className={`${inputCls} min-h-[120px] font-mono text-xs text-left`}
             value={company.economicRegistryContentEn || ''}
             onChange={(e) => updateField('company', 'economicRegistryContentEn', e.target.value)}
           />

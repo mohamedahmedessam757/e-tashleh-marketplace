@@ -82,7 +82,10 @@ export const AdminSettingsStaticPagesTab: React.FC<Props> = ({ isAr }) => {
     }
   };
 
-  const ta = 'w-full bg-black/40 border border-white/5 rounded-xl px-4 py-3 text-xs text-white min-h-[200px] font-mono';
+  const titleField =
+    'w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm outline-none focus:border-gold-500/40';
+  const bodyField =
+    'w-full bg-black/40 border border-white/5 rounded-xl px-4 py-3 text-xs text-white min-h-[200px] font-mono outline-none focus:border-gold-500/40';
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
@@ -105,29 +108,33 @@ export const AdminSettingsStaticPagesTab: React.FC<Props> = ({ isAr }) => {
         <p className="text-white/40 text-sm">{isAr ? 'جاري التحميل...' : 'Loading...'}</p>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="space-y-4">
+          <div dir="rtl" className="space-y-4">
             <input
-              className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm"
+              dir="rtl"
+              className={`${titleField} text-right`}
               value={draft.titleAr || ''}
               onChange={(e) => setDraft({ ...draft, titleAr: e.target.value })}
               placeholder={isAr ? 'العنوان عربي' : 'Title AR'}
             />
             <textarea
-              className={ta}
+              dir="rtl"
+              className={`${bodyField} text-right`}
               value={draft.contentAr || ''}
               onChange={(e) => setDraft({ ...draft, contentAr: e.target.value })}
               placeholder={isAr ? 'المحتوى عربي' : 'Content AR'}
             />
           </div>
-          <div className="space-y-4">
+          <div dir="ltr" className="space-y-4">
             <input
-              className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm"
+              dir="ltr"
+              className={`${titleField} text-left`}
               value={draft.titleEn || ''}
               onChange={(e) => setDraft({ ...draft, titleEn: e.target.value })}
               placeholder="Title EN"
             />
             <textarea
-              className={ta}
+              dir="ltr"
+              className={`${bodyField} text-left`}
               value={draft.contentEn || ''}
               onChange={(e) => setDraft({ ...draft, contentEn: e.target.value })}
               placeholder="Content EN"

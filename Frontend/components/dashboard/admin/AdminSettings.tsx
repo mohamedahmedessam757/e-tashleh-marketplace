@@ -1617,7 +1617,7 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
                           onChange={(e) => {
                             setContractDraft(prev => prev ? { ...prev, [doc.k]: e.target.value } : { contentAr: '', contentEn: '', firstPartyConfig: {}, [doc.k]: e.target.value });
                           }}
-                          className="w-full h-[550px] bg-white/[0.02] border border-white/5 rounded-[2.5rem] p-10 text-base text-white/80 leading-[1.8] font-medium outline-none focus:border-gold-500/30 transition-all shadow-inner resize-none no-scrollbar"
+                          className={`w-full h-[550px] bg-white/[0.02] border border-white/5 rounded-[2.5rem] p-10 text-base text-white/80 leading-[1.8] font-medium outline-none focus:border-gold-500/30 transition-all shadow-inner resize-none no-scrollbar ${doc.d === 'ltr' ? 'text-left' : 'text-right'}`}
                         />
                       </div>
                     ))}
@@ -1713,10 +1713,10 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
                             <span className="text-xs font-black text-white/70 uppercase tracking-tight">{isAr ? 'رسائل الإعلان للمستخدمين' : 'Platform Notices'}</span>
                           </div>
                           <div className="grid grid-cols-1 gap-4">
-                            <textarea value={statusDraft.maintenanceMsgAr} onChange={(e) => setStatusDraft({ ...statusDraft, maintenanceMsgAr: e.target.value })}
-                              placeholder="رسالة العربية..." className="w-full bg-black/40 border border-white/5 rounded-2xl p-4 text-xs text-white outline-none focus:border-gold-500/50 h-20 resize-none" />
-                            <textarea value={statusDraft.maintenanceMsgEn} onChange={(e) => setStatusDraft({ ...statusDraft, maintenanceMsgEn: e.target.value })}
-                              placeholder="English Notice..." className="w-full bg-black/40 border border-white/5 rounded-2xl p-4 text-xs text-white outline-none focus:border-gold-500/50 h-20 resize-none" />
+                            <textarea dir="rtl" value={statusDraft.maintenanceMsgAr} onChange={(e) => setStatusDraft({ ...statusDraft, maintenanceMsgAr: e.target.value })}
+                              placeholder="رسالة العربية..." className="w-full bg-black/40 border border-white/5 rounded-2xl p-4 text-xs text-white text-right outline-none focus:border-gold-500/50 h-20 resize-none" />
+                            <textarea dir="ltr" value={statusDraft.maintenanceMsgEn} onChange={(e) => setStatusDraft({ ...statusDraft, maintenanceMsgEn: e.target.value })}
+                              placeholder="English Notice..." className="w-full bg-black/40 border border-white/5 rounded-2xl p-4 text-xs text-white text-left outline-none focus:border-gold-500/50 h-20 resize-none" />
                           </div>
                           <div className="space-y-2">
                             <label className="text-[10px] font-black text-white/20 uppercase tracking-tight ml-2">{isAr ? 'برمجة وقت انتهاء الصيانة' : 'Schedule Maintenance End'}</label>

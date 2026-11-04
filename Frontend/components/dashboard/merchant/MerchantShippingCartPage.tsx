@@ -5,7 +5,6 @@ import { useLanguage } from '../../../contexts/LanguageContext';
 import { MerchantCartItem } from './MerchantCartItem';
 import { useCartStore } from '../../../stores/useCartStore';
 import { getCurrentUserId } from '../../../utils/auth';
-import { AssemblyCartAutoShipNote } from '../shipping-cart/AssemblyCartAutoShipNote';
 import { AssemblyCartLoadState } from '../shipping-cart/AssemblyCartLoadState';
 
 export const MerchantShippingCartPage: React.FC = () => {
@@ -43,8 +42,6 @@ export const MerchantShippingCartPage: React.FC = () => {
                     <p className="opacity-80 leading-relaxed">{t.dashboard.merchant.shippingCart.dataMaskingNote}</p>
                 </div>
             </div>
-
-            <AssemblyCartAutoShipNote />
 
             {/* Content List */}
             <div className="space-y-4">

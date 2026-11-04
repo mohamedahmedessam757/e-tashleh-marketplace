@@ -76,8 +76,8 @@ function FieldPair({
     <div className="space-y-2">
       <label className="text-[10px] font-black text-white/40 uppercase">{label}</label>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <Input className={`${inputCls}${multiline ? ' min-h-[72px]' : ''}`} value={arValue} onChange={(e) => onAr(e.target.value)} placeholder="AR" />
-        <Input className={`${inputCls}${multiline ? ' min-h-[72px]' : ''}`} value={enValue} onChange={(e) => onEn(e.target.value)} placeholder="EN" />
+        <Input dir="rtl" className={`${inputCls} text-right${multiline ? ' min-h-[72px]' : ''}`} value={arValue} onChange={(e) => onAr(e.target.value)} placeholder="AR" />
+        <Input dir="ltr" className={`${inputCls} text-left${multiline ? ' min-h-[72px]' : ''}`} value={enValue} onChange={(e) => onEn(e.target.value)} placeholder="EN" />
       </div>
     </div>
   );

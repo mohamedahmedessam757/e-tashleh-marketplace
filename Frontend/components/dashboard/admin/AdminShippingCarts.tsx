@@ -6,7 +6,6 @@ import { Clock, User, Phone, Mail, Box, Loader2, ShieldAlert } from 'lucide-reac
 import { ordersApi } from '../../../services/api/orders';
 import { AdminSearchInput } from './AdminSearchInput';
 import { CountdownTimer } from '../shipping-cart/CountdownTimer';
-import { AssemblyCartAutoShipNote } from '../shipping-cart/AssemblyCartAutoShipNote';
 import { AssemblyCartPartCard } from '../shipping-cart/AssemblyCartPartCard';
 
 export const AdminShippingCarts: React.FC = () => {
@@ -117,7 +116,6 @@ export const AdminShippingCarts: React.FC = () => {
         return (
             <div className="space-y-6">
                 {header}
-                <AssemblyCartAutoShipNote />
                 <div className="flex flex-col items-center justify-center py-40 text-center animate-in fade-in zoom-in duration-700">
                     <div className="relative mb-8">
                         <div className="w-24 h-24 bg-white/5 rounded-[2rem] flex items-center justify-center border border-white/10 relative z-10">
@@ -151,7 +149,6 @@ export const AdminShippingCarts: React.FC = () => {
     return (
         <div className="space-y-6">
             {header}
-            <AssemblyCartAutoShipNote />
 
             <div className="grid grid-cols-1 gap-6">
                 {carts.map((cart: any, idx: number) => {
