@@ -27,7 +27,7 @@ const SECOND_PARTY_FIELDS = [
     { key: 'crNumber', labelEn: 'CR Number', labelAr: 'رقم السجل' },
     { key: 'licenseNumber', labelEn: 'License', labelAr: 'الرخصة' },
     { key: 'licenseExpiry', labelEn: 'License Expiry', labelAr: 'انتهاء الرخصة' },
-    { key: 'emirate', labelEn: 'Emirate', labelAr: 'الإمارة' },
+    { key: 'emirate', labelEn: 'License Issued by Emirate', labelAr: 'الرخصة صادرة من إمارة' },
     { key: 'country', labelEn: 'Country', labelAr: 'الدولة' },
 ] as const;
 

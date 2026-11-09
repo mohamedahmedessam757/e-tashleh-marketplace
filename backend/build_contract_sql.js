@@ -104,8 +104,8 @@ INSERT INTO platform_contracts (
 )
 SELECT
   'vendor_agreement',
-  'عقد استضافة متجر إلكتروني',
-  'E-Commerce Store Hosting Agreement',
+  'عقد تشغيل واستضافة متجر الكتروني والوكالة المعلنة فى البيع',
+  'Contract for Operating and Hosting an Electronic Store and the Disclosed Agency in Sale',
   $AR$${contentAr}$AR$,
   $EN$${contentEn}$EN$,
   '${JSON.stringify(firstPartyConfig)}'::jsonb,

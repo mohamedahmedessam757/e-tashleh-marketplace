@@ -18,10 +18,10 @@ ADD COLUMN IF NOT EXISTS "contract_signature" VARCHAR(255) DEFAULT '';
 
 UPDATE "platform_contracts"
 SET 
-  "title_ar" = 'عقد استضافة متجر إلكتروني',
-  "title_en" = 'E-Commerce Store Hosting Agreement',
+  "title_ar" = 'عقد تشغيل واستضافة متجر الكتروني والوكالة المعلنة فى البيع',
+  "title_en" = 'Contract for Operating and Hosting an Electronic Store and the Disclosed Agency in Sale',
   "first_party_config" = '{"companyNameAr": "شركة إليب ش.م.ح-ذ.م.م", "companyNameEn": "ELLIPP FZ-LLC", "crNumber": "4036902", "licenseNumber": "45000927", "licenseExpiry": "2026-06-19", "headquartersAr": "إمارة رأس الخيمة بدولة الامارات العربية المتحدة", "headquartersEn": "Ras Al Khaimah, United Arab Emirates"}',
-  "content_ar" = 'عقد استضافة متجر إلكتروني
+  "content_ar" = 'عقد تشغيل واستضافة متجر الكتروني والوكالة المعلنة فى البيع
 
 الطرف الأول: {{FIRST_PARTY_NAME_AR}} ،المالك للمنصة الالكترونية (e-tashleh) سجل تجاري {{FIRST_PARTY_CR}}، رخصة تجارية {{FIRST_PARTY_LICENSE}} والمنتهية بتاريخ {{FIRST_PARTY_EXPIRY}} ومقرها في {{FIRST_PARTY_HQ_AR}}.
 
@@ -77,7 +77,7 @@ SET
 رقم الجوال: {{CUSTOMER_PHONE}}
 العنوان: {{CUSTOMER_ADDRESS}}
 ',
-  "content_en" = 'E-Commerce Store Hosting Agreement
+  "content_en" = 'Contract for Operating and Hosting an Electronic Store and the Disclosed Agency in Sale
 
 First Party: {{FIRST_PARTY_NAME_EN}} (Website/Platform Owner e-tashleh), represented by its authorized manager.
 Commercial Registration Number {{FIRST_PARTY_CR}}, Commercial License {{FIRST_PARTY_LICENSE}}, Trade license expiry date {{FIRST_PARTY_EXPIRY}}, Based in {{FIRST_PARTY_HQ_EN}}.

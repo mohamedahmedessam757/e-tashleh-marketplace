@@ -17,9 +17,9 @@ INSERT INTO platform_contracts (
 )
 SELECT
   'vendor_agreement',
-  'عقد استضافة متجر إلكتروني',
-  'E-Commerce Store Hosting Agreement',
-  $AR$عقد استضافة متجر إلكتروني
+  'عقد تشغيل واستضافة متجر الكتروني والوكالة المعلنة فى البيع',
+  'Contract for Operating and Hosting an Electronic Store and the Disclosed Agency in Sale',
+  $AR$عقد تشغيل واستضافة متجر الكتروني والوكالة المعلنة فى البيع
 
 الطرف الأول: {{FIRST_PARTY_NAME_AR}} ،المالك للمنصة الالكترونية (e-tashleh) سجل تجاري {{FIRST_PARTY_CR}}، رخصة تجارية {{FIRST_PARTY_LICENSE}} والمنتهية بتاريخ {{FIRST_PARTY_EXPIRY}} ومقرها في {{FIRST_PARTY_HQ_AR}}.
 
@@ -329,7 +329,7 @@ SELECT
 البريد الإلكتروني: {{CUSTOMER_EMAIL}}
 رقم الجوال: {{CUSTOMER_PHONE}}
 العنوان: {{CUSTOMER_ADDRESS}}$AR$,
-  $EN$E-Commerce Store Hosting Agreement
+  $EN$Contract for Operating and Hosting an Electronic Store and the Disclosed Agency in Sale
 
 First Party: {{FIRST_PARTY_NAME_EN}} (Website/Platform Owner e-tashleh), represented by its authorized manager.
 Commercial Registration Number {{FIRST_PARTY_CR}}, Commercial License {{FIRST_PARTY_LICENSE}}, Trade license expiry date {{FIRST_PARTY_EXPIRY}}, Based in {{FIRST_PARTY_HQ_EN}}.

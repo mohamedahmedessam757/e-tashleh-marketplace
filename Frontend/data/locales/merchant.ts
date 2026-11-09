@@ -783,7 +783,7 @@ export const merchant = {
           secondParty: {
               title: 'بيانات الطرف الثاني (المدخلة)',
               company: 'الشركة',
-              manager: 'المدير المسؤول',
+              manager: 'إسم المدير',
               crNumber: 'رقم السجل التجاري',
               license: 'الرخصة التجارية / انتهاء الصلاحية',
               location: 'الإمارة / الدولة'
@@ -810,11 +810,11 @@ export const merchant = {
               rateLimit: 'يمكنك تقديم طلب تعديل واحد كل 24 ساعة',
               fields: {
                   companyName: 'إسم الشركة / المؤسسة',
-                  managerName: 'إسم المدير المفوض',
+                  managerName: 'إسم المدير',
                   crNumber: 'رقم السجل التجاري',
                   licenseNumber: 'رقم الرخصة التجارية',
                   licenseExpiry: 'تاريخ إنتهاء الرخصة',
-                  emirate: 'الإمارة / المنطقة',
+                  emirate: 'الرخصة صادرة من إمارة',
                   country: 'الدولة'
               }
           },
@@ -1619,7 +1619,7 @@ export const merchant = {
           secondParty: {
               title: 'Second Party Data (Inputted)',
               company: 'Company Name',
-              manager: 'Authorized Manager',
+              manager: 'Manager Name',
               crNumber: 'CR Number',
               license: 'Commercial License / Expiry Date',
               location: 'Emirate / Country'
@@ -1646,11 +1646,11 @@ export const merchant = {
               rateLimit: 'You can submit one contract amendment request every 24 hours',
               fields: {
                   companyName: 'Company Name',
-                  managerName: 'Authorized Manager',
+                  managerName: 'Manager Name',
                   crNumber: 'CR Number',
                   licenseNumber: 'Commercial License Number',
                   licenseExpiry: 'License Expiry Date',
-                  emirate: 'Emirate / Region',
+                  emirate: 'License Issued by Emirate',
                   country: 'Country'
               }
           },

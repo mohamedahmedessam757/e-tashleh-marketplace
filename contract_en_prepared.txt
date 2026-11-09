@@ -1,4 +1,4 @@
-E-Commerce Store Hosting Agreement
+Contract for Operating and Hosting an Electronic Store and the Disclosed Agency in Sale
 
 First Party: {{FIRST_PARTY_NAME_EN}} (Website/Platform Owner e-tashleh), represented by its authorized manager.
 Commercial Registration Number {{FIRST_PARTY_CR}}, Commercial License {{FIRST_PARTY_LICENSE}}, Trade license expiry date {{FIRST_PARTY_EXPIRY}}, Based in {{FIRST_PARTY_HQ_EN}}.

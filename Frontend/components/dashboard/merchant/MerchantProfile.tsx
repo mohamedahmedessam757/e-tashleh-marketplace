@@ -962,7 +962,7 @@ export const MerchantProfile: React.FC = () => {
                                                 <span className="text-white font-medium min-w-0 text-end truncate">{contractAcceptance.secondPartyData?.companyName}</span>
                                             </div>
                                             <div className="flex justify-between gap-3 p-3 rounded-xl bg-white/5 border border-white/5 min-w-0">
-                                                <span className="text-white/40 shrink-0">{contractT?.secondParty.manager || 'المدير المسؤول'}</span>
+                                                <span className="text-white/40 shrink-0">{contractT?.secondParty.manager || 'إسم المدير'}</span>
                                                 <span className="text-white font-medium min-w-0 text-end truncate">{contractAcceptance.secondPartyData?.managerName}</span>
                                             </div>
                                             <div className="flex justify-between gap-3 p-3 rounded-xl bg-white/5 border border-white/5 min-w-0">

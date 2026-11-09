@@ -101,11 +101,11 @@ export const ContractAmendmentModal: React.FC<ContractAmendmentModalProps> = ({
 
   const fields: { key: keyof SecondPartyData; label: string; type?: string }[] = [
     { key: 'companyName', label: c?.fields?.companyName || (language === 'ar' ? 'إسم الشركة / المؤسسة' : 'Company Name') },
-    { key: 'managerName', label: c?.fields?.managerName || (language === 'ar' ? 'إسم المدير المفوض' : 'Manager Name') },
+    { key: 'managerName', label: c?.fields?.managerName || (language === 'ar' ? 'إسم المدير' : 'Manager Name') },
     { key: 'crNumber', label: c?.fields?.crNumber || (language === 'ar' ? 'رقم السجل التجاري' : 'CR Number') },
     { key: 'licenseNumber', label: c?.fields?.licenseNumber || (language === 'ar' ? 'رقم الرخصة التجارية' : 'License Number') },
     { key: 'licenseExpiry', label: c?.fields?.licenseExpiry || (language === 'ar' ? 'تاريخ إنتهاء الرخصة' : 'License Expiry Date'), type: 'date' },
-    { key: 'emirate', label: c?.fields?.emirate || (language === 'ar' ? 'الإمارة / المنطقة' : 'Emirate / Region') },
+    { key: 'emirate', label: c?.fields?.emirate || (language === 'ar' ? 'الرخصة صادرة من إمارة' : 'License Issued by Emirate') },
     { key: 'country', label: c?.fields?.country || (language === 'ar' ? 'الدولة' : 'Country') },
   ];
 

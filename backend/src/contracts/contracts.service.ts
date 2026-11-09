@@ -16,8 +16,8 @@ export class ContractsService {
       // Fallback if the user hasn't run the SQL script or it's empty
       return {
         id: null,
-        titleAr: 'عقد استضافة متجر إلكتروني',
-        titleEn: 'E-Commerce Store Hosting Agreement',
+        titleAr: 'عقد تشغيل واستضافة متجر الكتروني والوكالة المعلنة فى البيع',
+        titleEn: 'Contract for Operating and Hosting an Electronic Store and the Disclosed Agency in Sale',
         contentAr: '',
         contentEn: '',
         firstPartyConfig: {},

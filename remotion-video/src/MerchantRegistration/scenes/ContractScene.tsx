@@ -24,11 +24,11 @@ type FieldDef = FieldSeed & {
 
 const SEEDS: FieldSeed[] = [
   { id: "co", label: "إسم الشركة / المؤسسة", value: "مؤسسة النور للسيارات", section: "sp" },
-  { id: "mgr", label: "إسم المدير المفوض", value: "محمد أحمد", section: "sp" },
+  { id: "mgr", label: "إسم المدير", value: "محمد أحمد", section: "sp" },
   { id: "cr", label: "رقم السجل التجاري", value: "1010123456", section: "sp" },
   { id: "lic", label: "رقم الرخصة التجارية", value: "CR-77821", section: "sp" },
   { id: "exp", label: "تاريخ إنتهاء الرخصة", value: "2027-12-31", section: "sp" },
-  { id: "emi", label: "الإمارة / المنطقة", value: "الرياض", section: "sp" },
+  { id: "emi", label: "الرخصة صادرة من إمارة", value: "الرياض", section: "sp" },
   { id: "cty", label: "الدولة", value: "المملكة العربية السعودية", section: "sp", span: true },
   { id: "sign", label: "الإسم المعتمد للتوقيع", value: "محمد أحمد", section: "sig" },
   { id: "em", label: "البريد الإلكتروني", value: "store@email.com", section: "sig", locked: true },

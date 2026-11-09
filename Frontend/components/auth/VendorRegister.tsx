@@ -888,7 +888,7 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-sm text-gold-200">{language === 'ar' ? 'إسم المدير المفوض' : 'Manager Name'}</label>
+                    <label className="text-sm text-gold-200">{language === 'ar' ? 'إسم المدير' : 'Manager Name'}</label>
                     <input 
                       type="text" 
                       className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white" 
@@ -924,7 +924,7 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-sm text-gold-200">{language === 'ar' ? 'الإمارة / المنطقة' : 'Emirate / Region'}</label>
+                    <label className="text-sm text-gold-200">{language === 'ar' ? 'الرخصة صادرة من إمارة' : 'License Issued by Emirate'}</label>
                     <input 
                       type="text" 
                       className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white" 
