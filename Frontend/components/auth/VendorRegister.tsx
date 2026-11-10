@@ -16,6 +16,7 @@ import { consumeRegisterPrefill } from '../../utils/registerPrefill';
 import { useCatalogStore } from '../../stores/useCatalogStore';
 import { MultiSelectDropdown } from '../ui/MultiSelectDropdown';
 import { LegalText } from '../legal/StaticPageBody';
+import { withSecondPartyReference } from '../../utils/contractBaker';
 import {
   mapGeolocationError,
   requestGeolocationCoords,
@@ -137,7 +138,7 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
   // Bake Contract with Dynamic Values
   const bakeContract = (templateText: string, lang: string) => {
     if (!templateText) return '';
-    let text = templateText;
+    let text = withSecondPartyReference(templateText, lang);
 
     // Inject First Party Config
     const fp = liveContractContent?.firstPartyConfig || {};
@@ -155,7 +156,8 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
     const phone = store.account.phone;
     const email = store.account.email;
 
-    text = text.replace(/{{CUSTOMER_COMPANY_NAME}}/g, sp.companyName || '___________');
+    const legalName = store.storeInfo.storeName.trim();
+    text = text.replace(/{{CUSTOMER_COMPANY_NAME}}/g, legalName || sp.companyName || '___________');
     text = text.replace(/{{CUSTOMER_CR}}/g, sp.crNumber || '___________');
     text = text.replace(/{{CUSTOMER_LICENSE}}/g, sp.licenseNumber || '___________');
     text = text.replace(/{{CUSTOMER_EXPIRY}}/g, sp.licenseExpiry || '___________');
@@ -233,8 +235,8 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
       }
     }
     if (currentStep === 3) {
-      if (!store.storeInfo.storeName) {
-        triggerError(t.auth.vendor.info.enterDetails || (language === 'ar' ? 'الرجاء إدخال اسم المتجر' : 'Please enter store name'), 'storeName');
+      if (!store.storeInfo.storeName.trim()) {
+        triggerError(t.auth.vendor.info.enterDetails || (language === 'ar' ? 'الرجاء إدخال اسم الشركة / المؤسسة / المتجر' : 'Please enter the company, establishment, or store name'), 'storeName');
         return false;
       }
       if (!store.storeInfo.address) {
@@ -254,7 +256,7 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
       const sp = store.contractFormData.secondPartyData;
       const sig = store.contractFormData.signatureData;
 
-      if (!sp.companyName || !sp.managerName || !sp.crNumber || !sp.licenseNumber || !sp.licenseExpiry || !sp.emirate || !sp.country || !sig.signedName || !sig.address) {
+      if (!store.storeInfo.storeName.trim() || !sp.managerName || !sp.crNumber || !sp.licenseNumber || !sp.licenseExpiry || !sp.emirate || !sp.country || !sig.address) {
         triggerError(language === 'ar' ? 'الرجاء تعبئة جميع بيانات العقد المطلوبة' : 'Please fill all required contract data', 'all');
         return false;
       }
@@ -337,6 +339,10 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
 
   // Helper for file upload simulation
   const handleFileChange = (key: any, e: React.ChangeEvent<HTMLInputElement>) => {
+    if (key === 'authLetter') {
+      e.target.value = '';
+      return;
+    }
     if (e.target.files?.[0]) {
       const expiry = store.documents[key]?.expiryDate ||
         (key === 'license' ? store.contractFormData.secondPartyData.licenseExpiry : '');
@@ -356,11 +362,9 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
   };
 
   const handleSubmit = async () => {
-    // Validate Step 5 (Files)
-    const { cr, license, id, iban, authLetter } = store.documents;
+    const requiredDocs = ['cr', 'license', 'id', 'iban'] as const;
 
-    // Check if all files are uploaded (or at least check status not empty)
-    const missingDocs = (['cr', 'license', 'id', 'iban', 'authLetter'] as const).filter(key => 
+    const missingDocs = requiredDocs.filter(key =>
       store.documents[key].status === 'empty'
     );
 
@@ -373,7 +377,7 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
       return;
     }
 
-    const missingExpiry = (['cr', 'license', 'id', 'iban', 'authLetter'] as const).filter(key => {
+    const missingExpiry = requiredDocs.filter(key => {
       const d = store.documents[key];
       if (key === 'license') {
         return !(d.expiryDate || store.contractFormData.secondPartyData.licenseExpiry);
@@ -404,7 +408,7 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
         phone: fullPhone,
         otpChannel: otpMethod,
         // Send Store Details during Registration
-        storeName: store.storeInfo.storeName,
+        storeName: store.storeInfo.storeName.trim(),
         category: "Specialized", // Legacy fallback, backend should use the arrays below
         selectedMakes: store.storeInfo.selectedMakes,
         selectedModels: store.storeInfo.selectedModels,
@@ -414,9 +418,13 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
         contractData: {
           contractId: liveContractId!,
           contractVersion: liveContractContent?.version || 1,
-          secondPartyData: store.contractFormData.secondPartyData,
+          secondPartyData: {
+            ...store.contractFormData.secondPartyData,
+            companyName: store.storeInfo.storeName.trim(),
+          },
           signatureData: {
             ...store.contractFormData.signatureData,
+            signedName: store.contractFormData.secondPartyData.managerName.trim(),
             email: store.account.email,
             phone: fullPhone,
             date: new Date().toISOString()
@@ -431,7 +439,7 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
         lng: store.storeInfo.lng ? parseFloat(String(store.storeInfo.lng)) : undefined,
         role: 'VENDOR', // Ensure role is sent
         documents: Object.entries(store.documents)
-          .filter(([_, doc]) => doc.status === 'completed' || doc.status === 'pending')
+          .filter(([key, doc]) => key !== 'authLetter' && (doc.status === 'completed' || doc.status === 'pending'))
           .map(([key, doc]) => ({
             type: {
               cr: 'CR',
@@ -760,7 +768,9 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
                     value={store.storeInfo.storeName}
                     placeholder={language === 'ar' ? 'مثال: مركز التقدم للسيارات' : 'e.g. Al-Taqaddum Auto Center'}
                     onChange={e => {
-                      store.updateStoreInfo('storeName', e.target.value);
+                      const legalName = e.target.value;
+                      store.updateStoreInfo('storeName', legalName);
+                      store.updateContractFormData('secondPartyData', 'companyName', legalName);
                       if (errorField === 'storeName' || errorField === 'all') { setError(null); setErrorField(null); }
                     }}
                   />
@@ -882,9 +892,10 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
                     <label className="text-sm text-gold-200">{language === 'ar' ? 'إسم الشركة / المؤسسة' : 'Company Name'}</label>
                     <input 
                       type="text" 
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white" 
-                      value={store.contractFormData.secondPartyData.companyName}
-                      onChange={e => store.updateContractFormData('secondPartyData', 'companyName', e.target.value)}
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white/50 cursor-not-allowed" 
+                      value={store.storeInfo.storeName}
+                      disabled
+                      readOnly
                     />
                   </div>
                   <div className="space-y-1">
@@ -893,7 +904,11 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
                       type="text" 
                       className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white" 
                       value={store.contractFormData.secondPartyData.managerName}
-                      onChange={e => store.updateContractFormData('secondPartyData', 'managerName', e.target.value)}
+                      onChange={e => {
+                        const managerName = e.target.value;
+                        store.updateContractFormData('secondPartyData', 'managerName', managerName);
+                        store.updateContractFormData('signatureData', 'signedName', managerName);
+                      }}
                     />
                   </div>
                   <div className="space-y-1">
@@ -950,9 +965,10 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
                     <label className="text-sm text-gold-200">{language === 'ar' ? 'الإسم المعتمد للتوقيع' : 'Signed By'}</label>
                     <input 
                       type="text" 
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white" 
-                      value={store.contractFormData.signatureData.signedName}
-                      onChange={e => store.updateContractFormData('signatureData', 'signedName', e.target.value)}
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white/50 cursor-not-allowed" 
+                      value={store.contractFormData.secondPartyData.managerName}
+                      disabled
+                      readOnly
                     />
                   </div>
                   <div className="space-y-1">
@@ -1034,22 +1050,29 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
               <div className="flex flex-col gap-4">
                 <div className="text-center mb-2">
                   <h3 className="font-bold text-white">{t.auth.vendor.docs.title}</h3>
-                  <p className="text-xs text-white/50">يرجى رفع المستندات الـ 5 المطلوبة لإكمال التسجيل</p>
+                  <p className="text-xs text-white/50">
+                    {language === 'ar'
+                      ? 'يرجى رفع المستندات الـ 4 المطلوبة لإكمال التسجيل'
+                      : 'Please upload the 4 required documents to complete registration'}
+                  </p>
                 </div>
 
                 <div className="space-y-3">
                   {(['cr', 'license', 'id', 'iban', 'authLetter'] as const).map((key) => {
                     const doc = store.documents[key];
-                    const isMissing = doc.status === 'empty' && (errorField === key || (error && (language === 'ar' ? error.includes('المستندات') : error.includes('documents'))));
+                    const isLocked = key === 'authLetter';
+                    const isMissing = !isLocked && doc.status === 'empty' && (errorField === key || (error && (language === 'ar' ? error.includes('المستندات') : error.includes('documents'))));
                     
                     return (
                       <div 
                         key={key} 
-                        className={`flex items-center gap-4 p-4 rounded-xl transition-all duration-300 ${
-                          isMissing 
+                        className={`flex items-center gap-4 p-4 rounded-xl transition-all duration-300 border ${
+                          isLocked
+                            ? 'bg-white/5 border-white/10 opacity-60 cursor-not-allowed'
+                            : isMissing 
                             ? 'bg-red-500/10 border-red-500/50 shadow-[0_0_15px_rgba(239,68,68,0.15)] animate-pulse' 
                             : 'bg-white/5 border-white/10 hover:bg-white/10'
-                        } border`}
+                        }`}
                       >
                         {/* Icon State */}
                         <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-colors ${doc.status === 'completed' || doc.status === 'pending' ? 'bg-green-500/10 text-green-400' : 'bg-white/5 text-white/30'}`}>
@@ -1086,25 +1109,32 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
                                 ).toString().slice(0, 10)
                               }
                               onChange={(e) => {
+                                if (isLocked) return;
                                 store.updateDocumentMetadata(key, { expiryDate: e.target.value });
                                 if (key === 'license') {
                                   store.updateContractFormData('secondPartyData', 'licenseExpiry', e.target.value);
                                 }
                               }}
-                              className="w-full bg-black/40 border border-white/10 rounded-lg py-1.5 px-2 text-xs text-white outline-none focus:border-gold-500"
+                              disabled={isLocked}
+                              readOnly={isLocked}
+                              className={`w-full bg-black/40 border border-white/10 rounded-lg py-1.5 px-2 text-xs outline-none ${isLocked ? 'text-white/40 cursor-not-allowed' : 'text-white focus:border-gold-500'}`}
                             />
                           </div>
                         </div>
 
                         {/* Action */}
                         <div className="shrink-0">
-                          {doc.status === 'empty' && (
+                          {isLocked ? (
+                            <div className="flex items-center justify-center w-8 h-8 rounded-lg border border-white/10 text-white/20 cursor-not-allowed">
+                              <UploadCloud size={16} />
+                            </div>
+                          ) : doc.status === 'empty' ? (
                             <label className="flex items-center justify-center w-8 h-8 rounded-lg border border-dashed border-white/30 text-white/40 hover:text-gold-400 hover:border-gold-400 cursor-pointer transition-colors">
                               <UploadCloud size={16} />
                               <input type="file" className="hidden" accept=".pdf,.jpg,.png" onChange={(e) => handleFileChange(key, e)} />
                             </label>
-                          )}
-                          {(doc.status === 'completed' || doc.status === 'pending') && (
+                          ) : null}
+                          {(doc.status === 'completed' || doc.status === 'pending') && !isLocked && (
                             <button
                               onClick={() => doc.fileUrl && window.open(doc.fileUrl, '_blank')}
                               className="p-1.5 hover:bg-white/10 rounded-lg text-white/50 hover:text-white transition-colors"

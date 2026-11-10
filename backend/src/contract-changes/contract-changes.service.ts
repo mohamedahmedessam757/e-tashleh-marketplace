@@ -86,9 +86,12 @@ export class ContractChangesService {
 
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     const signatureBase = (active.signatureData as Record<string, unknown>) || {};
+    const nextParty = (dto.newSecondPartyData || {}) as Record<string, unknown>;
+    const managerName = typeof nextParty.managerName === 'string' ? nextParty.managerName.trim() : '';
     const newSignature = {
       ...signatureBase,
       ...(dto.newSignatureData || {}),
+      ...(managerName ? { signedName: managerName } : {}),
       email: user?.email,
       phone: user?.phone,
       date: new Date().toISOString(),

@@ -16,6 +16,30 @@ export type SignatureData = {
   date?: string;
 };
 
+const SECOND_PARTY_REFERENCE_AR =
+  'ويشار إليها في هذا العقد بـ (الطرف الثاني) أو المتجر أو المورد أو البائع الأصيل، بحسب ما يقتضيه سياق النص. ويشار إلى الطرفين مجتمعين بـ ((الطرفين)).';
+
+const SECOND_PARTY_REFERENCE_EN =
+  'The Second Party is referred to in this contract as (the Second Party), the store, the supplier, or the original seller, as the context of the text requires. The parties together are referred to as ((the Parties)).';
+
+/** Inserts the second-party reference once, immediately before the preamble heading. */
+export function withSecondPartyReference(templateText: string, lang: string): string {
+  if (!templateText) return '';
+  const isAr = lang === 'ar';
+  const clause = isAr ? SECOND_PARTY_REFERENCE_AR : SECOND_PARTY_REFERENCE_EN;
+  const marker = isAr ? 'ويشار إليها في هذا العقد بـ (الطرف الثاني)' : 'referred to in this contract as (the Second Party)';
+  if (templateText.includes(marker)) return templateText;
+
+  const heading = isAr
+    ? /(^|\n)[ \t]*(التمهيد|مقدمة)[ \t:：]*$/m
+    : /(^|\n)[ \t]*(Preamble|Introduction)\b/i;
+  const found = heading.exec(templateText);
+  if (!found || found.index == null) return templateText;
+
+  const at = found.index + (found[1] ? found[1].length : 0);
+  return `${templateText.slice(0, at)}${clause}\n\n${templateText.slice(at)}`;
+}
+
 export function bakeContractTemplate(
   templateText: string,
   lang: string,
@@ -24,7 +48,7 @@ export function bakeContractTemplate(
   signature: SignatureData = {},
 ): string {
   if (!templateText) return '';
-  let text = templateText;
+  let text = withSecondPartyReference(templateText, lang);
 
   const fp = firstPartyConfig || {};
   text = text.replace(/{{FIRST_PARTY_NAME_AR}}/g, fp.companyNameAr || '');

@@ -29,6 +29,8 @@ SELECT
 
 ومقرها في امارة {{CUSTOMER_EMIRATE}} بدولة {{CUSTOMER_COUNTRY}}.
 
+ويشار إليها في هذا العقد بـ (الطرف الثاني) أو المتجر أو المورد أو البائع الأصيل، بحسب ما يقتضيه سياق النص. ويشار إلى الطرفين مجتمعين بـ ((الطرفين)).
+
 مقدمة:
 
 نظرًا لرغبة الطرف الثاني في إنشاء متجر إلكتروني عبر منصة (E-TASHLEH) لبيع قطع غيار السيارات المستعملة، فقد اتفق الطرفان على ما يلي:
@@ -336,6 +338,8 @@ Commercial Registration Number {{FIRST_PARTY_CR}}, Commercial License {{FIRST_PA
 
 Second Party: {{CUSTOMER_COMPANY_NAME}}, represented by its authorized manager {{CUSTOMER_NAME}}.
 Commercial Registration Number {{CUSTOMER_CR}}, Commercial License {{CUSTOMER_LICENSE}}, Trade license expiry date {{CUSTOMER_EXPIRY}}, Based in {{CUSTOMER_EMIRATE}}, {{CUSTOMER_COUNTRY}}.
+
+The Second Party is referred to in this contract as (the Second Party), the store, the supplier, or the original seller, as the context of the text requires. The parties together are referred to as ((the Parties)).
 
 A copy of the commercial registration and trade license must be attached.
 

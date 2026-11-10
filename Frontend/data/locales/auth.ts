@@ -60,7 +60,7 @@ export const auth = {
         },
         account: { name: 'الاسم', phone: 'الجوال', email: 'البريد', password: 'كلمة المرور' },
         info: {
-          storeName: 'اسم المتجر',
+          storeName: 'اسم الشركة / المؤسسة / المتجر',
           category: 'التصنيف',
           categories: { parts: 'قطع غيار', accessories: 'إكسسوارات', tires: 'إطارات' },
           bio: 'نبذة عن المتجر',
@@ -222,7 +222,7 @@ export const auth = {
         },
         account: { name: 'Name', phone: 'Phone', email: 'Email', password: 'Password' },
         info: {
-          storeName: 'Store Name',
+          storeName: 'Company / Establishment / Store Name',
           category: 'Category',
           categories: { parts: 'Spare Parts', accessories: 'Accessories', tires: 'Tires' },
           bio: 'Store Bio',

@@ -202,10 +202,14 @@ export class UsersService {
               ? licenseExpiryDate
               : null;
 
+          const registeredName = typeof createUserDto.storeName === 'string'
+            ? createUserDto.storeName.trim()
+            : '';
+
           const store = await tx.store.create({
             data: {
               ownerId: user.id,
-              name: createUserDto.storeName || `${createUserDto.name}'s Store`,
+              name: registeredName || `${createUserDto.name}'s Store`,
               description: createUserDto.description,
               storeCode: generatedStoreCode,
               status: 'PENDING_DOCUMENTS',
@@ -225,13 +229,22 @@ export class UsersService {
 
           // Create Contract Acceptance if data provided
           if (createUserDto.contractData) {
+            const secondParty = (createUserDto.contractData.secondPartyData || {}) as Record<string, unknown>;
+            const managerName = typeof secondParty.managerName === 'string' ? secondParty.managerName.trim() : '';
+            const incomingSignature = (createUserDto.contractData.signatureData || {}) as Record<string, unknown>;
             await tx.contractAcceptance.create({
               data: {
                 storeId: store.id,
                 contractId: createUserDto.contractData.contractId,
                 contractVersion: createUserDto.contractData.contractVersion,
-                secondPartyData: createUserDto.contractData.secondPartyData || {},
-                signatureData: createUserDto.contractData.signatureData || {},
+                secondPartyData: {
+                  ...secondParty,
+                  ...(registeredName ? { companyName: registeredName } : {}),
+                },
+                signatureData: {
+                  ...incomingSignature,
+                  ...(managerName ? { signedName: managerName } : {}),
+                },
                 firstPartySnapshot: createUserDto.contractData.firstPartySnapshot || {},
                 contentArSnapshot: createUserDto.contractData.contentArSnapshot,
                 contentEnSnapshot: createUserDto.contractData.contentEnSnapshot,
@@ -244,23 +257,26 @@ export class UsersService {
 
           // Create Store Documents if provided
           if (createUserDto.documents && createUserDto.documents.length > 0) {
-            await tx.storeDocument.createMany({
-              data: createUserDto.documents.map(doc => {
-                const raw =
-                  doc.expiresAt ||
-                  (doc.type === 'LICENSE' ? licenseExpiryRaw : null);
-                const parsed = raw ? new Date(String(raw)) : null;
-                const expiresAt =
-                  parsed && !Number.isNaN(parsed.getTime()) ? parsed : null;
-                return {
-                  storeId: store.id,
-                  docType: doc.type,
-                  fileUrl: doc.url,
-                  status: 'pending',
-                  expiresAt,
-                };
-              })
-            });
+            const registrationDocuments = createUserDto.documents.filter((doc) => doc.type !== 'AUTH_LETTER');
+            if (registrationDocuments.length > 0) {
+              await tx.storeDocument.createMany({
+                data: registrationDocuments.map(doc => {
+                  const raw =
+                    doc.expiresAt ||
+                    (doc.type === 'LICENSE' ? licenseExpiryRaw : null);
+                  const parsed = raw ? new Date(String(raw)) : null;
+                  const expiresAt =
+                    parsed && !Number.isNaN(parsed.getTime()) ? parsed : null;
+                  return {
+                    storeId: store.id,
+                    docType: doc.type,
+                    fileUrl: doc.url,
+                    status: 'pending',
+                    expiresAt,
+                  };
+                })
+              });
+            }
           }
 
           // Notify Admin about new Store Registration
@@ -268,8 +284,8 @@ export class UsersService {
             type: 'system',
             titleAr: 'متجر جديد قيد المراجعة 🏪',
             titleEn: 'New Store Pending Review 🏪',
-            messageAr: `قام (${createUserDto.storeName}) بالتسجيل كتاجر جديد. يرجى مراجعة المستندات.`,
-            messageEn: `(${createUserDto.storeName}) has registered as a new merchant. Please review their documents.`,
+            messageAr: `قام (${registeredName || createUserDto.name}) بالتسجيل كتاجر جديد. يرجى مراجعة المستندات.`,
+            messageEn: `(${registeredName || createUserDto.name}) has registered as a new merchant. Please review their documents.`,
             metadata: { storeId: store.id, ownerId: user.id }
           });
         } else {
