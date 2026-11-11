@@ -3,8 +3,13 @@ Contract for Operating and Hosting an Electronic Store and the Disclosed Agency 
 First Party: {{FIRST_PARTY_NAME_EN}} (Website/Platform Owner e-tashleh), represented by its authorized manager.
 Commercial Registration Number {{FIRST_PARTY_CR}}, Commercial License {{FIRST_PARTY_LICENSE}}, Trade license expiry date {{FIRST_PARTY_EXPIRY}}, Based in {{FIRST_PARTY_HQ_EN}}.
 
-Second Party: {{CUSTOMER_COMPANY_NAME}}, represented by its authorized manager {{CUSTOMER_NAME}}.
-Commercial Registration Number {{CUSTOMER_CR}}, Commercial License {{CUSTOMER_LICENSE}}, Trade license expiry date {{CUSTOMER_EXPIRY}}, Based in {{CUSTOMER_EMIRATE}}, {{CUSTOMER_COUNTRY}}.
+Second Party: {{CUSTOMER_COMPANY_NAME}}, Commercial Registration No. {{CUSTOMER_CR}}, Commercial License No. {{CUSTOMER_LICENSE}} issued by the Emirate of {{CUSTOMER_EMIRATE}}, expiring on {{CUSTOMER_EXPIRY}}, and headquartered in the Emirate of {{CUSTOMER_HQ_EMIRATE}}, United Arab Emirates.
+
+Represented in signing this contract by {{CUSTOMER_NAME}}, in their capacity as the registered manager authorized to sign on behalf of the company in accordance with the approved official documents.
+
+The Second Party is referred to in this contract as (the Second Party), the store, the supplier, or the original seller, as the context of the text requires.
+
+The parties together are referred to as (the Parties).
 
 A copy of the commercial registration and trade license must be attached.
 

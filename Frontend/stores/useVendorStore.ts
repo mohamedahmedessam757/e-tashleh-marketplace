@@ -4,6 +4,7 @@ import { useNotificationStore } from './useNotificationStore';
 import { supabase } from '../services/supabase';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { resolveEarliestDocumentExpiry } from '../utils/licenseExpiry';
+import { SECOND_PARTY_COUNTRY } from '../utils/contractBaker';
 import { getAccessToken } from '../utils/auth';
 import { uploadMedia, UploadError } from '../services/upload/uploadService';
 
@@ -198,6 +199,7 @@ export interface VendorState {
       licenseNumber: string;
       licenseExpiry: string;
       emirate: string;
+      hqEmirate: string;
       country: string;
     };
     signatureData: {
@@ -304,7 +306,7 @@ export const useVendorStore = create<VendorState>()(
   otpVerified: false,
   storeInfo: { storeName: '', selectedMakes: [], selectedModels: [], customMake: '', customModel: '', bio: '', address: '', lat: null, lng: null },
   contractFormData: {
-    secondPartyData: { companyName: '', managerName: '', crNumber: '', licenseNumber: '', licenseExpiry: '', emirate: '', country: '' },
+    secondPartyData: { companyName: '', managerName: '', crNumber: '', licenseNumber: '', licenseExpiry: '', emirate: '', hqEmirate: '', country: SECOND_PARTY_COUNTRY },
     signatureData: { signedName: '', email: '', phone: '', address: '', date: '' }
   },
   contractAgreed: false,
@@ -1027,7 +1029,7 @@ export const useVendorStore = create<VendorState>()(
       otpVerified: false,
       storeInfo: { storeName: '', selectedMakes: [], selectedModels: [], customMake: '', customModel: '', bio: '', address: '', lat: null, lng: null },
       contractFormData: {
-        secondPartyData: { companyName: '', managerName: '', crNumber: '', licenseNumber: '', licenseExpiry: '', emirate: '', country: '' },
+        secondPartyData: { companyName: '', managerName: '', crNumber: '', licenseNumber: '', licenseExpiry: '', emirate: '', hqEmirate: '', country: SECOND_PARTY_COUNTRY },
         signatureData: { signedName: '', email: '', phone: '', address: '', date: '' }
       },
       profile: { logo: null, categories: ['Spare Parts'], workingHours: { start: '09:00', end: '21:00' } },

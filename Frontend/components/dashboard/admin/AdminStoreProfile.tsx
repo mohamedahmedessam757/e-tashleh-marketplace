@@ -2845,8 +2845,12 @@ export const AdminStoreProfile: React.FC<AdminStoreProfileProps> = ({ vendorId, 
                                                                 <span className="text-white text-sm">{acceptance.secondPartyData?.licenseNumber || '-'} / {acceptance.secondPartyData?.licenseExpiry || '-'}</span>
                                                             </div>
                                                             <div className="flex justify-between border-b border-white/5 pb-2">
-                                                                <span className="text-white/50 text-sm">{isAr ? 'الإمارة / الدولة:' : 'Emirate / Country:'}</span>
-                                                                <span className="text-white text-sm">{acceptance.secondPartyData?.emirate || '-'} / {acceptance.secondPartyData?.country || '-'}</span>
+                                                                <span className="text-white/50 text-sm">{isAr ? 'الرخصة صادرة من إمارة:' : 'License Issued by Emirate:'}</span>
+                                                                <span className="text-white text-sm">{acceptance.secondPartyData?.emirate || '-'}</span>
+                                                            </div>
+                                                            <div className="flex justify-between border-b border-white/5 pb-2">
+                                                                <span className="text-white/50 text-sm">{isAr ? 'المقر (الإمارة / الدولة):' : 'Headquarters (Emirate / Country):'}</span>
+                                                                <span className="text-white text-sm">{acceptance.secondPartyData?.hqEmirate || '-'} / {acceptance.secondPartyData?.country || '-'}</span>
                                                             </div>
                                                         </div>
                                                     </GlassCard>

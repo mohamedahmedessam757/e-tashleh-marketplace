@@ -28,7 +28,7 @@ const SECOND_PARTY_FIELDS = [
     { key: 'licenseNumber', labelEn: 'License', labelAr: 'الرخصة' },
     { key: 'licenseExpiry', labelEn: 'License Expiry', labelAr: 'انتهاء الرخصة' },
     { key: 'emirate', labelEn: 'License Issued by Emirate', labelAr: 'الرخصة صادرة من إمارة' },
-    { key: 'country', labelEn: 'Country', labelAr: 'الدولة' },
+    { key: 'hqEmirate', labelEn: 'Headquarters Emirate', labelAr: 'مقر الشركة في إمارة' },
 ] as const;
 
 function formatAdminSignature(sigData: {

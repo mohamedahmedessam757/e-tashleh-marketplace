@@ -16,7 +16,7 @@ import { consumeRegisterPrefill } from '../../utils/registerPrefill';
 import { useCatalogStore } from '../../stores/useCatalogStore';
 import { MultiSelectDropdown } from '../ui/MultiSelectDropdown';
 import { LegalText } from '../legal/StaticPageBody';
-import { withSecondPartyReference } from '../../utils/contractBaker';
+import { SECOND_PARTY_COUNTRY, withSecondPartyReference } from '../../utils/contractBaker';
 import {
   mapGeolocationError,
   requestGeolocationCoords,
@@ -163,6 +163,7 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
     text = text.replace(/{{CUSTOMER_EXPIRY}}/g, sp.licenseExpiry || '___________');
     text = text.replace(/{{CUSTOMER_NAME}}/g, sp.managerName || '___________');
     text = text.replace(/{{CUSTOMER_EMIRATE}}/g, sp.emirate || '___________');
+    text = text.replace(/{{CUSTOMER_HQ_EMIRATE}}/g, sp.hqEmirate || '___________');
     text = text.replace(/{{CUSTOMER_COUNTRY}}/g, sp.country || '___________');
     text = text.replace(/{{CUSTOMER_PHONE}}/g, phone || '___________');
     text = text.replace(/{{CUSTOMER_EMAIL}}/g, email || '___________');
@@ -256,7 +257,7 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
       const sp = store.contractFormData.secondPartyData;
       const sig = store.contractFormData.signatureData;
 
-      if (!store.storeInfo.storeName.trim() || !sp.managerName || !sp.crNumber || !sp.licenseNumber || !sp.licenseExpiry || !sp.emirate || !sp.country || !sig.address) {
+      if (!store.storeInfo.storeName.trim() || !sp.managerName || !sp.crNumber || !sp.licenseNumber || !sp.licenseExpiry || !sp.emirate?.trim() || !sp.hqEmirate?.trim() || !sig.address) {
         triggerError(language === 'ar' ? 'الرجاء تعبئة جميع بيانات العقد المطلوبة' : 'Please fill all required contract data', 'all');
         return false;
       }
@@ -421,6 +422,7 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
           secondPartyData: {
             ...store.contractFormData.secondPartyData,
             companyName: store.storeInfo.storeName.trim(),
+            country: SECOND_PARTY_COUNTRY,
           },
           signatureData: {
             ...store.contractFormData.signatureData,
@@ -948,12 +950,12 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-sm text-gold-200">{language === 'ar' ? 'الدولة' : 'Country'}</label>
+                    <label className="text-sm text-gold-200">{language === 'ar' ? 'مقر الشركة في إمارة' : 'Headquarters Emirate'}</label>
                     <input 
                       type="text" 
                       className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white" 
-                      value={store.contractFormData.secondPartyData.country}
-                      onChange={e => store.updateContractFormData('secondPartyData', 'country', e.target.value)}
+                      value={store.contractFormData.secondPartyData.hqEmirate ?? ''}
+                      onChange={e => store.updateContractFormData('secondPartyData', 'hqEmirate', e.target.value)}
                     />
                   </div>
                 </div>

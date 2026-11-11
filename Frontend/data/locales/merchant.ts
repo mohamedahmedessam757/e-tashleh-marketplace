@@ -786,7 +786,8 @@ export const merchant = {
               manager: 'إسم المدير',
               crNumber: 'رقم السجل التجاري',
               license: 'الرخصة التجارية / انتهاء الصلاحية',
-              location: 'الإمارة / الدولة'
+              licenseEmirate: 'الرخصة صادرة من إمارة',
+              location: 'المقر (الإمارة / الدولة)'
           },
           signature: {
               title: 'بيانات التوقيع والتحقق',
@@ -815,7 +816,7 @@ export const merchant = {
                   licenseNumber: 'رقم الرخصة التجارية',
                   licenseExpiry: 'تاريخ إنتهاء الرخصة',
                   emirate: 'الرخصة صادرة من إمارة',
-                  country: 'الدولة'
+                  hqEmirate: 'مقر الشركة في إمارة'
               }
           },
           archived: {
@@ -1622,7 +1623,8 @@ export const merchant = {
               manager: 'Manager Name',
               crNumber: 'CR Number',
               license: 'Commercial License / Expiry Date',
-              location: 'Emirate / Country'
+              licenseEmirate: 'License Issued by Emirate',
+              location: 'Headquarters (Emirate / Country)'
           },
           signature: {
               title: 'Signature & Verification Data',
@@ -1651,7 +1653,7 @@ export const merchant = {
                   licenseNumber: 'Commercial License Number',
                   licenseExpiry: 'License Expiry Date',
                   emirate: 'License Issued by Emirate',
-                  country: 'Country'
+                  hqEmirate: 'Headquarters Emirate'
               }
           },
           archived: {

@@ -2,11 +2,13 @@
 
 الطرف الأول: {{FIRST_PARTY_NAME_AR}} ،المالك للمنصة الالكترونية (e-tashleh) سجل تجاري {{FIRST_PARTY_CR}}، رخصة تجارية {{FIRST_PARTY_LICENSE}} والمنتهية بتاريخ {{FIRST_PARTY_EXPIRY}} ومقرها في {{FIRST_PARTY_HQ_AR}}.
 
-الطرف الثاني: شركة {{CUSTOMER_COMPANY_NAME}}، ويمثلها مديرها الموقع {{CUSTOMER_NAME}}
+الطرف الثاني: شركة {{CUSTOMER_COMPANY_NAME}}، سجل تجاري رقم {{CUSTOMER_CR}}، رخصة تجارية رقم {{CUSTOMER_LICENSE}} صادرة من امارة {{CUSTOMER_EMIRATE}} والمنتهية بتاريخ {{CUSTOMER_EXPIRY}} ومقرها في امارة {{CUSTOMER_HQ_EMIRATE}} بدولة الإمارات العربية المتحدة.
 
-سجل تجاري رقم {{CUSTOMER_CR}}، رخصة تجارية رقم {{CUSTOMER_LICENSE}} والمنتهية بتاريخ {{CUSTOMER_EXPIRY}}
+ويمثلها في التوقيع على هذا العقد {{CUSTOMER_NAME}}، بصفته المدير المسجل والمخول بالتوقيع عن الشركة وفق المستندات الرسمية المعتمدة.
 
-ومقرها في امارة {{CUSTOMER_EMIRATE}} بدولة {{CUSTOMER_COUNTRY}}.
+ويشار إليها في هذا العقد بـ (الطرف الثاني) أو المتجر أو المورد أو البائع الأصيل بحسب ما يقتضيه سياق النص.
+
+ويشار إلى الطرفين مجتمعين بـ (الطرفين).
 
 مقدمة:
 

@@ -5,6 +5,7 @@ export type SecondPartyData = {
   licenseNumber?: string;
   licenseExpiry?: string;
   emirate?: string;
+  hqEmirate?: string;
   country?: string;
 };
 
@@ -65,6 +66,7 @@ export function bakeContractTemplate(
   text = text.replace(/{{CUSTOMER_EXPIRY}}/g, secondParty.licenseExpiry || '___________');
   text = text.replace(/{{CUSTOMER_NAME}}/g, secondParty.managerName || '___________');
   text = text.replace(/{{CUSTOMER_EMIRATE}}/g, secondParty.emirate || '___________');
+  text = text.replace(/{{CUSTOMER_HQ_EMIRATE}}/g, secondParty.hqEmirate || '___________');
   text = text.replace(/{{CUSTOMER_COUNTRY}}/g, secondParty.country || '___________');
   text = text.replace(/{{CUSTOMER_PHONE}}/g, signature.phone || '___________');
   text = text.replace(/{{CUSTOMER_EMAIL}}/g, signature.email || '___________');

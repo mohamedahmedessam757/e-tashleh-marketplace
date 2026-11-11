@@ -976,10 +976,14 @@ export const MerchantProfile: React.FC = () => {
                                                     {contractAcceptance.secondPartyData?.licenseExpiry && ` / ${contractAcceptance.secondPartyData.licenseExpiry}`}
                                                 </span>
                                             </div>
-                                            <div className="flex justify-between p-3 rounded-xl bg-white/5 border border-white/5">
-                                                <span className="text-white/40">{contractT?.secondParty.location || 'الإمارة / الدولة'}</span>
-                                                <span className="text-white font-medium">
-                                                    {contractAcceptance.secondPartyData?.emirate} / {contractAcceptance.secondPartyData?.country}
+                                            <div className="flex justify-between gap-3 p-3 rounded-xl bg-white/5 border border-white/5 min-w-0">
+                                                <span className="text-white/40 shrink-0">{contractT?.secondParty.licenseEmirate || 'الرخصة صادرة من إمارة'}</span>
+                                                <span className="text-white font-medium min-w-0 text-end break-words">{contractAcceptance.secondPartyData?.emirate || '-'}</span>
+                                            </div>
+                                            <div className="flex justify-between gap-3 p-3 rounded-xl bg-white/5 border border-white/5 min-w-0">
+                                                <span className="text-white/40 shrink-0">{contractT?.secondParty.location || 'المقر (الإمارة / الدولة)'}</span>
+                                                <span className="text-white font-medium min-w-0 text-end break-words">
+                                                    {contractAcceptance.secondPartyData?.hqEmirate || '-'} / {contractAcceptance.secondPartyData?.country || '-'}
                                                 </span>
                                             </div>
                                         </div>
@@ -1117,6 +1121,7 @@ export const MerchantProfile: React.FC = () => {
                                     licenseNumber: contractAcceptance.secondPartyData?.licenseNumber || contractAcceptance.secondPartyData?.municipalityLicense || '',
                                     licenseExpiry: contractAcceptance.secondPartyData?.licenseExpiry || '',
                                     emirate: contractAcceptance.secondPartyData?.emirate || '',
+                                    hqEmirate: contractAcceptance.secondPartyData?.hqEmirate || '',
                                     country: contractAcceptance.secondPartyData?.country || '',
                                 }}
                                 onSubmit={handleSubmitContractAmendment}

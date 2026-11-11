@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { FileText, Loader2, RotateCcw } from 'lucide-react';
 import { useLanguage } from '../../../contexts/LanguageContext';
-import type { SecondPartyData } from '../../../utils/contractBaker';
+import { SECOND_PARTY_COUNTRY, type SecondPartyData } from '../../../utils/contractBaker';
 
 interface ContractAmendmentModalProps {
   isOpen: boolean;
@@ -18,7 +18,8 @@ const EMPTY: SecondPartyData = {
   licenseNumber: '',
   licenseExpiry: '',
   emirate: '',
-  country: '',
+  hqEmirate: '',
+  country: SECOND_PARTY_COUNTRY,
 };
 
 export const ContractAmendmentModal: React.FC<ContractAmendmentModalProps> = ({
@@ -42,7 +43,8 @@ export const ContractAmendmentModal: React.FC<ContractAmendmentModalProps> = ({
         licenseNumber: initialData.licenseNumber || '',
         licenseExpiry: initialData.licenseExpiry || '',
         emirate: initialData.emirate || '',
-        country: initialData.country || '',
+        hqEmirate: initialData.hqEmirate || '',
+        country: initialData.country || SECOND_PARTY_COUNTRY,
       });
       setError(null);
     }
@@ -63,7 +65,7 @@ export const ContractAmendmentModal: React.FC<ContractAmendmentModalProps> = ({
       'licenseNumber',
       'licenseExpiry',
       'emirate',
-      'country',
+      'hqEmirate',
     ];
     if (required.some((key) => !form[key]?.trim())) {
       setError(c?.validation || (language === 'ar' ? 'الرجاء تعبئة جميع الحقول المطلوبة' : 'Please fill all required fields'));
@@ -106,7 +108,7 @@ export const ContractAmendmentModal: React.FC<ContractAmendmentModalProps> = ({
     { key: 'licenseNumber', label: c?.fields?.licenseNumber || (language === 'ar' ? 'رقم الرخصة التجارية' : 'License Number') },
     { key: 'licenseExpiry', label: c?.fields?.licenseExpiry || (language === 'ar' ? 'تاريخ إنتهاء الرخصة' : 'License Expiry Date'), type: 'date' },
     { key: 'emirate', label: c?.fields?.emirate || (language === 'ar' ? 'الرخصة صادرة من إمارة' : 'License Issued by Emirate') },
-    { key: 'country', label: c?.fields?.country || (language === 'ar' ? 'الدولة' : 'Country') },
+    { key: 'hqEmirate', label: c?.fields?.hqEmirate || (language === 'ar' ? 'مقر الشركة في إمارة' : 'Headquarters Emirate') },
   ];
 
   return (
