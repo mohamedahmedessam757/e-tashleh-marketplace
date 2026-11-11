@@ -6,7 +6,7 @@ import { useLanguage } from '../../../../contexts/LanguageContext';
 import { TicketList } from '../../support/TicketList';
 import { MerchantTicketForm } from './MerchantTicketForm';
 import { AccordionItem } from '../../../ui/Accordion';
-import { siteContacts } from '../../../../config/site';
+import { siteContacts, whatsappLink } from '../../../../config/site';
 
 interface MerchantSupportPageProps {
     onNavigate?: (path: string, id?: any) => void;
@@ -209,8 +209,8 @@ export const MerchantSupportPage: React.FC<MerchantSupportPageProps> = ({ onNavi
                                 </div>
                                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm min-w-0">
                                     <span className="text-white/40">{language === 'ar' ? 'واتساب:' : 'WhatsApp:'}</span>
-                                    <a href="https://wa.me/971525700525" target="_blank" rel="noopener noreferrer" className="text-white/80 font-medium hover:text-gold-500 transition-colors">
-                                        <span dir="ltr">+971 52 570 0525</span>
+                                    <a href={whatsappLink(siteContacts.merchantWhatsapp)} target="_blank" rel="noopener noreferrer" className="text-white/80 font-medium hover:text-gold-500 transition-colors">
+                                        <span dir="ltr">{siteContacts.merchantWhatsapp}</span>
                                     </a>
                                 </div>
                             </div>

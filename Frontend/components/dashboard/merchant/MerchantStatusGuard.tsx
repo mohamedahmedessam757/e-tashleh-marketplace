@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { motion, AnimatePresence } from 'framer-motion';
-import { siteContacts } from '../../../config/site';
+import { siteContacts, whatsappLink } from '../../../config/site';
 import { AccountAccessBanner } from '../shared/AccountAccessBanner';
 import { buildAuthRecoveryRedirectUrl } from '../../../utils/widersDeepLink';
 
@@ -152,23 +152,23 @@ export const MerchantStatusGuard: React.FC<MerchantStatusGuardProps> = ({ childr
                   {isAr ? 'الدعم والتواصل' : 'Support & Contact'}
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <a href="https://wa.me/966525700525" target="_blank" className="flex items-center gap-4 p-4 bg-white/5 border border-white/5 rounded-2xl hover:bg-gold-500/10 hover:border-gold-500/20 transition-all group">
+                  <a href={whatsappLink(siteContacts.merchantWhatsapp)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 p-4 bg-white/5 border border-white/5 rounded-2xl hover:bg-gold-500/10 hover:border-gold-500/20 transition-all group">
                     <div className="w-10 h-10 bg-[#25D366]/10 rounded-xl flex items-center justify-center group-hover:bg-[#25D366]/20 transition-colors">
                       <MessageCircle size={20} className="text-[#25D366]" />
                     </div>
                     <div>
                       <p className="text-[10px] text-white/40 font-bold uppercase">{isAr ? 'واتساب الدعم' : 'WhatsApp Support'}</p>
-                      <p className="text-sm text-white font-mono">+966 52 570 0525</p>
+                      <p className="text-sm text-white font-mono" dir="ltr">{siteContacts.merchantWhatsapp}</p>
                     </div>
                   </a>
 
-                  <a href={`mailto:${siteContacts.contact}`} className="flex items-center gap-4 p-4 bg-white/5 border border-white/5 rounded-2xl hover:bg-gold-500/10 hover:border-gold-500/20 transition-all group">
+                  <a href={`mailto:${siteContacts.merchant}`} className="flex items-center gap-4 p-4 bg-white/5 border border-white/5 rounded-2xl hover:bg-gold-500/10 hover:border-gold-500/20 transition-all group">
                     <div className="w-10 h-10 bg-blue-500/10 rounded-xl flex items-center justify-center group-hover:bg-blue-500/20 transition-colors">
                       <Mail size={20} className="text-blue-400" />
                     </div>
                     <div>
                       <p className="text-[10px] text-white/40 font-bold uppercase">{isAr ? 'البريد الإلكتروني' : 'Email Support'}</p>
-                      <p className="text-sm text-white font-mono">{siteContacts.contact}</p>
+                      <p className="text-sm text-white font-mono break-all" dir="ltr">{siteContacts.merchant}</p>
                     </div>
                   </a>
                 </div>

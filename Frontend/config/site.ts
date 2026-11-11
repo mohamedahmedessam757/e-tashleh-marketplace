@@ -7,12 +7,15 @@ const DEFAULTS = {
   wholesale: 'wh@e-tashleh.shop',
   company: 'shop@e-tashleh.shop',
   whatsapp: '971544404839',
+  merchantWhatsapp: '+971 52 570 0525',
   platformName: 'E-Tashleh',
   logoUrl: '/logo.png',
 };
 
 /** Mutable site contacts — call `hydrateSiteConfig()` on app boot. */
 export const siteContacts = { ...DEFAULTS };
+
+export const whatsappLink = (phone: string): string => `https://wa.me/${phone.replace(/\D/g, '')}`;
 
 /** @deprecated Use `siteContacts.contact` after hydration */
 export const SITE_CONTACT_EMAIL = DEFAULTS.contact;
