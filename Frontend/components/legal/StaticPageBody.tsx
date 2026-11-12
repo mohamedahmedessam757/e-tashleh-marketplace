@@ -12,8 +12,10 @@ function isHeading(line: string): boolean {
   if (!text || text.length > 90) return false;
   if (/[.!?؟]$/.test(text)) return false;
   if (/^───+$/.test(text)) return false;
-  if (/^\d+\.\s+\S/.test(text)) return true;
-  if (/^(أولًا|اولاً|أولاً|ثانياً|ثانيًا|التمهيد|مقدمة|الخاتمة)([\s:：]|$)/.test(text)) return true;
+  if (/^البند\s*\(\s*[\d٠-٩]+\s*\)/.test(text)) return true;
+  if (/^Clause\s*\(\s*\d+\s*\)/i.test(text)) return true;
+  if (/^\d+\.\s+\S/.test(text) && !/[:：]$/.test(text)) return true;
+  if (/^(أولًا|اولاً|أولاً|ثانياً|ثانيًا|التمهيد|مقدمة|الخاتمة|إقرار الطرف الثاني|السياسات والملاحق|الملاحق والسياسات)([\s:：]|$)/.test(text)) return true;
   if (/^(Preamble|Introduction|Article|Section|Annex|Annexes|First|Second|Secondly)\b/i.test(text)) return true;
   if (/^[A-Z][A-Za-z0-9 ,/&()-]{2,70}$/.test(text) && !text.includes(',')) return true;
   return false;

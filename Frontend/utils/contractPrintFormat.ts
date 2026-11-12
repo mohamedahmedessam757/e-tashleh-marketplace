@@ -1,7 +1,7 @@
 import { escapeHtml, sanitizeHtml } from './htmlSanitize';
 
 const CLAUSE_AR = /^البند\s+/;
-const CLAUSE_EN = /^(?:Article|Clause|Section)\s+\d+/i;
+const CLAUSE_EN = /^(?:Article|Clause|Section)\s+\(?\d+/i;
 const SECTION_AR = /^(?:مقدمة|الشروط\s*والأحكام|تم\s+توقيع)/;
 const SECTION_EN = /^(?:Introduction|Preamble|Terms\s*(?:and|&)\s*Conditions|Signed)/i;
 const NUMBERED_ITEM = /^(\d+|[٠-٩]+)\s*[-–—.)]\s+/;
@@ -60,7 +60,8 @@ function normalizeContractLineBreaks(raw: string, language: 'ar' | 'en'): string
 
     if (language === 'ar') {
         text = text
-            .replace(/\s+(?=البند\s+)/g, '\n\n')
+            // Only clause headings ("البند (3): ..." / "البند الأول: ..."), not in-sentence references like "البند (11) من هذا العقد".
+            .replace(/\s+(?=البند\s+[^\n:.،؛]{1,30}:)/g, '\n\n')
             .replace(/\s+(?=مقدمة:)/g, '\n\n')
             .replace(/\s+(?=الشروط\s*والأحكام:?)/g, '\n\n')
             .replace(/\s+(?=تم\s+توقيع\s+العقد)/g, '\n\n')
