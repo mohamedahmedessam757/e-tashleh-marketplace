@@ -184,7 +184,7 @@ export const common = {
         mission: [
           'منذ عام 2005م، تفخر شركتنا بتاريخها العريق في خدمة توفير قطاع غيار السيارات المستعملة الأصلية لجميع دول الخليج من خلال فروعها الأربعة في كلا من اليابان وكوريا الجنوبية والولايات المتحدة الأمريكية وألمانيا، ومقرها الرئيسي في الإمارات العربية المتحدة.',
           'ويبقى تركيزنا منصبًا على مواصلة نهجنا الراسخ في توفير قطع غيار السيارات المستعملة الأصلية وعالية الجودة من سيارات شبة جديدة وتقديمها بأسعار تنافسية لعملائنا.',
-          'وإيمانا منا بثقتكم بنا وحرصا على توسيع نطاق خدماتنا فقد وسعنا أعمالنا لتشمل المملكة العربية السعودية لربط عملائنا مباشرة مع تشاليح وتاجر الإمارات العربية المتحدة وتوفير عدة عروض للقطعة المطلوبة ليتمكن العميل من اختيار الأنسب له.'
+          'وإيمانا منا بثقتكم بنا وحرصا على توسيع نطاق خدماتنا فقد وسعنا أعمالنا لتشمل المملكة العربية السعودية لربط عملائنا مباشرة مع تشاليح بدولة الإمارات العربية المتحدة وتوفير عدة عروض للقطعة المطلوبة ليتمكن العميل من اختيار الأنسب له.'
         ],
         guaranteesTitle: 'نضمن لعملائنا:',
         guarantees: [
@@ -582,7 +582,7 @@ export const common = {
         mission: [
           'Since 2005, our company has taken pride in its long history of supplying genuine used auto parts to all GCC countries through its four branches in Japan, South Korea, the United States and Germany, with its headquarters in the United Arab Emirates.',
           'Our focus remains on continuing our established approach of providing genuine, high-quality used auto parts from nearly new vehicles at competitive prices for our customers.',
-          'Believing in your trust in us, and keen to broaden the scope of our services, we have expanded our business to the Kingdom of Saudi Arabia, connecting our customers directly with UAE scrapyards and merchants and providing multiple offers for the requested part so customers can choose what suits them best.'
+          'Believing in your trust in us, and keen to broaden the scope of our services, we have expanded our business to the Kingdom of Saudi Arabia, connecting our customers directly with scrapyards in the UAE and providing multiple offers for the requested part so customers can choose what suits them best.'
         ],
         guaranteesTitle: 'We guarantee our customers:',
         guarantees: [
