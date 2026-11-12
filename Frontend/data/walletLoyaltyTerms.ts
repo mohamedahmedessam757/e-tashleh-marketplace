@@ -83,19 +83,19 @@ export const walletLoyaltyTermsAr: WalletLoyaltyTermsContent = {
       ],
     },
     {
-      heading: 'تاسعا:التحقق من الهوية قبل السحب',
+      heading: 'تاسعا: التحقق من الهوية قبل السحب',
       blocks: [
         '• يحق للمنصة طلب مستندات إثبات الهوية أو إثبات ملكية الحساب البنكي أو أي مستندات إضافية قبل تنفيذ أي عملية سحب، ويجوز تعليق السحب حتى استكمال التحقق.',
       ],
     },
     {
-      heading: 'عاشرا:الأرباح الناتجه عن الأخطاء التقنية',
+      heading: 'عاشرا: الأرباح الناتجه عن الأخطاء التقنية',
       blocks: [
         '• لا يكتسب المستخدم أي حق في الأرباح أو المكافآت أو العمولات أو الأرصدة أو أي مزايا أخرى ناتجة عن خطأ تقني أو برمجي أو محاسبي أو تشغيلي أو بشري أو أي خطأ آخر من أي نوع. ويحق للمنصة في أي وقت تصحيح الخطأ واسترداد أو خصم أو إلغاء أو تعديل تلك المبالغ أو المزايا، واتخاذ ما تراه من إجراءات لازمة لمعالجة الخطأ وآثاره، بما لا يتعارض مع الأنظمة والقوانين المعمول بها في دولة الإمارات العربية المتحدة.',
       ],
     },
     {
-      heading: 'الحادي عشر:الحد الأدنى والأقصى للسحب',
+      heading: 'الحادي عشر: الحد الأدنى والأقصى للسحب',
       blocks: [
         '• تخضع عمليات السحب للحدود والسياسات التشغيلية المعتمدة من قبل المنصة، ويحق للمنصة تحديد أو تعديل الحد الأدنى أو الحد الأقصى للسحب أو عدد عمليات السحب المسموح بها أو فترات المعالجة أو وسائل السحب المتاحة في أي وقت وفق ما تراه مناسباً.',
       ],
@@ -172,25 +172,25 @@ export const walletLoyaltyTermsEn: WalletLoyaltyTermsContent = {
       ],
     },
     {
-      heading: '8.Freezing of Earnings and Wallet Balance',
+      heading: '8. Freezing of Earnings and Wallet Balance',
       blocks: [
         '• The Platform reserves the right to temporarily freeze any wallet balance, earnings, commissions, rewards, or other credits in the event of a dispute, complaint, suspected fraudulent activity, violation of these Terms, or where verification of the User’s identity or the validity of transactions is required.',
       ],
     },
     {
-      heading: '9.Identity Verification Prior to Withdrawal',
+      heading: '9. Identity Verification Prior to Withdrawal',
       blocks: [
         '• The Platform reserves the right to request proof of identity, proof of ownership of the designated bank account, or any additional supporting documents before processing any withdrawal request. The Platform may suspend, delay, or reject the withdrawal process until the required verification procedures have been successfully completed.',
       ],
     },
     {
-      heading: '10.Earnings Resulting from Technical Errors',
+      heading: '10. Earnings Resulting from Technical Errors',
       blocks: [
         '• The User shall not acquire any right, entitlement, or claim to any earnings, rewards, commissions, balances, credits, or other benefits resulting from any technical, software, accounting, operational, human, system, or other error of any kind. The Platform reserves the right, at any time, to correct such errors and recover, deduct, reverse, cancel, or adjust any amounts or benefits credited as a result thereof, and to take any actions it deems necessary to remedy such errors and their consequences, provided that such actions do not conflict with the applicable laws and regulations of the United Arab Emirates.',
       ],
     },
     {
-      heading: '10.Minimum and Maximum Withdrawal Limits',
+      heading: '11. Minimum and Maximum Withdrawal Limits',
       blocks: [
         '• Withdrawals shall be subject to the operational policies and limits established by the Platform. The Platform reserves the right to determine, modify, impose, or remove minimum or maximum withdrawal amounts, the number of permitted withdrawal requests, processing periods, available withdrawal methods, or any related withdrawal requirements at any time as it deems appropriate.',
       ],
