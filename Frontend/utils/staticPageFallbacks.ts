@@ -6,6 +6,7 @@ import { customerTermsEn } from '../data/customerTerms';
 import { customerTermsEnText, customerReturnPolicyEnText } from '../data/legalEnglish';
 
 type Section = { title: string; content: string | string[] };
+type AboutPageCopy = typeof common.ar.home.about;
 
 function formatSections(sections: Section[]): string {
   return sections
@@ -14,6 +15,21 @@ function formatSections(sections: Section[]): string {
       return `## ${s.title}\n${lines.map((l) => `• ${l.replace(/^•\s*/, '')}`).join('\n')}`;
     })
     .join('\n\n');
+}
+
+function formatAboutPage(a: AboutPageCopy): string {
+  const bullets = (items: readonly string[]) => items.map((l) => `• ${l}`).join('\n');
+  return [
+    a.title,
+    a.intro,
+    bullets(a.highlights),
+    a.company,
+    `${a.sloganTitle}\n${a.slogan}`,
+    `${a.missionTitle}\n${a.mission.join('\n\n')}`,
+    `${a.guaranteesTitle}\n${bullets(a.guarantees)}`,
+    `${a.philosophyTitle}\n${bullets(a.philosophy)}`,
+    a.closing.join('\n\n'),
+  ].join('\n\n');
 }
 
 function pickTerms(keywords: string[]): { ar: string; en: string } {
@@ -38,8 +54,8 @@ export function getStaticPageFallback(slug: string): {
       return {
         titleAr: arAbout.title,
         titleEn: enAbout.title,
-        contentAr: [arAbout.companyName, arAbout.description, arAbout.missionDesc1, arAbout.missionDesc2].join('\n\n'),
-        contentEn: [enAbout.companyName, enAbout.description, enAbout.missionDesc1, enAbout.missionDesc2].join('\n\n'),
+        contentAr: formatAboutPage(common.ar.home.about),
+        contentEn: formatAboutPage(common.en.home.about),
       };
     case 'terms': {
       return {

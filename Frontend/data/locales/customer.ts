@@ -674,7 +674,7 @@ export const customer = {
         q1: 'كيف يمكنني تتبع طلبي؟',
         a1: 'يمكنك تتبع طلبي من صفحة "الشحنات" أو "طلباتي" بالنقر على زر التتبع.',
         q2: 'متى يمكنني طلب استرجاع المبلغ؟',
-        a2: 'يمكنك طلب الاسترجاع إذا لم يتم شحن الطلب، أو خلال 48 ساعة من الاستلام في حال وجود عيب مصنعي.',
+        a2: 'يمكنك طلب الاسترجاع إذا لم يتم شحن الطلب، أو خلال 24 ساعة من الاستلام في حال وجود عيب مصنعي.',
         q3: 'كيف أتواصل مع البائع؟',
         a3: 'يمكنك استخدام خيار المحادثة المباشرة في صفحة تفاصيل الطلب للتحدث مع التاجر.',
         q4: 'ما هو الوقت المتوقع للرد؟',
@@ -767,7 +767,7 @@ export const customer = {
         returns: 'بروتوكول المرتجعات',
         disputes: 'النزاعات الرسمية'
       },
-      returnPolicy: 'يمكنك طلب الإرجاع خلال 48 ساعة من الاستلام في حال وجود عيوب أو عدم تطابق.',
+      returnPolicy: 'يمكنك طلب الإرجاع خلال 24 ساعة من الاستلام في حال وجود عيوب أو عدم تطابق.',
       disputePolicy: 'يتم تجميد الأموال فور فتح النزاع. يرجى التواصل مع التاجر أولاً.',
       reasons: {
         not_matching: 'القطعة غير مطابقة للوصف',
@@ -918,7 +918,7 @@ export const customer = {
         title: 'بدء طلب جديد',
         selectOrder: 'اختر الطلب',
         noEligible: 'لا توجد طلبات مؤهلة حالياً',
-        noEligibleDesc: 'تظهر هنا فقط الطلبات المستلمة خلال الـ 48 ساعة الماضية.',
+        noEligibleDesc: 'تظهر هنا فقط الطلبات المستلمة خلال الـ 24 ساعة الماضية.',
         returnItem: 'إرجاع واسترداد',
         openDispute: 'فتح نزاع رسمي',
         selectPart: 'اختر القطعة المعنية'
@@ -1774,7 +1774,7 @@ export const customer = {
         returns: 'Return Protocol',
         disputes: 'Formal Disputes'
       },
-      returnPolicy: 'You can request a return within 48 hours of delivery for defects or mismatch.',
+      returnPolicy: 'You can request a return within 24 hours of delivery for defects or mismatch.',
       disputePolicy: 'Funds are frozen immediately upon opening a dispute. Please contact merchant first.',
       reasons: {
         not_matching: 'Part not matching description',
@@ -1925,7 +1925,7 @@ export const customer = {
         title: 'Initiate New Request',
         selectOrder: 'Select Order',
         noEligible: 'No Eligible Orders',
-        noEligibleDesc: 'Only orders delivered within the last 48 hours are eligible for return/dispute.',
+        noEligibleDesc: 'Only orders delivered within the last 24 hours are eligible for return/dispute.',
         returnItem: 'Return & Refund',
         openDispute: 'Open Formal Dispute',
         selectPart: 'Select Target Part'
@@ -2093,7 +2093,7 @@ export const customer = {
         q1: 'How can I track my order?',
         a1: 'You can track your order from the "Shipments" or "My Orders" page by clicking the track button.',
         q2: 'When can I request a refund?',
-        a2: 'You can request a refund if the order hasn\'t shipped, or within 48h of delivery if there\'s a defect.',
+        a2: 'You can request a refund if the order hasn\'t shipped, or within 24h of delivery if there\'s a defect.',
         q3: 'How to contact the seller?',
         a3: 'Use the live chat option in the order details page to talk to merchants directly.',
         q4: 'What is the expected response time?',

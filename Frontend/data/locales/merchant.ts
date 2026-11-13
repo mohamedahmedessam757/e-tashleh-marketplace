@@ -55,7 +55,7 @@ export const merchant = {
     },
     wallet: {
       readyPayout: 'جاهز للتحويل (أسبوعياً)',
-      underWarranty: 'تحت فترة الضمان (48 ساعة)',
+      underWarranty: 'تحت فترة الضمان (24 ساعة)',
       recentTx: 'أحدث المعاملات',
       noTx: 'لا توجد معاملات حتى الآن',
       export: 'تصدير كشف حساب',
@@ -1060,7 +1060,7 @@ export const merchant = {
     },
     wallet: {
       readyPayout: 'Ready for payout (Weekly)',
-      underWarranty: 'Under Warranty (48h)',
+      underWarranty: 'Under Warranty (24h)',
       recentTx: 'Recent Transactions',
       noTx: 'No transactions yet',
       export: 'Export Statement',
