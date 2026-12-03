@@ -1,13 +1,14 @@
 import { User } from '@prisma/client';
 
+const ALWAYS_STRIP = ['passwordHash', 'otpCode', 'otpExpiresAt'] as const;
+
 const SENSITIVE_USER_FIELDS = [
-  'passwordHash',
   'stripeCustomerId',
   'stripeAccountId',
   'recoveryStatus',
 ] as const;
 
-export type SafeUser = Omit<User, 'passwordHash'> & {
+export type SafeUser = Omit<User, 'passwordHash' | 'otpCode' | 'otpExpiresAt'> & {
   storeId?: string | null;
   store?: unknown;
 };
@@ -15,17 +16,18 @@ export type SafeUser = Omit<User, 'passwordHash'> & {
 export function sanitizeUser<T extends Record<string, unknown>>(
   user: T,
   options?: { includeFinancial?: boolean },
-): Omit<T, 'passwordHash'> {
+): Omit<T, 'passwordHash' | 'otpCode' | 'otpExpiresAt'> {
   if (!user) return user;
-  const { passwordHash: _ph, ...rest } = user as T & { passwordHash?: string };
+  const rest: Record<string, unknown> = { ...user };
+  for (const key of ALWAYS_STRIP) {
+    delete rest[key];
+  }
   if (!options?.includeFinancial) {
     for (const key of SENSITIVE_USER_FIELDS) {
-      if (key !== 'passwordHash' && key in rest) {
-        delete (rest as Record<string, unknown>)[key];
-      }
+      delete rest[key];
     }
   }
-  return rest;
+  return rest as Omit<T, 'passwordHash' | 'otpCode' | 'otpExpiresAt'>;
 }
 
 export function isAdminRole(role: string | undefined | null): boolean {

@@ -145,5 +145,10 @@ export class CreateUserDto {
     @IsOptional()
     @IsIn(['email', 'whatsapp'])
     otpChannel?: 'email' | 'whatsapp';
+
+    /** UI language at registration — seeds user_settings.preferred_language */
+    @IsOptional()
+    @IsIn(['ar', 'en'])
+    preferredLanguage?: 'ar' | 'en';
 }
 

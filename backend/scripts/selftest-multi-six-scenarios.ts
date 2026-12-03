@@ -39,7 +39,7 @@ import { ReturnsService } from '../dist/src/returns/returns.service';
 
 const ORDER_NUMBER = 'ORD-TEST-MULTI-SCENARIO-6';
 const CUSTOMER_EMAIL = 'shreenhamedaladwy@gmail.com';
-const VENDOR_EMAIL = 'mohanedahmedessam@gmail.com';
+const VENDOR_EMAIL = 'eetashleh@gmail.com';
 const CUSTOMER_ID_FALLBACK = '2d1d3bda-1fca-4572-be95-41221a3c1141';
 const VENDOR_ID_FALLBACK = '5f0ea599-c4d0-44e0-8986-9f5555fdaade';
 

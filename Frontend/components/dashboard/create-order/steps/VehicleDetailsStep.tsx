@@ -174,10 +174,10 @@ export const VehicleDetailsStep: React.FC = () => {
           )}
         </div>
 
-        {/* VIN Number */}
+        {/* VIN Number (required) */}
         <div className="space-y-2">
           <label className="text-sm font-medium text-white/80 flex items-center gap-2">
-            {t.dashboard.createOrder.vehicle.vin} <span className="text-white/30 text-xs">({t.common.optional})</span>
+            {t.dashboard.createOrder.vehicle.vin} <span className="text-red-500">*</span>
             <button
               type="button"
               className="text-gold-500/70 hover:text-gold-400 transition-colors"
@@ -193,9 +193,11 @@ export const VehicleDetailsStep: React.FC = () => {
             <input
               type="text"
               value={vehicle.vin}
-              onChange={(e) => updateVehicle({ vin: e.target.value.toUpperCase() })}
-              placeholder={language === 'ar' ? "رقم الهيكل (اختياري)" : "VIN (Optional)"}
-              className={`w-full bg-white/5 border border-white/10 rounded-xl py-3 text-white placeholder:text-white/20 focus:border-gold-500 focus:ring-1 focus:ring-gold-500 outline-none transition-all uppercase font-mono tracking-wider ${isRTL ? 'pr-10 pl-10' : 'pl-10 pr-10'}`}
+              onChange={(e) => updateVehicle({ vin: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })}
+              placeholder={t.dashboard.createOrder.vehicle.vinPlaceholder || (language === 'ar' ? 'أدخل الـ 17 رقم' : 'Enter 17 characters')}
+              aria-required="true"
+              aria-invalid={showErrors && !vehicle.vin.trim()}
+              className={`w-full bg-white/5 border rounded-xl py-3 text-white placeholder:text-white/20 outline-none transition-all uppercase font-mono tracking-wider ${showErrors && !vehicle.vin.trim() ? 'border-red-500 ring-2 ring-red-500/50 shadow-[0_0_10px_rgba(239,68,68,0.5)] focus:border-red-500' : 'border-white/10 focus:border-gold-500 focus:ring-1 focus:ring-gold-500'} ${isRTL ? 'pr-10 pl-10' : 'pl-10 pr-10'}`}
               maxLength={17}
             />
 
@@ -208,6 +210,7 @@ export const VehicleDetailsStep: React.FC = () => {
               onChange={handleFileChange}
             />
             <button
+              type="button"
               onClick={() => fileInputRef.current?.click()}
               className={`absolute top-2 p-1.5 rounded-lg transition-colors ${vehicle.vinImage ? 'bg-green-500/20 text-green-400' : 'bg-white/10 hover:bg-gold-500 hover:text-white text-white/50'} ${isRTL ? 'left-2' : 'right-2'}`}
               title={language === 'ar' ? "مسح رقم الهيكل" : "Scan VIN"}
@@ -215,6 +218,12 @@ export const VehicleDetailsStep: React.FC = () => {
               <Camera size={16} />
             </button>
           </div>
+          {showErrors && !vehicle.vin.trim() && (
+            <motion.p initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} className="text-red-500 text-xs flex items-center gap-1 mt-1.5 font-medium">
+              <AlertCircle size={14} />
+              {isRTL ? 'يرجى إدخال رقم الهيكل (VIN)' : 'Please enter the VIN / chassis number'}
+            </motion.p>
+          )}
         </div>
 
         {/* Info Card - Helper */}

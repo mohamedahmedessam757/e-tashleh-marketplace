@@ -408,6 +408,7 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
         name: store.account.name,
         phone: fullPhone,
         otpChannel: otpMethod,
+        preferredLanguage: language === 'en' ? 'en' : 'ar',
         // Send Store Details during Registration
         storeName: store.storeInfo.storeName.trim(),
         category: "Specialized", // Legacy fallback, backend should use the arrays below

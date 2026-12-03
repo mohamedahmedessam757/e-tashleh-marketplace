@@ -129,7 +129,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ onConfirm }) => {
                         <SummaryItem
                             icon={Settings}
                             label={isRTL ? "رقم الهيكل (VIN)" : "VIN"}
-                            value={vehicle.vin || (isRTL ? "غير محدد" : "Not specified")}
+                            value={vehicle.vin.trim()}
                         />
                     </div>
                 </div>

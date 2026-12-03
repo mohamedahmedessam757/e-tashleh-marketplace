@@ -7,7 +7,7 @@
  *
  * Actors (by email, IDs fallback):
  *   Customer: shreenhamedaladwy@gmail.com  / 2d1d3bda-1fca-4572-be95-41221a3c1141
- *   Vendor:   mohanedahmedessam@gmail.com  / 5f0ea599-c4d0-44e0-8986-9f5555fdaade
+ *   Vendor:   eetashleh@gmail.com  / 5f0ea599-c4d0-44e0-8986-9f5555fdaade
  *
  * Offer money (customer-facing ≈ 102 AED): unit 1 + ship 1 + min commission 100.
  *
@@ -25,7 +25,7 @@ import { createDatabasePool } from '../src/prisma/pg-pool';
 const CUSTOMER_ID = '2d1d3bda-1fca-4572-be95-41221a3c1141';
 const CUSTOMER_EMAIL = 'shreenhamedaladwy@gmail.com';
 const VENDOR_ID = '5f0ea599-c4d0-44e0-8986-9f5555fdaade';
-const VENDOR_EMAIL = 'mohanedahmedessam@gmail.com';
+const VENDOR_EMAIL = 'eetashleh@gmail.com';
 
 const LEGACY_ORDER_NUMBER = 'ORD-TEST-MULTI-SCENARIO-6';
 

@@ -15,7 +15,7 @@ import {
     ValidateIf,
     ArrayUnique,
 } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 
 export class CreateOrderPartDto {
     @IsString()
@@ -69,9 +69,14 @@ export class CreateOrderDto {
     @Min(1900)
     vehicleYear: number;
 
+    /** Chassis / VIN — required for new orders (legacy rows may still be null in DB) */
+    @Transform(({ value }) =>
+        typeof value === 'string' ? value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '') : value,
+    )
     @IsString()
-    @IsOptional()
-    vin?: string;
+    @IsNotEmpty()
+    @MaxLength(17)
+    vin: string;
 
     @IsString()
     @IsOptional()

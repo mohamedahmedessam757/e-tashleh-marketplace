@@ -239,6 +239,23 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     };
   }, [role, vendorStoreId, startRealtime, stopRealtime, fetchShipmentsRT, startShipmentsRealtime, stopShipmentsRealtime]);
 
+  const hasOpenOrderChat = useOrderChatStore((s) => !!s.activeChat);
+  const hasOpenSupportChat = useChatStore((s) => !!s.activeChatId);
+  const hideHeaderOnMobile = currentPath === 'chats' && role !== 'admin' && (hasOpenOrderChat || hasOpenSupportChat);
+  useVisualViewportHeight(currentPath === 'chats');
+
+  // Guard: empty dashboard locale object must never reach menu builders (throws → ErrorBoundary).
+  if (!t.dashboard?.menu) {
+    return (
+      <div className="fixed inset-0 bg-[#0F0E0C] flex flex-col items-center justify-center z-50">
+        <div className="w-16 h-16 border-4 border-gold-500/20 border-t-gold-500 rounded-full animate-spin mb-4" />
+        <p className="text-gold-400/60 font-medium animate-pulse">
+          {language === 'ar' ? 'جاري تحميل الواجهة...' : 'Loading interface...'}
+        </p>
+      </div>
+    );
+  }
+
   // Define Menu Items per Role
   const customerNavItems = [
     { id: 'home', icon: Home, label: t.dashboard.menu.home },
@@ -377,11 +394,6 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   };
 
 
-
-  const hasOpenOrderChat = useOrderChatStore((s) => !!s.activeChat);
-  const hasOpenSupportChat = useChatStore((s) => !!s.activeChatId);
-  const hideHeaderOnMobile = currentPath === 'chats' && role !== 'admin' && (hasOpenOrderChat || hasOpenSupportChat);
-  useVisualViewportHeight(currentPath === 'chats');
 
   return (
     <div className={`${currentPath === 'chats' ? 'h-[var(--app-height,100dvh)] max-h-[var(--app-height,100dvh)] overflow-hidden' : 'min-h-screen'} bg-[#0F0E0C] text-white font-sans selection:bg-gold-500 selection:text-white flex flex-col`}>

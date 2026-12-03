@@ -36,7 +36,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   pendingRedirect,
   roleMismatch,
 }) => {
-  const { t, language } = useLanguage();
+  const { t, language, setLanguage } = useLanguage();
   // If forcedRole is provided, use it. Otherwise use initialTab.
   const [activeTab, setActiveTab] = useState<'customer' | 'merchant'>(forcedRole || initialTab);
   const [otpStep, setOtpStep] = useState<'none' | 'method' | 'verify'>('none');
@@ -295,6 +295,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             if (response.user) {
               localStorage.setItem('user', JSON.stringify(response.user));
             }
+
+            // Keep the UI language used at login (EN/AR) instead of falling back to profile default `ar`.
+            setLanguage(language);
 
             onLoginSuccess(activeTab);
           }}

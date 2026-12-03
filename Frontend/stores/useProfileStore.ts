@@ -253,6 +253,16 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
           theme: settingsData.theme || currentSettings.theme,
           autoTranslateChat: settingsData.auto_translate_chat ?? false
         };
+      } else {
+        // No settings row yet (new account) — keep guest/UI language instead of forcing store default `ar`.
+        try {
+          const guest = localStorage.getItem('preferred_language');
+          if (guest === 'ar' || guest === 'en') {
+            currentSettings = { ...currentSettings, language: guest };
+          }
+        } catch {
+          /* ignore */
+        }
       }
 
       set({

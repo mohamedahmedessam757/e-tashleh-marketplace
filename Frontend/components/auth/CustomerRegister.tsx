@@ -55,7 +55,7 @@ const InputField = ({ icon: Icon, type, placeholder, value, onChange, error, dir
 );
 
 export const CustomerRegister: React.FC<CustomerRegisterProps> = ({ onLoginClick, onRegisterSuccess, onTermsClick }) => {
-  const { t, language } = useLanguage();
+  const { t, language, setLanguage } = useLanguage();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -208,6 +208,7 @@ export const CustomerRegister: React.FC<CustomerRegisterProps> = ({ onLoginClick
         countryCode: countryCode,
         country: countryName,
         otpChannel: otpMethod,
+        preferredLanguage: language === 'en' ? 'en' : 'ar',
         ...(referralCode ? { referralCode } : {}),
         __generatedPassword: generatedPassword,
       };
@@ -253,6 +254,10 @@ export const CustomerRegister: React.FC<CustomerRegisterProps> = ({ onLoginClick
       if (loginResponse.user) {
         localStorage.setItem('user', JSON.stringify(loginResponse.user));
       }
+
+      // Persist the language used during registration (e.g. EN) so reload/profile sync
+      // does not silently fall back to Arabic defaults.
+      setLanguage(language);
 
       onRegisterSuccess();
     } catch (error: unknown) {

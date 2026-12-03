@@ -175,18 +175,26 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     void (async () => {
       const { useProfileStore } = await import('../stores/useProfileStore');
 
-      const syncFromProfile = (settings: { language?: Language }) => {
-        if (settings.language === 'ar' || settings.language === 'en') {
-          setLanguageState(settings.language);
-          writeGuestLanguage(settings.language);
+      // Seed store from guest preference so the default `ar` in useProfileStore
+      // does not overwrite EN (or AR) chosen before login/registration.
+      const guest = readGuestLanguage();
+      if (guest) {
+        const current = useProfileStore.getState().settings.language;
+        if (current !== guest) {
+          useProfileStore.setState((s) => ({
+            settings: { ...s.settings, language: guest },
+          }));
         }
-      };
+      }
 
-      syncFromProfile(useProfileStore.getState().settings);
-
+      // Only react to real settings changes (e.g. after fetchProfile / updateSettings).
+      // Never sync the unhydrated store defaults into the UI language.
       unsub = useProfileStore.subscribe((state, prev) => {
         if (state.settings.language !== prev.settings.language) {
-          syncFromProfile(state.settings);
+          if (state.settings.language === 'ar' || state.settings.language === 'en') {
+            setLanguageState(state.settings.language);
+            writeGuestLanguage(state.settings.language);
+          }
         }
       });
     })();

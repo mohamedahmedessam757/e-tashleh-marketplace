@@ -335,11 +335,28 @@ function AppContent() {
     void syncUrlOnBoot();
   }, [syncUrlOnBoot]);
 
+  // Dashboard locales load async — never mount DashboardShell until they are ready,
+  // otherwise t.dashboard.menu.* throws and PlatformErrorBoundary shows "Something went wrong"
+  // (common right after EN customer OTP → login → dashboard).
+  const [dashboardI18nReady, setDashboardI18nReady] = useState(false);
   useEffect(() => {
-    if (currentView === 'dashboard') {
-      void ensureDashboardTranslations();
+    if (currentView !== 'dashboard') {
+      setDashboardI18nReady(false);
+      return;
     }
-  }, [currentView, ensureDashboardTranslations]);
+    let cancelled = false;
+    void ensureDashboardTranslations()
+      .then(() => {
+        if (!cancelled) setDashboardI18nReady(true);
+      })
+      .catch((err) => {
+        console.error('[App] Failed to load dashboard translations', err);
+        if (!cancelled) setDashboardI18nReady(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [currentView, language, ensureDashboardTranslations]);
 
   // --- LICENSE WATCHDOG (merchant only — deferred import) ---
   useEffect(() => {
@@ -497,6 +514,13 @@ function AppContent() {
     useVendorStore.getState().reset();
     useProfileStore.getState().clearProfile();
     setUserRole(role);
+    // Ensure dashboard i18n is warm before the first dashboard paint (avoids empty t.dashboard crash).
+    try {
+      await ensureDashboardTranslations();
+      setDashboardI18nReady(true);
+    } catch (err) {
+      console.error('[App] ensureDashboardTranslations before login redirect failed', err);
+    }
 
     const resolvedPending =
       pendingRedirect ||
@@ -806,18 +830,22 @@ function AppContent() {
               </div>
             ) : currentView === 'dashboard' ? (
               <div className="view-fade-in h-full">
-                <Suspense fallback={routeFallback}>
-                  <DashboardShell
-                    userRole={userRole}
-                    language={language}
-                    dashboardPath={dashboardPath}
-                    viewId={viewId}
-                    onLogout={handleSecureLogout}
-                    onNavigate={handleDashboardNavigate}
-                    onBack={handleDashboardBack}
-                    maintenanceMode={publicSystemStatus?.maintenanceMode === true}
-                  />
-                </Suspense>
+                {!dashboardI18nReady ? (
+                  routeFallback
+                ) : (
+                  <Suspense fallback={routeFallback}>
+                    <DashboardShell
+                      userRole={userRole}
+                      language={language}
+                      dashboardPath={dashboardPath}
+                      viewId={viewId}
+                      onLogout={handleSecureLogout}
+                      onNavigate={handleDashboardNavigate}
+                      onBack={handleDashboardBack}
+                      maintenanceMode={publicSystemStatus?.maintenanceMode === true}
+                    />
+                  </Suspense>
+                )}
               </div>
             ) : currentView === 'role-selection' ? (
               <RoleSelectionScreen

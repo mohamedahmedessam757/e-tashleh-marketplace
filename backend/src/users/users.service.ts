@@ -300,6 +300,17 @@ export class UsersService {
           });
         }
 
+        // Seed language preference from registration UI (default ar) so EN signups stay English.
+        const preferredLanguage =
+          createUserDto.preferredLanguage === 'en' ? 'en' : 'ar';
+        await tx.userSettings.create({
+          data: {
+            userId: user.id,
+            preferredLanguage,
+            language: preferredLanguage,
+          },
+        });
+
         // 2026 Audit Trail: Log new account creation
         await this.auditLogs.logAction({
           action: 'CREATE',
@@ -313,7 +324,8 @@ export class UsersService {
             email: user.email, 
             role: user.role, 
             country: user.country,
-            referredById: user.referredById 
+            referredById: user.referredById,
+            preferredLanguage,
           }
         }, tx);
 

@@ -777,7 +777,7 @@ export const useCreateOrderStore = create<OrderState>((set, get) => ({
           vehicleMake: state.vehicle.make,
           vehicleModel: state.vehicle.model,
           vehicleYear: yearInt,
-          vin: state.vehicle.vin,
+          vin: state.vehicle.vin.trim(),
           vinImage: state.vinImageUploadedUrl,
 
           requestType: state.requestType,

@@ -27,6 +27,7 @@ import { OtpPurpose, OtpChannel } from './otp-purpose';
 import { WidersContactSyncService } from '../widers/widers-contact-sync.service';
 import { WhatsAppChannelService } from '../widers/whatsapp-channel.service';
 import { normalizeGulfPhone } from '../common/phone/gulf-phone.util';
+import { sanitizeUser } from '../common/user-sanitizer';
 import { resolveJwtExpiresIn } from './jwt-expiry.util';
 import { verifyDeepLinkToken } from './deep-link-token.util';
 
@@ -286,7 +287,7 @@ export class AuthService {
                 `Post-registration WhatsApp flow failed for ${user.id}: ${err instanceof Error ? err.message : err}`,
             );
         }
-        return user;
+        return sanitizeUser(user as unknown as Record<string, unknown>);
     }
 
     /** Sync Widers contact first so template variables (name) resolve, then send welcome. */

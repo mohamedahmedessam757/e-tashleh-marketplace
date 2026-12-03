@@ -183,11 +183,11 @@ export const CreateOrderWizard: React.FC<CreateOrderWizardProps> = ({ onComplete
       raiseRuleAlert(message, { addNotification, setRuleAlertMessage });
 
     if (step === 1) {
-      if (!vehicle.make || !vehicle.model || !vehicle.year) {
+      if (!vehicle.make || !vehicle.model || !vehicle.year || !vehicle.vin?.trim()) {
         notify(
           language === 'ar'
-            ? 'يرجى تعبئة جميع بيانات المركبة الإلزامية'
-            : 'Please fill all mandatory vehicle details',
+            ? 'يرجى تعبئة جميع بيانات المركبة الإلزامية بما فيها رقم الهيكل (VIN)'
+            : 'Please fill all mandatory vehicle details including the VIN',
         );
         hasError = true;
       }

@@ -3,8 +3,21 @@ import { FileText, Shield, ChevronDown } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useStaticPage } from '../../hooks/useStaticPage';
 import { StaticPageBody } from '../legal/StaticPageBody';
-import { customerReturnPolicyArText } from '../../data/customerTerms';
-import { customerReturnPolicyEnText } from '../../data/legalEnglish';
+import { customerReturnPolicyArText, customerTermsArText } from '../../data/customerTerms';
+import { customerReturnPolicyEnText, customerTermsEnText } from '../../data/legalEnglish';
+
+/** Prefer the active language only. Whitespace-only counts as missing. */
+function pickLocalizedText(isAr: boolean, ar?: string | null, en?: string | null): string {
+    const arabic = String(ar || '').trim();
+    const english = String(en || '').trim();
+    return isAr ? arabic : english;
+}
+
+function continuousTermsFallback(isAr: boolean): string {
+    return isAr
+        ? `${customerTermsArText}\n───\n${customerReturnPolicyArText}`
+        : `${customerTermsEnText}\n───\n${customerReturnPolicyEnText}`;
+}
 
 export const TermsView: React.FC<{ initialSection?: 'terms' | 'privacy' | 'returns', isModal?: boolean }> = ({ initialSection = 'terms', isModal = false }) => {
     const { t, language, ensureLegalContent } = useLanguage();
@@ -38,17 +51,24 @@ export const TermsView: React.FC<{ initialSection?: 'terms' | 'privacy' | 'retur
     };
 
     const termsApiContent = !termsError && termsPage
-        ? (isAr ? termsPage.contentAr : termsPage.contentEn) || termsPage.contentEn || termsPage.contentAr
-        : null;
+        ? pickLocalizedText(isAr, termsPage.contentAr, termsPage.contentEn)
+        : '';
     const privacyApiContent = !privacyError && privacyPage
-        ? (isAr ? privacyPage.contentAr : privacyPage.contentEn) || privacyPage.contentEn || privacyPage.contentAr
-        : null;
-    const useTermsApi = Boolean(termsApiContent && termsApiContent.length > 80);
-    const usePrivacyApi = Boolean(privacyApiContent && privacyApiContent.length > 80);
+        ? pickLocalizedText(isAr, privacyPage.contentAr, privacyPage.contentEn)
+        : '';
+    const useTermsApi = termsApiContent.length > 80;
+    const usePrivacyApi = privacyApiContent.length > 80;
+    const termsBody = useTermsApi ? termsApiContent : continuousTermsFallback(isAr);
+    const termsTitle =
+        pickLocalizedText(isAr, termsPage?.titleAr, termsPage?.titleEn) ||
+        (isAr ? 'الشروط والأحكام - الإرجاع - الضمان' : 'Terms & Conditions - Returns - Warranty');
+    const privacyTitle =
+        pickLocalizedText(isAr, privacyPage?.titleAr, privacyPage?.titleEn) ||
+        (isAr ? 'سياسة الخصوصية' : 'Privacy Policy');
     const returnApiContent = !returnError && returnPage
-        ? (isAr ? returnPage.contentAr : returnPage.contentEn) || returnPage.contentEn || returnPage.contentAr
-        : null;
-    const returnBody = (returnApiContent && returnApiContent.length > 80)
+        ? pickLocalizedText(isAr, returnPage.contentAr, returnPage.contentEn)
+        : '';
+    const returnBody = returnApiContent.length > 80
         ? returnApiContent
         : (isAr ? customerReturnPolicyArText : customerReturnPolicyEnText);
 
@@ -81,49 +101,12 @@ export const TermsView: React.FC<{ initialSection?: 'terms' | 'privacy' | 'retur
             </div>
 
             <div ref={containerRef} className={`space-y-4 ${isModal ? '' : 'h-[500px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-gold-500/30 scrollbar-track-white/5'}`}>
-                {useTermsApi ? (
-                    <div className="bg-white/5 border border-white/5 rounded-xl p-6">
-                        <h4 className="text-base font-bold text-gold-400 mb-4">
-                            {isAr ? termsPage?.titleAr || termsPage?.titleEn : termsPage?.titleEn || termsPage?.titleAr}
-                        </h4>
-                        <StaticPageBody content={termsApiContent!} />
-                    </div>
-                ) : (
-                    t.legal.termsContent.map((item, idx) => (
-                        <div
-                            key={idx}
-                            className="bg-white/5 border border-white/5 rounded-xl overflow-hidden"
-                        >
-                            <button
-                                onClick={() => toggleAccordion(idx)}
-                                className={`w-full flex items-center justify-between p-4 hover:bg-white/5 transition-colors ${language === 'ar' ? 'text-right' : 'text-left'}`}
-                            >
-                                <h4 className={`text-sm md:text-base font-bold ${expandedIndex === idx ? 'text-gold-400' : 'text-white'}`}>
-                                    {item.title}
-                                </h4>
-                                <ChevronDown
-                                    className={`text-white/40 w-4 h-4 transition-transform duration-300 ${expandedIndex === idx ? 'rotate-180 text-gold-500' : ''}`}
-                                />
-                            </button>
-                            {expandedIndex === idx && (
-                                <div className="p-4 pt-0 text-white/70 leading-relaxed border-t border-white/5 text-xs md:text-sm">
-                                    {Array.isArray(item.content) ? (
-                                        <ul className={`space-y-3 ${language === 'ar' ? 'pr-2' : 'pl-2'}`}>
-                                            {item.content.map((line, i) => (
-                                                <li key={i} className="flex items-start gap-3">
-                                                    <span className="text-gold-500 mt-2 w-1.5 h-1.5 rounded-full flex-shrink-0 bg-current" />
-                                                    <span className="flex-1">{line.replace(/^•\s*/, '')}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    ) : (
-                                        <div className="whitespace-pre-line">{item.content}</div>
-                                    )}
-                                </div>
-                            )}
-                        </div>
-                    ))
-                )}
+                <div className="bg-white/5 border border-white/5 rounded-xl p-6">
+                    <h4 className="text-base font-bold text-gold-400 mb-4">
+                        {termsTitle}
+                    </h4>
+                    <StaticPageBody content={termsBody} />
+                </div>
 
                 <div ref={privacyRef} className="pt-6 border-t border-white/10 mt-6">
                     <div className="flex items-center gap-2 mb-4 text-white/80 font-bold">
@@ -133,9 +116,9 @@ export const TermsView: React.FC<{ initialSection?: 'terms' | 'privacy' | 'retur
                     {usePrivacyApi ? (
                         <div className="bg-white/5 border border-white/5 rounded-xl p-6">
                             <h4 className="text-base font-bold text-gold-400 mb-4">
-                                {isAr ? privacyPage?.titleAr || privacyPage?.titleEn : privacyPage?.titleEn || privacyPage?.titleAr}
+                                {privacyTitle}
                             </h4>
-                            <StaticPageBody content={privacyApiContent!} />
+                            <StaticPageBody content={privacyApiContent} />
                         </div>
                     ) : (
                         t.legal.privacyContent.map((item, idx) => (
