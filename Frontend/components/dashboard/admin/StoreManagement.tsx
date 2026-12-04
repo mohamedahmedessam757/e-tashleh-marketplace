@@ -1,20 +1,67 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { GlassCard } from '../../ui/GlassCard';
 import { useAdminStore } from '../../../stores/useAdminStore';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { AdminSearchInput } from './AdminSearchInput';
-import { Store, Filter, Eye, User, Mail, Calendar, ChevronRight, Hash } from 'lucide-react';
-import { consumeAdminStoreListFilter } from '../../../utils/violationNavigation';
+import { Store, Eye, User, Mail, Calendar, Hash } from 'lucide-react';
+import {
+    consumeAdminStoreListFilter,
+    type AdminStoreListFilter,
+} from '../../../utils/violationNavigation';
 
 interface StoreManagementProps {
     onNavigate?: (path: string, id: any) => void;
 }
 
+const RESTRICTED_STATUSES = new Set([
+    'STRIPE_RESTRICTED',
+    'SUSPENDED',
+    'BLOCKED',
+    'LICENSE_EXPIRED',
+]);
+
+type VisibleStoreFilter = Exclude<AdminStoreListFilter, 'license'>;
+
+const FILTER_DEFS: Array<{
+    id: VisibleStoreFilter;
+    labelAr: string;
+    labelEn: string;
+    activeClass: string;
+}> = [
+    { id: 'all', labelAr: 'الكل', labelEn: 'All', activeClass: 'bg-gold-500 text-white shadow-lg shadow-gold-500/20' },
+    { id: 'restricted', labelAr: 'متجر مقيد / تم تقييده', labelEn: 'Restricted', activeClass: 'bg-red-500 text-white shadow-lg shadow-red-500/20' },
+    { id: 'rejected', labelAr: 'متجر ملغى', labelEn: 'Cancelled', activeClass: 'bg-white/20 text-white shadow-lg shadow-white/10' },
+    { id: 'pending_approval', labelAr: 'متجر جديد / قيد الموافقة', labelEn: 'New / Pending approval', activeClass: 'bg-yellow-500 text-black shadow-lg shadow-yellow-500/20' },
+    { id: 'active', labelAr: 'متجر نشط', labelEn: 'Active store', activeClass: 'bg-green-500 text-white shadow-lg shadow-green-500/20' },
+    { id: 'pending_stripe', labelAr: 'متجر بانتظار Stripe', labelEn: 'Awaiting Stripe', activeClass: 'bg-amber-500 text-black shadow-lg shadow-amber-500/20' },
+    { id: 'pending_documents', labelAr: 'متجر بانتظار تصحيح المستندات', labelEn: 'Awaiting document correction', activeClass: 'bg-orange-500 text-white shadow-lg shadow-orange-500/20' },
+];
+
+function storeMatchesFilter(store: { status: string; licenseExpiry?: string | null }, filter: AdminStoreListFilter): boolean {
+    if (filter === 'all') return true;
+    if (filter === 'restricted') return RESTRICTED_STATUSES.has(store.status);
+    if (filter === 'rejected') return store.status === 'REJECTED';
+    if (filter === 'pending_approval') return store.status === 'PENDING_REVIEW';
+    if (filter === 'active') return store.status === 'ACTIVE';
+    if (filter === 'pending_stripe') return store.status === 'PENDING_STRIPE';
+    if (filter === 'pending_documents') return store.status === 'PENDING_DOCUMENTS';
+    if (filter === 'license') {
+        if (store.status === 'LICENSE_EXPIRED') return true;
+        const expiry = store.licenseExpiry ? new Date(store.licenseExpiry).getTime() : NaN;
+        if (!Number.isNaN(expiry)) {
+            const days = Math.ceil((expiry - Date.now()) / (1000 * 60 * 60 * 24));
+            return days <= 30;
+        }
+        return false;
+    }
+    return true;
+}
+
 export const StoreManagement: React.FC<StoreManagementProps> = ({ onNavigate }) => {
-    const { t, language } = useLanguage();
+    const { language } = useLanguage();
     const { stores, subscribeToStores, unsubscribeFromStores, isLoadingStores, fetchAllStores } = useAdminStore();
-    const [filter, setFilter] = useState<'all' | 'pending' | 'license' | 'stripe'>('all');
+    const [filter, setFilter] = useState<AdminStoreListFilter>('all');
     const [search, setSearch] = useState('');
 
     const isAr = language === 'ar';
@@ -24,47 +71,74 @@ export const StoreManagement: React.FC<StoreManagementProps> = ({ onNavigate }) 
         if (preset) setFilter(preset);
         subscribeToStores();
         return () => unsubscribeFromStores();
-    }, []);
+    }, [subscribeToStores, unsubscribeFromStores]);
 
     useEffect(() => {
         fetchAllStores(search);
     }, [search, fetchAllStores]);
 
-    const filteredStores = stores.filter(store => {
-        if (filter === 'pending') {
-            return store.status === 'PENDING_REVIEW' || store.status === 'PENDING_DOCUMENTS';
-        }
-        if (filter === 'stripe') {
-            return store.status === 'PENDING_STRIPE' || store.status === 'STRIPE_RESTRICTED';
-        }
-        if (filter === 'license') {
-            if (store.status === 'LICENSE_EXPIRED') return true;
-            const expiry = store.licenseExpiry ? new Date(store.licenseExpiry).getTime() : NaN;
-            if (!Number.isNaN(expiry)) {
-                const days = Math.ceil((expiry - Date.now()) / (1000 * 60 * 60 * 24));
-                return days <= 30;
-            }
-            return false;
-        }
-        return true;
-    });
+    const filteredStores = useMemo(
+        () => stores.filter((store) => storeMatchesFilter(store, filter)),
+        [stores, filter],
+    );
 
     const getStatusBadge = (status: string) => {
         switch (status) {
-            case 'ACTIVE': return <span className="bg-green-500/10 text-green-400 px-2 py-1 rounded text-[10px] border border-green-500/20 font-bold whitespace-nowrap">{isAr ? 'نشط' : 'Active'}</span>;
-            case 'PENDING_REVIEW': return <span className="bg-yellow-500/10 text-yellow-400 px-2 py-1 rounded text-[10px] border border-yellow-500/20 font-bold animate-pulse whitespace-nowrap">{isAr ? 'قيد المراجعة' : 'Pending Review'}</span>;
-            case 'PENDING_DOCUMENTS': return <span className="bg-orange-500/10 text-orange-400 px-2 py-1 rounded text-[10px] border border-orange-500/20 font-bold whitespace-nowrap">{isAr ? 'تحت المراجعة' : 'Under Review'}</span>;
-            case 'PENDING_STRIPE': return <span className="bg-amber-500/10 text-amber-400 px-2 py-1 rounded text-[10px] border border-amber-500/20 font-bold animate-pulse whitespace-nowrap">{isAr ? 'بانتظار Stripe' : 'Pending Stripe'}</span>;
-            case 'STRIPE_RESTRICTED': return <span className="bg-red-500/10 text-red-400 px-2 py-1 rounded text-[10px] border border-red-500/20 font-bold whitespace-nowrap">{isAr ? 'تقييد Stripe' : 'Stripe Restricted'}</span>;
-            case 'LICENSE_EXPIRED': return <span className="bg-red-500/10 text-red-400 px-2 py-1 rounded text-[10px] border border-red-500/20 font-bold whitespace-nowrap">{isAr ? 'رخصة منتهية' : 'License Expired'}</span>;
-            case 'BLOCKED': return <span className="bg-black text-white/50 px-2 py-1 rounded text-[10px] border border-white/10 font-bold whitespace-nowrap">{isAr ? 'محظور' : 'Blocked'}</span>;
-            default: return <span className="bg-white/10 text-white/50 px-2 py-1 rounded text-[10px] whitespace-nowrap">{isAr ? 'غير نشط' : 'Inactive'}</span>;
+            case 'ACTIVE':
+                return (
+                    <span className="bg-green-500/10 text-green-400 px-2 py-1 rounded text-[10px] border border-green-500/20 font-bold whitespace-nowrap">
+                        {isAr ? 'متجر نشط' : 'Active store'}
+                    </span>
+                );
+            case 'PENDING_REVIEW':
+                return (
+                    <span className="bg-yellow-500/10 text-yellow-400 px-2 py-1 rounded text-[10px] border border-yellow-500/20 font-bold animate-pulse whitespace-nowrap">
+                        {isAr ? 'متجر جديد / قيد الموافقة' : 'New / Pending approval'}
+                    </span>
+                );
+            case 'PENDING_DOCUMENTS':
+                return (
+                    <span className="bg-orange-500/10 text-orange-400 px-2 py-1 rounded text-[10px] border border-orange-500/20 font-bold whitespace-nowrap">
+                        {isAr ? 'متجر بانتظار تصحيح المستندات' : 'Awaiting document correction'}
+                    </span>
+                );
+            case 'PENDING_STRIPE':
+                return (
+                    <span className="bg-amber-500/10 text-amber-400 px-2 py-1 rounded text-[10px] border border-amber-500/20 font-bold animate-pulse whitespace-nowrap">
+                        {isAr ? 'متجر بانتظار Stripe' : 'Awaiting Stripe'}
+                    </span>
+                );
+            case 'STRIPE_RESTRICTED':
+            case 'SUSPENDED':
+            case 'BLOCKED':
+                return (
+                    <span className="bg-red-500/10 text-red-400 px-2 py-1 rounded text-[10px] border border-red-500/20 font-bold whitespace-nowrap">
+                        {isAr ? 'متجر مقيد / تم تقييده' : 'Restricted store'}
+                    </span>
+                );
+            case 'REJECTED':
+                return (
+                    <span className="bg-white/10 text-white/60 px-2 py-1 rounded text-[10px] border border-white/15 font-bold whitespace-nowrap">
+                        {isAr ? 'متجر ملغى' : 'Cancelled store'}
+                    </span>
+                );
+            case 'LICENSE_EXPIRED':
+                return (
+                    <span className="bg-red-500/10 text-red-400 px-2 py-1 rounded text-[10px] border border-red-500/20 font-bold whitespace-nowrap">
+                        {isAr ? 'متجر مقيد / تم تقييده' : 'Restricted store'}
+                    </span>
+                );
+            default:
+                return (
+                    <span className="bg-white/10 text-white/50 px-2 py-1 rounded text-[10px] whitespace-nowrap">
+                        {isAr ? 'غير نشط' : 'Inactive'}
+                    </span>
+                );
         }
     };
 
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-700">
-            {/* --- Premium Header Section --- */}
             <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6">
                 <div className="flex items-center gap-4 group">
                     <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-gold-500/20 to-transparent border border-gold-500/20 flex items-center justify-center text-gold-500 shadow-2xl shadow-gold-500/10 group-hover:scale-110 transition-transform duration-500">
@@ -80,40 +154,32 @@ export const StoreManagement: React.FC<StoreManagementProps> = ({ onNavigate }) 
                     </div>
                 </div>
 
-                {/* --- Search & Filters Hub --- */}
-                <GlassCard className="p-2 border-white/5 flex flex-wrap md:flex-nowrap items-center gap-2 bg-white/[0.02]">
+                <GlassCard className="p-2 border-white/5 flex flex-col lg:flex-row lg:items-center gap-2 bg-white/[0.02] w-full xl:w-auto max-w-full">
                     <AdminSearchInput
                         value={search}
                         onChange={setSearch}
                         placeholder={isAr ? 'ابحث عن متجر، مالك، أو رقم تعريفي...' : 'Search store, owner, or ID...'}
-                        className="w-64 md:w-80"
+                        className="w-full lg:w-72 xl:w-80"
                     />
-                    <div className="h-6 w-[1px] bg-white/10 mx-2 hidden md:block" />
-                    <div className="flex gap-1 p-1 bg-black/20 rounded-xl border border-white/5">
-                        <button 
-                            onClick={() => setFilter('all')} 
-                            className={`px-5 py-2 rounded-lg text-[10px] font-black uppercase tracking-wide transition-all duration-300 ${filter === 'all' ? 'bg-gold-500 text-white shadow-lg shadow-gold-500/20' : 'text-white/40 hover:text-white hover:bg-white/5'}`}
-                        >
-                            {isAr ? 'الكل' : 'All'}
-                        </button>
-                        <button 
-                            onClick={() => setFilter('pending')} 
-                            className={`px-5 py-2 rounded-lg text-[10px] font-black uppercase tracking-wide transition-all duration-300 ${filter === 'pending' ? 'bg-gold-500 text-white shadow-lg shadow-gold-500/20' : 'text-white/40 hover:text-white hover:bg-white/5'}`}
-                        >
-                            {isAr ? 'قيد الانتظار' : 'Pending'}
-                        </button>
-                        <button 
-                            onClick={() => setFilter('license')} 
-                            className={`px-5 py-2 rounded-lg text-[10px] font-black uppercase tracking-wide transition-all duration-300 ${filter === 'license' ? 'bg-red-500 text-white shadow-lg shadow-red-500/20' : 'text-white/40 hover:text-white hover:bg-white/5'}`}
-                        >
-                            {isAr ? 'رخص/مستندات' : 'Licenses'}
-                        </button>
-                        <button 
-                            onClick={() => setFilter('stripe')} 
-                            className={`px-5 py-2 rounded-lg text-[10px] font-black uppercase tracking-wide transition-all duration-300 ${filter === 'stripe' ? 'bg-amber-500 text-black shadow-lg shadow-amber-500/20' : 'text-white/40 hover:text-white hover:bg-white/5'}`}
-                        >
-                            {isAr ? 'Stripe' : 'Stripe'}
-                        </button>
+                    <div className="h-6 w-[1px] bg-white/10 mx-1 hidden lg:block shrink-0" />
+                    <div className="flex flex-wrap gap-1 p-1 bg-black/20 rounded-xl border border-white/5 max-w-full">
+                        {FILTER_DEFS.map((item) => {
+                            const active = filter === item.id;
+                            return (
+                                <button
+                                    key={item.id}
+                                    type="button"
+                                    onClick={() => setFilter(item.id)}
+                                    className={`px-3 sm:px-4 py-2 rounded-lg text-[9px] sm:text-[10px] font-black tracking-wide transition-all duration-300 whitespace-nowrap ${
+                                        active
+                                            ? item.activeClass
+                                            : 'text-white/40 hover:text-white hover:bg-white/5'
+                                    }`}
+                                >
+                                    {isAr ? item.labelAr : item.labelEn}
+                                </button>
+                            );
+                        })}
                     </div>
                 </GlassCard>
             </div>
@@ -135,12 +201,11 @@ export const StoreManagement: React.FC<StoreManagementProps> = ({ onNavigate }) 
                         </GlassCard>
                     ))
                 ) : filteredStores.length > 0 ? (
-                    filteredStores.map(store => (
+                    filteredStores.map((store) => (
                         <GlassCard key={store.id} className="p-6 border-white/5 hover:border-gold-500/20 transition-all group overflow-hidden relative">
                             <div className="absolute top-0 right-0 w-32 h-32 bg-gold-500/5 blur-[80px] -z-10 group-hover:bg-gold-500/10 transition-colors" />
-                            
+
                             <div className="grid grid-cols-1 lg:grid-cols-[1.5fr_1.2fr_0.8fr] items-center gap-8 relative z-10">
-                                {/* --- Section 1: Store Bio --- */}
                                 <div className="flex items-center gap-5 min-w-0">
                                     <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-center text-white/30 group-hover:text-gold-500 group-hover:bg-gold-500/5 transition-all duration-500 shadow-inner shrink-0 overflow-hidden">
                                         {store.logo ? (
@@ -168,7 +233,6 @@ export const StoreManagement: React.FC<StoreManagementProps> = ({ onNavigate }) 
                                     </div>
                                 </div>
 
-                                {/* --- Section 2: Owner Info --- */}
                                 <div className={`flex items-center gap-4 px-6 lg:border-x border-white/5 ${isAr ? 'lg:text-right' : 'lg:text-left'}`}>
                                     <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-white/20 shrink-0">
                                         <User size={18} />
@@ -189,7 +253,6 @@ export const StoreManagement: React.FC<StoreManagementProps> = ({ onNavigate }) 
                                     </div>
                                 </div>
 
-                                {/* --- Section 3: Status & Action --- */}
                                 <div className="flex items-center gap-6 justify-between lg:justify-self-end">
                                     <div className="text-start lg:text-right">
                                         <div className="text-[9px] text-white/20 font-black uppercase tracking-widest mb-2 italic">

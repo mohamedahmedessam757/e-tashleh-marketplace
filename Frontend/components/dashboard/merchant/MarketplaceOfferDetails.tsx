@@ -1966,15 +1966,9 @@ export const MarketplaceOfferDetails: React.FC<MarketplaceOfferDetailsProps> = (
                                                                 </span>
                                                             </div>
                                                             <div className="bg-black/20 rounded-lg px-2 py-1.5">
-                                                                <span className="text-[10px] text-white/40 block">{isAr ? 'السعر للعميل' : 'Customer Price'}</span>
+                                                                <span className="text-[10px] text-white/40 block">{isAr ? 'سعر القطعة' : 'Part Price'}</span>
                                                                 <span className="text-sm font-bold text-gold-400">AED {
-                                                                    (() => {
-                                                                        const base = Number(partOffer.unitPrice || 0);
-                                                                        const shipping = Number(partOffer.shippingCost || 0);
-                                                                        const percentCommission = Math.round(base * 0.25);
-                                                                        const commission = base > 0 ? Math.max(percentCommission, 100) : 0;
-                                                                        return (base + shipping + commission).toLocaleString();
-                                                                    })()
+                                                                    Number(partOffer.unitPrice || 0).toLocaleString()
                                                                 }</span>
                                                             </div>
                                                             {partOffer.condition && (

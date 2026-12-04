@@ -105,24 +105,19 @@ type QuoteCalcResult = {
 };
 
 const LivePriceCalculator = memo(function LivePriceCalculator({
-    calculations,
     basePriceDisplay,
     isPriceSyncing,
     isAr,
     calcTitle,
-    merchantNetLabel,
-    finalPriceLabel,
-    shippingLabel,
+    partPriceLabel,
 }: {
-    calculations: QuoteCalcResult;
     basePriceDisplay: string;
     isPriceSyncing: boolean;
     isAr: boolean;
     calcTitle: string;
-    merchantNetLabel: string;
-    finalPriceLabel: string;
-    shippingLabel: string;
+    partPriceLabel: string;
 }) {
+    const partPrice = parseFloat(basePriceDisplay || '0') || 0;
     return (
         <div className="bg-[#12110F] rounded-2xl sm:rounded-3xl border border-gold-500/20 p-3.5 sm:p-6 relative overflow-hidden shadow-2xl">
             <div className="absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r from-transparent via-gold-500 to-transparent opacity-50" />
@@ -137,45 +132,24 @@ const LivePriceCalculator = memo(function LivePriceCalculator({
                     </p>
                 </div>
             </div>
-            <div className="space-y-3 sm:space-y-6">
-                <div className="flex justify-between items-center group">
-                    <span className="text-xs font-bold text-white/30 uppercase tracking-wider group-hover:text-white/60 transition-colors">
-                        {merchantNetLabel}
-                    </span>
-                    <span
-                        className={`font-mono text-lg sm:text-xl text-white font-black transition-opacity ${isPriceSyncing ? 'opacity-60' : 'opacity-100'}`}
-                    >
-                        {(parseFloat(basePriceDisplay || '0')).toLocaleString()}{' '}
-                        <span className="text-[10px] text-white/20 ml-1">AED</span>
-                    </span>
-                </div>
-                <div className="flex justify-between items-center group">
-                    <span className="text-xs font-bold text-white/30 uppercase tracking-wider group-hover:text-white/60 transition-colors">
-                        {shippingLabel}
-                    </span>
-                    <span
-                        className={`font-mono text-sm text-white/80 font-bold transition-opacity ${isPriceSyncing ? 'opacity-60' : 'opacity-100'}`}
-                    >
-                        {calculations.shipping.toLocaleString()}{' '}
-                        <span className="text-[10px] text-white/20 ml-1">AED</span>
-                    </span>
-                </div>
-                <div className="p-4 sm:p-6 rounded-2xl sm:rounded-[2rem] bg-gradient-to-br from-gold-500/10 via-gold-500/[0.02] to-transparent border border-gold-500/20 shadow-inner">
-                    <div className="flex justify-between items-center mb-2">
-                        <span className="text-[10px] font-black text-gold-500 uppercase tracking-widest">{finalPriceLabel}</span>
-                        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-green-500/10 border border-green-500/20">
-                            <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
-                            <span className="text-[7px] text-green-500 font-black uppercase tracking-tighter">Live Price</span>
-                        </div>
-                    </div>
-                    <div className="flex items-baseline gap-2">
-                        <span
-                            className={`text-2xl sm:text-3xl md:text-4xl font-black text-white font-mono tracking-tighter transition-opacity ${isPriceSyncing ? 'opacity-70' : 'opacity-100'}`}
-                        >
-                            {calculations.finalPrice.toLocaleString()}
+            {/* Merchant UI: part price only — shipping/commission stay backend-only */}
+            <div className="p-4 sm:p-6 rounded-2xl sm:rounded-[2rem] bg-gradient-to-br from-gold-500/10 via-gold-500/[0.02] to-transparent border border-gold-500/20 shadow-inner">
+                <div className="flex justify-between items-center mb-2">
+                    <span className="text-[10px] font-black text-gold-500 uppercase tracking-widest">{partPriceLabel}</span>
+                    <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-green-500/10 border border-green-500/20">
+                        <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
+                        <span className="text-[7px] text-green-500 font-black uppercase tracking-tighter">
+                            {isAr ? 'سعر مباشر' : 'Live Price'}
                         </span>
-                        <span className="text-sm font-black text-gold-500/40 font-mono">AED</span>
                     </div>
+                </div>
+                <div className="flex items-baseline gap-2">
+                    <span
+                        className={`text-2xl sm:text-3xl md:text-4xl font-black text-white font-mono tracking-tighter transition-opacity ${isPriceSyncing ? 'opacity-70' : 'opacity-100'}`}
+                    >
+                        {partPrice.toLocaleString()}
+                    </span>
+                    <span className="text-sm font-black text-gold-500/40 font-mono">AED</span>
                 </div>
             </div>
             <div className="mt-4 sm:mt-8 pt-4 sm:pt-6 border-t border-white/5">
@@ -1035,14 +1009,15 @@ const SubmitOfferModalInner: React.FC<SubmitOfferModalProps> = ({
                                 </div>
 
                                 <LivePriceCalculator
-                                    calculations={calculations}
                                     basePriceDisplay={activeForm.basePrice}
                                     isPriceSyncing={isPriceSyncing}
                                     isAr={isAr}
                                     calcTitle={t.dashboard.merchant.offerModal.calc.title}
-                                    merchantNetLabel={t.dashboard.merchant.offerModal.calc.merchantNet}
-                                    finalPriceLabel={t.dashboard.merchant.offerModal.calc.finalCustomerPrice}
-                                    shippingLabel={t.dashboard.merchant.offerModal.calc.shipping || (isAr ? 'تكلفة الشحن' : 'Shipping')}
+                                    partPriceLabel={
+                                        t.dashboard.merchant.offerModal.calc.basePrice ||
+                                        t.dashboard.merchant.offerModal.priceLabel ||
+                                        (isAr ? 'سعر القطعة' : 'Part Price')
+                                    }
                                 />
                                 </div>
                             </div>

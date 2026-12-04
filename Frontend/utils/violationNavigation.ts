@@ -43,7 +43,41 @@ export function consumeViolationNavContext(): ViolationNavContext | null {
   }
 }
 
-export function setAdminStoreListFilter(filter: 'all' | 'pending' | 'license' | 'stripe'): void {
+export type AdminStoreListFilter =
+  | 'all'
+  | 'restricted'
+  | 'rejected'
+  | 'pending_approval'
+  | 'active'
+  | 'pending_stripe'
+  | 'pending_documents'
+  /** Internal: license expiry alerts (not a primary filter chip). */
+  | 'license'
+  /** Legacy aliases — normalized on consume. */
+  | 'pending'
+  | 'stripe';
+
+const ADMIN_STORE_FILTERS = new Set<string>([
+  'all',
+  'restricted',
+  'rejected',
+  'pending_approval',
+  'active',
+  'pending_stripe',
+  'pending_documents',
+  'license',
+  'pending',
+  'stripe',
+]);
+
+function normalizeAdminStoreListFilter(raw: string): AdminStoreListFilter | null {
+  if (!ADMIN_STORE_FILTERS.has(raw)) return null;
+  if (raw === 'pending') return 'pending_approval';
+  if (raw === 'stripe') return 'pending_stripe';
+  return raw as AdminStoreListFilter;
+}
+
+export function setAdminStoreListFilter(filter: AdminStoreListFilter): void {
   try {
     sessionStorage.setItem(STORE_LIST_FILTER_KEY, filter);
   } catch {
@@ -51,13 +85,12 @@ export function setAdminStoreListFilter(filter: 'all' | 'pending' | 'license' | 
   }
 }
 
-export function consumeAdminStoreListFilter(): 'all' | 'pending' | 'license' | 'stripe' | null {
+export function consumeAdminStoreListFilter(): AdminStoreListFilter | null {
   try {
     const raw = sessionStorage.getItem(STORE_LIST_FILTER_KEY);
     if (!raw) return null;
     sessionStorage.removeItem(STORE_LIST_FILTER_KEY);
-    if (raw === 'pending' || raw === 'license' || raw === 'all') return raw;
-    return null;
+    return normalizeAdminStoreListFilter(raw);
   } catch {
     return null;
   }
