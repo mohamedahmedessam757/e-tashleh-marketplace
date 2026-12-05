@@ -245,7 +245,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ isOpen, onClose, ord
                 <div className="text-right">
                     <p className="text-[20px] font-black text-gray-800 uppercase tracking-widest inv-value mb-1">
                         {isMerchant 
-                            ? (language === 'ar' ? 'بيان مستحقات التاجر' : 'MERCHANT ENTITLEMENT STATEMENT')
+                            ? (language === 'ar' ? 'كشف حساب وتسوية مستحقات المتجر' : 'STORE SETTLEMENT STATEMENT')
                             : (language === 'ar' ? 'فاتورة ضريبية' : 'TAX INVOICE')}
                     </p>
                     {!isMerchant && <p className="text-gray-500 font-mono text-sm inv-label">TRN: 10045678900003</p>}
@@ -259,11 +259,28 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ isOpen, onClose, ord
                         <img src="/logo.png" alt="E-Tashleh" className="w-10 h-10 object-contain inv-brand-logo shrink-0 print:hidden" />
                         <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-white inv-value">E-Tashleh.net</h1>
                     </div>
+                    {isMerchant && (
+                        <p className="text-gold-500/90 text-[11px] font-black uppercase tracking-widest inv-label print:hidden mb-1">
+                            {language === 'ar' ? 'كشف حساب وتسوية مستحقات المتجر' : 'Store settlement & entitlement statement'}
+                        </p>
+                    )}
+                    {isMerchant && (
+                        <p className="text-gray-500 text-[10px] font-semibold mb-1 inv-label">
+                            {language === 'ar'
+                                ? 'هذه الوثيقة كشف حساب وتسوية مستحقات للمتجر وليست فاتورة ضريبية'
+                                : 'This document is a store settlement statement and is not a tax invoice'}
+                        </p>
+                    )}
                     <p className="text-gray-500 text-xs font-semibold uppercase tracking-wider inv-label">{language === 'ar' ? 'سوق قطع غيار السيارات' : 'Automotive Marketplace'}</p>
                     <div className="mt-4 space-y-2 text-xs sm:text-sm text-gray-300">
                         <div className="flex items-center gap-2">
                             <Hash className="w-4 h-4 text-gold-500 inv-icon" />
-                            <span className="inv-label">{language === 'ar' ? 'رقم الفاتورة' : 'Invoice #'}:</span>
+                            <span className="inv-label">
+                                {isMerchant
+                                    ? (language === 'ar' ? 'رقم الكشف' : 'Statement #')
+                                    : (language === 'ar' ? 'رقم الفاتورة' : 'Invoice #')}
+                                :
+                            </span>
                             <span className="font-mono font-bold text-white inv-value">{invoiceNumber}</span>
                         </div>
                         <div className="flex items-center gap-2">
@@ -288,7 +305,9 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ isOpen, onClose, ord
                         <QRCodeSVG value={qrValue} size={100} level="M" includeMargin={false} />
                     </div>
                     <p className="text-[11px] font-medium text-gray-400 mt-2 text-center max-w-[120px] inv-label">
-                        {language === 'ar' ? 'امسح للتحقق من الفاتورة الرقمية' : 'Scan to view digital invoice'}
+                        {isMerchant
+                            ? (language === 'ar' ? 'امسح للتحقق من كشف التسوية الرقمي' : 'Scan to verify digital settlement statement')
+                            : (language === 'ar' ? 'امسح للتحقق من الفاتورة الرقمية' : 'Scan to view digital invoice')}
                     </p>
                 </div>
             </div>
@@ -317,14 +336,22 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ isOpen, onClose, ord
                 <div className="bg-white/5 rounded-xl p-5 border border-white/5 inv-section">
                     <SectionHeader icon={User} titleAr="بيانات العميل (المستلم)" titleEn="Customer (Receiver)" />
                     <div className="space-y-2 text-xs sm:text-sm text-gray-300 mt-4">
-                        <p className="font-bold text-white text-base inv-value mb-2">
-                            {isMerchant ? (language === 'ar' ? 'عميل منصة إي-تشليح' : 'E-Tashleh Customer') : customerName}
-                        </p>
-                        {!isMerchant && (
-                            <>
-                                {customer?.email && <InfoRow icon={Mail} label={language === 'ar' ? 'البريد' : 'Email'} value={customer.email} />}
-                                {customer?.phone && <InfoRow icon={Phone} label={language === 'ar' ? 'الهاتف' : 'Phone'} value={`${customer.countryCode || ''} ${customer.phone}`} />}
-                            </>
+                        <p className="font-bold text-white text-base inv-value mb-2">{customerName}</p>
+                        {!isMerchant && customer?.email && (
+                            <InfoRow icon={Mail} label={language === 'ar' ? 'البريد' : 'Email'} value={customer.email} />
+                        )}
+                        {!isMerchant && customer?.phone && (
+                            <InfoRow
+                                icon={Phone}
+                                label={language === 'ar' ? 'الهاتف' : 'Phone'}
+                                value={
+                                    String(customer.phone).startsWith('+') ||
+                                    (customer.countryCode &&
+                                        String(customer.phone).startsWith(String(customer.countryCode)))
+                                        ? String(customer.phone)
+                                        : `${customer.countryCode || ''} ${customer.phone}`.trim()
+                                }
+                            />
                         )}
                         {(vehicleMake || vehicleModel) && (
                             <InfoRow icon={Car} label={language === 'ar' ? 'السيارة' : 'Vehicle'} value={`${vehicleMake} ${vehicleModel} ${vehicleYear}`} />

@@ -16,6 +16,41 @@ import {
 } from './invoice-visibility.util';
 import { ReturnsFeeInvoiceService } from './returns-fee-invoice.service';
 
+/** Store fields safe for invoice payloads + commercial license from active contract. */
+const storeInvoiceSelect = {
+  id: true,
+  name: true,
+  storeCode: true,
+  logo: true,
+  contractAcceptances: {
+    where: { isActive: true },
+    orderBy: { acceptedAt: 'desc' as const },
+    take: 1,
+    select: { secondPartyData: true },
+  },
+} satisfies Prisma.StoreSelect;
+
+type StoreInvoiceRow = Prisma.StoreGetPayload<{ select: typeof storeInvoiceSelect }>;
+
+/** Map store + contract second-party fields; never expose manager/PII beyond commercial identity. */
+function mapStoreCommercialForInvoice(store: StoreInvoiceRow | null | undefined) {
+  if (!store) return null;
+  const spd = (store.contractAcceptances?.[0]?.secondPartyData || {}) as Record<string, unknown>;
+  const commercialName =
+    String(spd.companyName ?? '').trim() || store.name || null;
+  const licenseNumber = String(spd.licenseNumber ?? '').trim() || null;
+  const crNumber = String(spd.crNumber ?? '').trim() || null;
+  return {
+    id: store.id,
+    name: store.name,
+    storeCode: store.storeCode,
+    logo: store.logo,
+    commercialName,
+    licenseNumber,
+    crNumber,
+  };
+}
+
 const invoiceLinkedOfferSelect = {
   id: true,
   offerNumber: true,
@@ -30,7 +65,7 @@ const invoiceLinkedOfferSelect = {
   offerImage: true,
   status: true,
   orderPart: { select: { id: true, name: true, description: true, images: true } },
-  store: { select: { id: true, name: true, storeCode: true, logo: true } },
+  store: { select: storeInvoiceSelect },
 } satisfies Prisma.OfferSelect;
 
 const invoiceInclude = {
@@ -588,7 +623,7 @@ export class InvoicesService {
                                 country: true,
                             }
                         },
-                        store: true,
+                        store: { select: storeInvoiceSelect },
                         parts: true,
                         shippingAddresses: true,
                         shipments: {
@@ -605,7 +640,7 @@ export class InvoicesService {
                         offers: {
                             where: { status: 'accepted' },
                             include: {
-                                store: true,
+                                store: { select: storeInvoiceSelect },
                                 orderPart: true
                             }
                         }
@@ -639,19 +674,34 @@ export class InvoicesService {
                 inv.carrierNameSnapshot ||
                 (inv.order as any)?.shipments?.[0]?.carrierName ||
                 null;
-            const offerForPayment = (inv.order as any)?.offers?.find(
+            const orderRaw = inv.order as any;
+            const offersMapped = Array.isArray(orderRaw?.offers)
+                ? orderRaw.offers.map((o: any) => ({
+                      ...o,
+                      store: mapStoreCommercialForInvoice(o?.store),
+                  }))
+                : [];
+            const orderMapped = orderRaw
+                ? {
+                      ...orderRaw,
+                      store: mapStoreCommercialForInvoice(orderRaw.store),
+                      offers: offersMapped,
+                  }
+                : orderRaw;
+            const offerForPayment = offersMapped.find(
                 (o: any) => o.id === inv.payment?.offerId,
             );
             const partLive =
                 offerForPayment?.orderPart?.name ||
                 inv.partNameSnapshot ||
-                (inv.order as any)?.parts?.find(
+                orderMapped?.parts?.find(
                     (p: any) => p.id === offerForPayment?.orderPartId,
                 )?.name ||
-                (inv.order as any)?.partName ||
+                orderMapped?.partName ||
                 null;
             return {
                 ...inv,
+                order: orderMapped,
                 invoiceType: inv.invoiceType || 'MASTER',
                 invoiceGroupId: inv.invoiceGroupId || inv.id,
                 isDerived: false,

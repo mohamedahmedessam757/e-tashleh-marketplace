@@ -184,25 +184,29 @@ export const OrderWaybillsPanel: React.FC<OrderWaybillsPanelProps> = ({
         // 2026 Dynamic Color Palette (Blue for Returns, Gold for Shipping)
         const themeColor = isReturn ? 'cyan' : 'amber';
         const themeHex = isReturn ? '#06b6d4' : '#f59e0b';
+        const sellerCompany =
+            String(wb.storeCommercialName || wb.storeName || '').trim() ||
+            (isAr ? 'متجر غير محدد' : 'Unknown store');
+        const sellerLicense = String(wb.storeLicenseNumber || '').trim();
+        const sellerStoreId = String(wb.storeCode || '').trim();
+        const resolvedOrderNumber = String(wb.orderNumber || orderNumber || '').trim();
+        const waybillFooterAr =
+            `هذه الشحنة تخص عملية بيع تمت من التاجر ${sellerCompany}، وتم تنسيق الطلب عبر E-TASHLEH`;
+        const waybillFooterEn =
+            `This shipment belongs to a sale completed by merchant ${sellerCompany}; the order was coordinated through E-TASHLEH`;
 
         return (
             <div className={`${isPrint ? 'bg-white text-black p-8' : 'bg-white/5 text-white p-4 sm:p-6 md:p-8'} relative overflow-hidden transition-all duration-500 min-w-0`}>
-                {/* Watermark Logo */}
-                <div className={`absolute inset-0 flex items-center justify-center ${isPrint ? 'opacity-[0.04]' : 'opacity-[0.06]'} pointer-events-none`}>
-                    <img src="/logo.png" alt="" className={isPrint ? 'w-[400px] filter invert' : 'w-[200px] sm:w-[300px]'} />
-                </div>
-
                 <div className={`flex flex-col sm:flex-row justify-between items-start gap-4 sm:gap-6 mb-6 sm:mb-8 border-b ${isPrint ? 'border-gray-200' : 'border-white/10'} pb-4 sm:pb-6 relative z-10`}>
-                    <div className="flex gap-3 sm:gap-4 items-center min-w-0">
-                        <img src="/logo.png" alt="Logo" className={`w-12 h-12 sm:w-16 sm:h-16 object-contain shrink-0 ${isPrint ? 'filter invert' : ''}`} />
-                        <div className="min-w-0">
-                            <h2 className={`text-lg sm:text-2xl font-black tracking-tighter uppercase leading-tight ${isPrint ? 'text-black' : 'text-white'}`}>
-                                {isAr ? (isReturn ? 'بوليصة إرجاع' : 'بوليصة شحن') : (isReturn ? 'RETURN WAYBILL' : 'SHIPPING WAYBILL')}
-                            </h2>
-                            <p className={`${isPrint ? 'text-gray-500' : 'text-white/40'} text-[10px] font-black mt-1 uppercase tracking-[0.2em] sm:tracking-[0.3em]`}>
-                                E-TASHLEH.NET MARKETPLACE
+                    <div className="min-w-0">
+                        <h2 className={`text-lg sm:text-2xl font-black tracking-tighter uppercase leading-tight ${isPrint ? 'text-black' : 'text-white'}`}>
+                            {isAr ? (isReturn ? 'بوليصة إرجاع' : 'بوليصة شحن') : (isReturn ? 'RETURN WAYBILL' : 'SHIPPING WAYBILL')}
+                        </h2>
+                        {!isReturn && (
+                            <p className={`${isPrint ? 'text-gray-600' : 'text-amber-500/80'} text-[11px] sm:text-xs font-black mt-1 tracking-wide break-words`}>
+                                {isAr ? `شركة ${sellerCompany}` : `Company: ${sellerCompany}`}
                             </p>
-                        </div>
+                        )}
                     </div>
                     <div className="text-center sm:text-end shrink-0 self-center sm:self-start">
                         <img src={qrUrl} alt="QR Code" className={`w-20 h-20 sm:w-24 sm:h-24 border ${isPrint ? 'border-gray-200' : 'border-white/10'} p-1 bg-white mx-auto`} />
@@ -216,23 +220,41 @@ export const OrderWaybillsPanel: React.FC<OrderWaybillsPanelProps> = ({
                             <h3 className={`text-[10px] font-black uppercase tracking-[0.2em] mb-3 ${isPrint ? 'text-gray-400 border-gray-100' : `text-${themeColor}-500/40 border-${themeColor}-500/10`} border-b pb-1`}>
                                 {isAr ? 'المرسِل (From)' : 'Sender (From)'}
                             </h3>
-                            
-                            {/* Header Logic: Returns show Sender Name, Forward shows Platform Authority */}
-                            <div className={`font-black text-lg sm:text-xl tracking-tighter break-words ${isPrint ? 'text-black' : 'text-white'}`}>
-                                {isReturn ? (wb.senderName || 'Customer') : 'E-TASHLEH.NET'}
-                            </div>
 
-                            {/* Store Authorization (Crucial for Forward Shipments) */}
-                            {!isReturn && (
-                                <div className={`text-sm font-semibold mt-1 break-words ${isPrint ? 'text-gray-700' : 'text-white/70'}`}>
-                                    {isAr ? 'مفوّض عن المتجر:' : 'Authorized for Store:'} <span className={isPrint ? '' : 'text-amber-500'}>{wb.storeName}</span>
+                            {isReturn ? (
+                                <div className={`font-black text-lg sm:text-xl tracking-tighter break-words ${isPrint ? 'text-black' : 'text-white'}`}>
+                                    {wb.senderName || 'Customer'}
+                                </div>
+                            ) : (
+                                <div className="space-y-1.5">
+                                    <div className={`font-black text-lg sm:text-xl tracking-tighter break-words ${isPrint ? 'text-black' : 'text-white'}`}>
+                                        {isAr ? `شركة ${sellerCompany}` : sellerCompany}
+                                    </div>
+                                    {sellerLicense && (
+                                        <div className={`text-sm font-semibold break-words ${isPrint ? 'text-gray-700' : 'text-white/70'}`}>
+                                            {isAr ? 'رخصة تجارية:' : 'Commercial License:'}{' '}
+                                            <span className={`font-mono ${isPrint ? '' : 'text-amber-500'}`}>{sellerLicense}</span>
+                                        </div>
+                                    )}
+                                    {sellerStoreId && (
+                                        <div className={`text-sm font-semibold break-all ${isPrint ? 'text-gray-700' : 'text-white/70'}`}>
+                                            {isAr ? 'المعرّف بالمنصة:' : 'Platform Store ID:'}{' '}
+                                            <span className="font-mono">#{sellerStoreId}</span>
+                                        </div>
+                                    )}
+                                    {resolvedOrderNumber && (
+                                        <div className={`text-sm font-semibold break-all ${isPrint ? 'text-gray-700' : 'text-white/70'}`}>
+                                            {isAr ? 'رقم الطلب:' : 'Order #:'}{' '}
+                                            <span className="font-mono">{resolvedOrderNumber}</span>
+                                        </div>
+                                    )}
                                 </div>
                             )}
 
                             {/* Detailed Logistics Metadata (2026 Schema) */}
-                            {(wb.senderPhone || wb.senderCity) ? (
+                            {(wb.senderPhone || wb.senderCity) && (
                                 <>
-                                    <div className={`text-sm font-bold mt-1 break-all ${isPrint ? 'text-gray-700' : 'text-white/70'}`}>
+                                    <div className={`text-sm font-bold mt-2 break-all ${isPrint ? 'text-gray-700' : 'text-white/70'}`}>
                                         {wb.senderPhone}
                                     </div>
                                     <div className={`text-xs font-black mt-1 uppercase tracking-wider break-words ${isPrint ? 'text-gray-800' : `text-${themeColor}-500`}`}>
@@ -242,13 +264,6 @@ export const OrderWaybillsPanel: React.FC<OrderWaybillsPanelProps> = ({
                                         {wb.senderAddress}
                                     </div>
                                 </>
-                            ) : (
-                                /* Legacy/Missing Data Fallback: Store Code */
-                                !isReturn && wb.storeCode && (
-                                    <div className={`text-[10px] mt-1 uppercase font-mono break-all ${isPrint ? 'text-gray-500' : 'text-white/30'}`}>
-                                        Store Code: {wb.storeCode}
-                                    </div>
-                                )
                             )}
                         </div>
                     </div>
@@ -364,6 +379,22 @@ export const OrderWaybillsPanel: React.FC<OrderWaybillsPanelProps> = ({
                             {isAr ? 'تاريخ الإصدار' : 'Issue Date'}: {new Date(wb.issuedAt).toLocaleDateString()}
                         </div>
                     </div>
+                </div>
+
+                {!isReturn && (
+                    <div className={`mt-6 pt-4 border-t relative z-10 text-center ${isPrint ? 'border-gray-200' : 'border-white/10'}`}>
+                        <p className={`text-[11px] sm:text-xs leading-relaxed font-medium max-w-2xl mx-auto ${isPrint ? 'text-gray-600' : 'text-white/50'}`}>
+                            {isAr ? waybillFooterAr : waybillFooterEn}
+                        </p>
+                    </div>
+                )}
+
+                <div className="mt-6 flex justify-center relative z-10">
+                    <img
+                        src="/logo.png"
+                        alt="E-Tashleh"
+                        className={`w-14 h-14 sm:w-16 sm:h-16 object-contain ${isPrint ? 'filter invert' : ''}`}
+                    />
                 </div>
             </div>
         );

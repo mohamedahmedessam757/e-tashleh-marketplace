@@ -725,26 +725,71 @@ export class WaybillsService {
     }
 
     /**
+     * Sanitize store commercial identity for waybill clients (no manager/PII leakage).
+     */
+    private mapStoreCommercial(store: {
+        id: string;
+        name: string;
+        storeCode: string;
+        contractAcceptances?: { secondPartyData: unknown }[];
+    } | null | undefined) {
+        if (!store) return null;
+        const spd = (store.contractAcceptances?.[0]?.secondPartyData || {}) as Record<string, unknown>;
+        const commercialName = String(spd.companyName ?? '').trim() || store.name || null;
+        const licenseNumber = String(spd.licenseNumber ?? '').trim() || null;
+        return {
+            commercialName,
+            licenseNumber,
+            storeCode: store.storeCode || null,
+        };
+    }
+
+    /**
      * Get all waybills for a specific order
      */
     async getWaybillsByOrder(orderId: string) {
-        const waybills = await this.prisma.shippingWaybill.findMany({
-            where: { orderId },
-            include: {
-                issuer: { select: { id: true, name: true, role: true } },
-                shipment: {
-                    include: {
-                        cartOffers: { include: { orderPart: true } },
+        const [orderMeta, waybills, offers] = await Promise.all([
+            this.prisma.order.findUnique({
+                where: { id: orderId },
+                select: { orderNumber: true },
+            }),
+            this.prisma.shippingWaybill.findMany({
+                where: { orderId },
+                include: {
+                    issuer: { select: { id: true, name: true, role: true } },
+                    shipment: {
+                        include: {
+                            cartOffers: { include: { orderPart: true } },
+                        },
                     },
                 },
-            },
-            orderBy: { createdAt: 'asc' },
-        });
+                orderBy: { createdAt: 'asc' },
+            }),
+            this.prisma.offer.findMany({
+                where: { orderId },
+                include: { orderPart: true },
+            }),
+        ]);
 
-        const offers = await this.prisma.offer.findMany({
-            where: { orderId },
-            include: { orderPart: true },
-        });
+        const storeIds = [...new Set(waybills.map((w) => w.storeId).filter(Boolean))];
+        const stores =
+            storeIds.length > 0
+                ? await this.prisma.store.findMany({
+                      where: { id: { in: storeIds } },
+                      select: {
+                          id: true,
+                          name: true,
+                          storeCode: true,
+                          contractAcceptances: {
+                              where: { isActive: true },
+                              orderBy: { acceptedAt: 'desc' },
+                              take: 1,
+                              select: { secondPartyData: true },
+                          },
+                      },
+                  })
+                : [];
+        const storeById = new Map(stores.map((s) => [s.id, s]));
         const offerById = new Map(offers.map((o) => [o.id, o]));
 
         const enriched = waybills.map((wb) => {
@@ -756,8 +801,12 @@ export class WaybillsService {
                           .filter(Boolean)
                     : wb.shipment?.cartOffers?.map((o) => o.orderPart?.name).filter(Boolean) ||
                       [];
+            const commercial = this.mapStoreCommercial(storeById.get(wb.storeId));
             return {
                 ...wb,
+                orderNumber: orderMeta?.orderNumber || null,
+                storeCommercialName: commercial?.commercialName || wb.storeName || null,
+                storeLicenseNumber: commercial?.licenseNumber || null,
                 bundledOfferIds: bundledIds,
                 partNames,
                 linkedShipmentId: wb.shipmentId,

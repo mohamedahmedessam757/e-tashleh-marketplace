@@ -1,7 +1,7 @@
 /**
- * Merchants (VENDOR) must never receive customer contact / location data.
- * Only the customer's display name (and opaque ids / codes) may reach them.
- * Applied server-side so hidden fields never leave the API, regardless of UI.
+ * Merchants (VENDOR) may receive customer display name only on orders they are a party to.
+ * Contact channels (email/phone) and full shipping-address details stay redacted
+ * outside dedicated logistics documents. Applied server-side so UI cannot leak more.
  */
 
 export function isMerchantRole(role?: string | null): boolean {
@@ -51,7 +51,13 @@ export function redactOrderCustomerForMerchant<T extends Record<string, any>>(or
     const out: Record<string, any> = { ...order };
 
     if (out.customer && typeof out.customer === 'object') {
-        out.customer = { id: out.customer.id, name: out.customer.name };
+        out.customer = {
+            id: out.customer.id,
+            name: out.customer.name,
+            email: null,
+            phone: null,
+            countryCode: null,
+        };
     }
     if (Array.isArray(out.shippingAddresses)) {
         out.shippingAddresses = out.shippingAddresses.map((a: any) => redactShippingAddressForMerchant(a));

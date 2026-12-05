@@ -536,9 +536,20 @@ export const OrderInvoicesPanel: React.FC<OrderInvoicesPanelProps> = ({
             return conditionMap[val] || val;
         };
 
-        const storeName = offerStore?.name || (isAr ? 'غير محدد' : 'Unknown');
+        const storeLicenseNumber = String(offerStore?.licenseNumber || '').trim();
+        const storeCommercialName =
+            String(offerStore?.commercialName || '').trim() ||
+            offerStore?.name ||
+            (isAr ? 'غير محدد' : 'Unknown');
+        const storeName = isMerchant
+            ? (offerStore?.name || (isAr ? 'غير محدد' : 'Unknown'))
+            : storeCommercialName;
         const storeCode = offerStore?.storeCode || offerStore?.id?.slice(0, 8) || '';
         const storeLogo = offerStore?.logo || null;
+        const customerInvoiceFooterAr =
+            'تم تنفيذ الطلب من خلال سوق E-TASHLEH بصفتها وسيطا تقنيا ووكيلا معلن وفق العلاقة التعاقدية بين المنصة والمتجر';
+        const customerInvoiceFooterEn =
+            'This order was fulfilled through the E-TASHLEH marketplace acting as a technical intermediary and disclosed agent under the contractual relationship between the platform and the store';
         const offerImage = acceptedOffer?.offerImage || null;
         const offerCondition = getConditionLabel(acceptedOffer?.condition) || (isAr ? 'غير محدد' : 'N/A');
         const offerPartType = getMappedValue(acceptedOffer?.partType, partTypeMap);
@@ -580,20 +591,26 @@ export const OrderInvoicesPanel: React.FC<OrderInvoicesPanelProps> = ({
 
         return (
             <div dir={isRTL ? 'rtl' : 'ltr'}>
-                {/* ═══ PRINT LOGO HEADER ═══ */}
+                {/* ═══ PRINT HEADER ═══
+                    Customer: keep title «فاتورة الطلب» in original header slot; no E-TASHLEH brand.
+                    Merchant: brand mark + entitlement title. */}
                 <div className="hidden print:flex inv-print-logo-header justify-between items-center border-b-2 border-[#b8860b] pb-6 mb-8">
-                    <div className="flex items-center gap-4">
-                        <div className="w-16 h-16 bg-white rounded-xl border-2 border-gold-500 flex items-center justify-center p-2 isolate">
-                            <img src="/logo.png" alt="E-Tashleh" className="w-12 h-12 object-contain inv-brand-logo" />
+                    {isMerchant ? (
+                        <div className="flex items-center gap-4">
+                            <div className="w-16 h-16 bg-white rounded-xl border-2 border-gold-500 flex items-center justify-center p-2 isolate">
+                                <img src="/logo.png" alt="E-Tashleh" className="w-12 h-12 object-contain inv-brand-logo" />
+                            </div>
+                            <div>
+                                <h1 className="text-3xl font-black text-[#b8860b] uppercase tracking-wider mb-1">E-Tashleh</h1>
+                            </div>
                         </div>
-                        <div>
-                            <h1 className="text-3xl font-black text-[#b8860b] uppercase tracking-wider mb-1">E-Tashleh</h1>
-                        </div>
-                    </div>
+                    ) : (
+                        <div aria-hidden="true" />
+                    )}
                     <div className="text-right">
                         <p className="text-[20px] font-black text-gray-800 uppercase tracking-widest inv-value mb-1">
                             {isMerchant
-                                ? (isAr ? 'بيان مستحقات التاجر' : 'MERCHANT ENTITLEMENT STATEMENT')
+                                ? (isAr ? 'كشف حساب وتسوية مستحقات المتجر' : 'STORE SETTLEMENT STATEMENT')
                                 : (isAr ? 'فاتورة الطلب' : 'ORDER INVOICE')}
                         </p>
                     </div>
@@ -603,19 +620,33 @@ export const OrderInvoicesPanel: React.FC<OrderInvoicesPanelProps> = ({
                 <div className="flex flex-col sm:flex-row justify-between items-start gap-4 pb-5 sm:pb-6 border-b border-white/10 inv-section">
                     <div className="min-w-0 w-full sm:w-auto">
                         <div className="flex items-center gap-3 mb-1">
-                            <img src="/logo.png" alt="E-Tashleh" className="w-9 h-9 sm:w-10 sm:h-10 object-contain inv-brand-logo shrink-0 print:hidden" />
+                            {isMerchant && (
+                                <img src="/logo.png" alt="E-Tashleh" className="w-9 h-9 sm:w-10 sm:h-10 object-contain inv-brand-logo shrink-0 print:hidden" />
+                            )}
                             <h1 className="text-lg sm:text-2xl md:text-3xl font-bold text-white inv-value">E-Tashleh.net</h1>
                         </div>
                         <p className="text-gold-500/90 text-[11px] sm:text-xs font-black uppercase tracking-widest inv-label print:hidden">
                             {isMerchant
-                                ? (isAr ? 'بيان مستحقات التاجر' : 'Merchant entitlement statement')
+                                ? (isAr ? 'كشف حساب وتسوية مستحقات المتجر' : 'Store settlement & entitlement statement')
                                 : (isAr ? 'فاتورة الطلب' : 'Order invoice')}
                         </p>
+                        {isMerchant && (
+                            <p className="text-gray-500 text-[10px] font-semibold mt-1 inv-label">
+                                {isAr
+                                    ? 'هذه الوثيقة كشف حساب وتسوية مستحقات للمتجر وليست فاتورة ضريبية'
+                                    : 'This document is a store settlement statement and is not a tax invoice'}
+                            </p>
+                        )}
                         <p className="text-gray-500 text-xs font-semibold uppercase tracking-wider inv-label">{isAr ? 'سوق قطع غيار السيارات' : 'Automotive Marketplace'}</p>
                         <div className="mt-3 sm:mt-4 space-y-2 text-xs sm:text-sm text-gray-300">
                             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
                                 <Hash className="w-4 h-4 text-gold-500 inv-icon shrink-0" />
-                                <span className="inv-label shrink-0">{isAr ? 'رقم الفاتورة' : 'Invoice #'}:</span>
+                                <span className="inv-label shrink-0">
+                                    {isMerchant
+                                        ? (isAr ? 'رقم الكشف' : 'Statement #')
+                                        : (isAr ? 'رقم الفاتورة' : 'Invoice #')}
+                                    :
+                                </span>
                                 <span className="font-mono font-bold text-white inv-value break-all">{invoiceNumber}</span>
                             </div>
                             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
@@ -640,7 +671,9 @@ export const OrderInvoicesPanel: React.FC<OrderInvoicesPanelProps> = ({
                             <QRCodeSVG value={qrValue} size={88} level="M" includeMargin={false} className="sm:w-[100px] sm:h-[100px]" />
                         </div>
                         <p className="text-[11px] font-medium text-gray-400 mt-2 text-center max-w-[120px] inv-label">
-                            {isAr ? 'امسح للتحقق من الفاتورة الرقمية' : 'Scan to view digital invoice'}
+                            {isMerchant
+                                ? (isAr ? 'امسح للتحقق من كشف التسوية الرقمي' : 'Scan to verify digital settlement statement')
+                                : (isAr ? 'امسح للتحقق من الفاتورة الرقمية' : 'Scan to view digital invoice')}
                         </p>
                     </div>
                 </div>
@@ -659,7 +692,19 @@ export const OrderInvoicesPanel: React.FC<OrderInvoicesPanelProps> = ({
                             )}
                             <div className="space-y-1.5 text-xs sm:text-sm text-gray-300 min-w-0">
                                 <p className="font-bold text-white text-base break-words inv-value">{storeName}</p>
-                                {storeCode && <p className="text-gray-400 font-mono text-xs inv-label">ID: #{storeCode}</p>}
+                                {!isMerchant && storeLicenseNumber && (
+                                    <p className="text-gray-400 text-xs inv-label">
+                                        {isAr ? 'رقم الرخصة التجارية' : 'Commercial License No.'}:{' '}
+                                        <span className="font-mono text-white inv-value">{storeLicenseNumber}</span>
+                                    </p>
+                                )}
+                                {storeCode && (
+                                    <p className="text-gray-400 font-mono text-xs inv-label">
+                                        {isMerchant
+                                            ? `ID: #${storeCode}`
+                                            : `${isAr ? 'رقم المتجر' : 'Store ID'}: #${storeCode}`}
+                                    </p>
+                                )}
                                 <p className="text-gray-500 text-[11px] inv-label">E-Tashleh Verified Merchant</p>
                                 <p className="text-gray-500 text-[11px] inv-label mt-1">{siteContacts.customer}</p>
                             </div>
@@ -669,14 +714,22 @@ export const OrderInvoicesPanel: React.FC<OrderInvoicesPanelProps> = ({
                     <div className="bg-white/5 rounded-xl p-5 border border-white/5 inv-section">
                         <SectionHeader icon={User} titleAr="بيانات العميل (المستلم)" titleEn="Customer (Receiver)" />
                         <div className="space-y-2 text-xs sm:text-sm text-gray-300 mt-4">
-                            <p className="font-bold text-white text-base inv-value mb-2">
-                                {isMerchant ? (isAr ? 'عميل منصة إي-تشليح' : 'E-Tashleh Customer') : customerName}
-                            </p>
-                            {!isMerchant && (
-                                <>
-                                    {customer?.email && <InfoRow icon={Mail} label={isAr ? 'البريد' : 'Email'} value={customer.email} />}
-                                    {customer?.phone && <InfoRow icon={Phone} label={isAr ? 'الهاتف' : 'Phone'} value={`${customer.countryCode || ''} ${customer.phone}`} />}
-                                </>
+                            <p className="font-bold text-white text-base inv-value mb-2">{customerName}</p>
+                            {!isMerchant && customer?.email && (
+                                <InfoRow icon={Mail} label={isAr ? 'البريد' : 'Email'} value={customer.email} />
+                            )}
+                            {!isMerchant && customer?.phone && (
+                                <InfoRow
+                                    icon={Phone}
+                                    label={isAr ? 'الهاتف' : 'Phone'}
+                                    value={
+                                        String(customer.phone).startsWith('+') ||
+                                        (customer.countryCode &&
+                                            String(customer.phone).startsWith(String(customer.countryCode)))
+                                            ? String(customer.phone)
+                                            : `${customer.countryCode || ''} ${customer.phone}`.trim()
+                                    }
+                                />
                             )}
                             {(vehicleMake || vehicleModel) && (
                                 <InfoRow icon={Car} label={isAr ? 'السيارة' : 'Vehicle'} value={`${vehicleMake} ${vehicleModel} ${vehicleYear}`} />
@@ -870,7 +923,9 @@ export const OrderInvoicesPanel: React.FC<OrderInvoicesPanelProps> = ({
                         }`}
                     >
                         <p className="text-[10px] font-black text-gold-500 uppercase tracking-widest mb-1">
-                            {isMerchant ? (isAr ? 'صافي أرباح التاجر' : 'Net Merchant Earnings') : (isAr ? 'الإجمالي النهائي للعملية' : 'Final Invoice Amount')}
+                            {isMerchant
+                                ? (isAr ? 'صافي أرباح التاجر' : 'Net Merchant Earnings')
+                                : (isAr ? 'مجموع المبلغ مدفوع بالكامل' : 'Total Amount Paid in Full')}
                         </p>
                         <p className="text-4xl sm:text-5xl font-black text-gold-500 font-mono tracking-tight shadow-gold-500 drop-shadow-md inv-total-amount">
                             {Math.round(isMerchant ? merchantPayout : finalTotal).toLocaleString()}
@@ -933,12 +988,31 @@ export const OrderInvoicesPanel: React.FC<OrderInvoicesPanelProps> = ({
                     <div className="space-y-1.5 text-xs text-gray-500">
                         <p className="inv-label font-bold text-gray-400">{isAr ? 'شكراً لثقتكم واختياركم منصة E-Tashleh.net' : 'Thank you for trusting and choosing E-Tashleh.net'}</p>
                         <p className="inv-label">{isAr ? 'هذه وثيقة إلكترونية موثقة وصادرة من النظام الآلي لا تحتاج لختم تقليدي' : 'This is a verified electronic document generated by the automated system, no physical stamp required'}</p>
-                        <div className="mt-4 pt-4 border-t border-white/5 inline-block">
-                            <p className="text-gray-600 font-mono text-[10px] inv-label tracking-widest">
-                                ELLIPP FZ LLC | {isAr ? 'رخصة تجارية:' : 'L/N:'} 45000927 | {isAr ? 'سجل تجاري:' : 'CR:'} 0000004036902
-                            </p>
-                            <p className="text-gray-700 font-mono text-[9px] mt-1 inv-label">Generated: {new Date().toUTCString()} | System Reference: {order?.id?.slice(0, 8) || 'N/A'}</p>
-                        </div>
+                        {!isMerchant ? (
+                            <div className="mt-4 pt-4 border-t border-white/5 max-w-3xl mx-auto">
+                                <p className="inv-label text-gray-400 text-[11px] sm:text-xs leading-relaxed text-center">
+                                    {isAr ? customerInvoiceFooterAr : customerInvoiceFooterEn}
+                                </p>
+                            </div>
+                        ) : (
+                            <div className="mt-4 pt-4 border-t border-white/5 inline-block">
+                                <p className="text-gray-600 font-mono text-[10px] inv-label tracking-widest">
+                                    ELLIPP FZ LLC | {isAr ? 'رخصة تجارية:' : 'L/N:'} 45000927 | {isAr ? 'سجل تجاري:' : 'CR:'} 0000004036902
+                                </p>
+                            </div>
+                        )}
+                        <p className="text-gray-700 font-mono text-[9px] mt-3 inv-label">
+                            Generated: {new Date().toUTCString()} | System Reference: {order?.id?.slice(0, 8) || 'N/A'}
+                        </p>
+                        {!isMerchant && (
+                            <div className="mt-6 flex justify-center">
+                                <img
+                                    src="/logo.png"
+                                    alt="E-Tashleh"
+                                    className="w-14 h-14 sm:w-16 sm:h-16 object-contain inv-brand-logo"
+                                />
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
@@ -1009,7 +1083,9 @@ export const OrderInvoicesPanel: React.FC<OrderInvoicesPanelProps> = ({
                                         <div className="min-w-0">
                                             <div className="flex items-center gap-2 flex-wrap">
                                                 <h3 className="text-sm font-bold text-white tracking-tight break-all">
-                                                    {isAr ? `فاتورة رقم ${inv.invoiceNumber}` : `Invoice #${inv.invoiceNumber}`}
+                                                    {isMerchant
+                                                        ? (isAr ? `كشف رقم ${inv.invoiceNumber}` : `Statement #${inv.invoiceNumber}`)
+                                                        : (isAr ? `فاتورة رقم ${inv.invoiceNumber}` : `Invoice #${inv.invoiceNumber}`)}
                                                 </h3>
                                                 {String(inv.status || '').toUpperCase() === 'REFUNDED' && (
                                                     <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
