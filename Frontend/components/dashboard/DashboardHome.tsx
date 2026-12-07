@@ -20,6 +20,7 @@ import {
     pickFeaturedOrder,
 } from '../../utils/orderStatusFilter.util';
 import { CustomerActiveOrderCard } from './CustomerActiveOrderCard';
+import { OfficialLaunchNotice } from './customer/OfficialLaunchNotice';
 import { PlatformVideoHelp } from '../ui/PlatformVideoHelp';
 
 interface DashboardHomeProps {
@@ -148,6 +149,8 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({ onNavigate }) => {
             animate="show"
             className="space-y-5 sm:space-y-8 min-w-0 overflow-x-clip"
         >
+            <OfficialLaunchNotice />
+
             <motion.div variants={itemVariants}>
                 <PolicyChangeBanner audience="CUSTOMER" />
             </motion.div>
