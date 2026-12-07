@@ -42,8 +42,12 @@ export class UsersService {
 
     const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
 
+    // Notifications use the non-transactional client; run them only after commit so a
+    // rolled-back signup never leaves admin alerts pointing at a user that does not exist.
+    const afterCommit: Array<() => Promise<unknown>> = [];
+
     try {
-      return await this.prisma.$transaction(async (tx) => {
+      const createdUser = await this.prisma.$transaction(async (tx) => {
         // Generate unique referral code
         let referralCode = '';
         let isUniqueCode = false;
@@ -165,18 +169,21 @@ export class UsersService {
           });
           
           // Notify the referrer with a "Premium" congratulatory message
-          this.notificationsService.create({
-            recipientId: referredById,
-            recipientRole: 'CUSTOMER', // Referrals are for customers/users
-            type: 'referral',
-            titleAr: 'إحالة ناجحة! 🎉',
-            titleEn: 'Successful Referral! 🎉',
-            messageAr: `خبر رائع! لقد انضم عضو جديد للمنصة من خلال رابطك الخاص. أنت الآن أقرب لربح مكافآتك القادمة، شكراً لمساندتك لنا! 🌟`,
-            messageEn: `Great news! A new member has joined using your link. You're now one step closer to your next reward. Thanks for sharing the success! 🌟`,
-            link: '/dashboard/wallet'
-          }).catch(err => console.error('Failed to send referral notification:', err));
+          const referrerId = referredById;
+          afterCommit.push(() =>
+            this.notificationsService.create({
+              recipientId: referrerId,
+              recipientRole: 'CUSTOMER', // Referrals are for customers/users
+              type: 'referral',
+              titleAr: 'إحالة ناجحة! 🎉',
+              titleEn: 'Successful Referral! 🎉',
+              messageAr: `خبر رائع! لقد انضم عضو جديد للمنصة من خلال رابطك الخاص. أنت الآن أقرب لربح مكافآتك القادمة، شكراً لمساندتك لنا! 🌟`,
+              messageEn: `Great news! A new member has joined using your link. You're now one step closer to your next reward. Thanks for sharing the success! 🌟`,
+              link: '/dashboard/wallet'
+            }),
+          );
 
-          console.log(`[UsersService] Referral notification sent and count incremented for referrer: ${referredById}`);
+          console.log(`[UsersService] Referral count incremented for referrer: ${referredById}`);
         }
 
         // If user is a VENDOR, create a Store record immediately
@@ -280,32 +287,45 @@ export class UsersService {
           }
 
           // Notify Admin about new Store Registration
-          await this.notificationsService.notifyAdmins({
-            type: 'system',
-            titleAr: 'متجر جديد قيد المراجعة 🏪',
-            titleEn: 'New Store Pending Review 🏪',
-            messageAr: `قام (${registeredName || createUserDto.name}) بالتسجيل كتاجر جديد. يرجى مراجعة المستندات.`,
-            messageEn: `(${registeredName || createUserDto.name}) has registered as a new merchant. Please review their documents.`,
-            metadata: { storeId: store.id, ownerId: user.id }
-          });
+          const storeDisplayName = registeredName || createUserDto.name;
+          afterCommit.push(() =>
+            this.notificationsService.notifyAdmins({
+              type: 'system',
+              titleAr: 'متجر جديد قيد المراجعة 🏪',
+              titleEn: 'New Store Pending Review 🏪',
+              messageAr: `قام (${storeDisplayName}) بالتسجيل كتاجر جديد. يرجى مراجعة المستندات.`,
+              messageEn: `(${storeDisplayName}) has registered as a new merchant. Please review their documents.`,
+              link: `/admin/stores/${store.id}`,
+              metadata: { storeId: store.id, ownerId: user.id }
+            }),
+          );
         } else {
           // Notify Admin about new Customer Registration (Broadcasting to all Admins)
-          await this.notificationsService.notifyAdmins({
-            type: 'system',
-            titleAr: 'عضو جديد في المنصة 👤',
-            titleEn: 'New Member Joined 👤',
-            messageAr: `انضم العضو (${user.name || user.email}) إلى المنصة كـ ${user.role === 'CUSTOMER' ? 'عميل' : 'مستخدم'}.`,
-            messageEn: `User (${user.name || user.email}) has joined the platform as a ${user.role.toLowerCase()}.`,
-            metadata: { userId: user.id, role: user.role }
-          });
+          afterCommit.push(() =>
+            this.notificationsService.notifyAdmins({
+              type: 'system',
+              titleAr: 'عضو جديد في المنصة 👤',
+              titleEn: 'New Member Joined 👤',
+              messageAr: `انضم العضو (${user.name || user.email}) إلى المنصة كـ ${user.role === 'CUSTOMER' ? 'عميل' : 'مستخدم'}.`,
+              messageEn: `User (${user.name || user.email}) has joined the platform as a ${user.role.toLowerCase()}.`,
+              link: user.role === 'CUSTOMER' ? `/dashboard/customer-profile/${user.id}` : undefined,
+              metadata: { userId: user.id, role: user.role }
+            }),
+          );
         }
 
         // Seed language preference from registration UI (default ar) so EN signups stay English.
+        // Upsert: DB trigger `trg_create_user_settings` already inserts the row on user INSERT.
         const preferredLanguage =
           createUserDto.preferredLanguage === 'en' ? 'en' : 'ar';
-        await tx.userSettings.create({
-          data: {
+        await tx.userSettings.upsert({
+          where: { userId: user.id },
+          create: {
             userId: user.id,
+            preferredLanguage,
+            language: preferredLanguage,
+          },
+          update: {
             preferredLanguage,
             language: preferredLanguage,
           },
@@ -331,6 +351,15 @@ export class UsersService {
 
         return user;
       });
+
+      const results = await Promise.allSettled(afterCommit.map((run) => run()));
+      for (const r of results) {
+        if (r.status === 'rejected') {
+          console.error('[UsersService] Post-registration notification failed:', r.reason);
+        }
+      }
+
+      return createdUser;
     } catch (error) {
       if (error.code === 'P2002') {
         if (error.meta?.target?.includes('phone')) {

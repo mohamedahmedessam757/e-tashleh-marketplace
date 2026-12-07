@@ -287,6 +287,12 @@ export function resolveNotificationNavigation(
     return { path: 'store-profile', id: storeId };
   }
 
+  // Legacy "new member" alerts carry only metadata { userId, role } without a link.
+  const memberUserId = uuidFrom(meta.userId);
+  if (!notif.link && memberUserId && String(meta.role || '').toUpperCase() === 'CUSTOMER') {
+    return { path: 'customer-profile', id: memberUserId };
+  }
+
   if (notif.link) {
     return mapLinkToNavigation(notif.link, meta);
   }

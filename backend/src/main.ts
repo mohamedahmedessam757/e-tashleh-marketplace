@@ -25,8 +25,24 @@ function resolveCorsOrigins(): string[] | boolean {
         }
         return true;
     }
-    const list = raw.split(',').map((s) => s.trim()).filter(Boolean);
-    return list.length ? list : true;
+    const list = raw.split(',').map((s) => s.trim().replace(/\/+$/, '')).filter(Boolean);
+    if (!list.length) return true;
+    return Array.from(new Set(list.flatMap((o) => [o, wwwTwinOrigin(o)].filter(Boolean) as string[])));
+}
+
+/** Exact apex ↔ www counterpart (same scheme/port) so both hostnames of the site work. */
+function wwwTwinOrigin(origin: string): string | null {
+    try {
+        const url = new URL(origin);
+        const { hostname } = url;
+        if (hostname === 'localhost' || /^[\d.]+$/.test(hostname) || hostname.split('.').length < 2) {
+            return null;
+        }
+        url.hostname = hostname.startsWith('www.') ? hostname.slice(4) : `www.${hostname}`;
+        return url.origin;
+    } catch {
+        return null;
+    }
 }
 
 function isAllowedLocalDevOrigin(origin: string): boolean {
