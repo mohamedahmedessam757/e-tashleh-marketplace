@@ -24,6 +24,10 @@ export interface UserProfile {
   suspendedUntil?: string | null;
   accountAccessBlocked?: boolean;
   adminInactive?: boolean;
+  /** ISO timestamp once the email was proven with an OTP; null/undefined = not verified. */
+  emailVerifiedAt?: string | null;
+  /** ISO timestamp once the phone was proven with a WhatsApp OTP; null = not verified, undefined = unknown. */
+  phoneVerifiedAt?: string | null;
 }
 
 export interface Address {
@@ -159,7 +163,9 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
             violationScore: p.violationScore,
             totalDeliveredOrders: p.totalDeliveredOrders,
             totalReturnDisputeOrders: p.totalReturnDisputeOrders,
-            cachedReturnRate: p.cachedReturnRate
+            cachedReturnRate: p.cachedReturnRate,
+            emailVerifiedAt: p.emailVerifiedAt ?? null,
+            phoneVerifiedAt: p.phoneVerifiedAt ?? null,
           };
         } catch (e) {
           console.warn('[useProfileStore] API profile fetch failed:', e);
@@ -231,6 +237,9 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
           suspendedUntil: accessFromApi.suspendedUntil ?? resolvedUser.suspendedUntil,
           accountAccessBlocked: accessBlocked,
           adminInactive: accessFromApi.adminInactive ?? resolvedUser.adminInactive,
+          // The API is authoritative for verification state (Supabase RLS may omit the column).
+          emailVerifiedAt: accessFromApi.emailVerifiedAt ?? null,
+          phoneVerifiedAt: accessFromApi.phoneVerifiedAt ?? null,
         };
       }
 
@@ -536,6 +545,12 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
               totalDeliveredOrders: newData.total_delivered_orders ?? state.user.totalDeliveredOrders,
               totalReturnDisputeOrders: newData.total_return_dispute_orders ?? state.user.totalReturnDisputeOrders,
               cachedReturnRate: newData.cached_return_rate ?? state.user.cachedReturnRate,
+              ...('email_verified_at' in newData
+                ? { emailVerifiedAt: newData.email_verified_at ?? null }
+                : {}),
+              ...('phone_verified_at' in newData
+                ? { phoneVerifiedAt: newData.phone_verified_at ?? null }
+                : {}),
             } : null
           }));
         }

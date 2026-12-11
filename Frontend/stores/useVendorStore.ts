@@ -258,7 +258,17 @@ export interface VendorState {
   updateVendorProfile: () => Promise<void>;
   pendingProfileChanges: Array<{ id: string; field: string; newValue: string; status: string }>;
   fetchPendingProfileChanges: () => Promise<void>;
-  requestProfileChangeOtp: (field: 'email' | 'phone') => Promise<{ sent: boolean; expiresInMinutes: number }>;
+  /** Step 1: proof code to the OTHER verified channel (phone change -> email, email change -> WhatsApp phone). */
+  requestProfileChangeOtp: (
+    field: 'email' | 'phone',
+    language?: 'ar' | 'en',
+  ) => Promise<{ sent: boolean; expiresInMinutes: number; maskedTarget?: string; channel?: 'email' | 'whatsapp' }>;
+  /** Step 2: verify the proof, then send an OTP to the NEW contact. */
+  sendProfileChangeNewContactOtp: (
+    field: 'email' | 'phone',
+    newValue: string,
+    proofCode: string,
+  ) => Promise<{ sent: boolean; expiresInMinutes: number }>;
   submitProfileChangeRequest: (field: 'email' | 'phone', newValue: string, otp: string) => Promise<void>;
   fetchPendingContractChanges: () => Promise<void>;
   submitContractChange: (newSecondPartyData: Record<string, string>) => Promise<void>;
@@ -709,8 +719,8 @@ export const useVendorStore = create<VendorState>()(
         customModel: storeInfo.customModel,
         logo: profile.logo,
         address: storeInfo.address,
-        lat: storeInfo.lat,
-        lng: storeInfo.lng,
+        ...(typeof storeInfo.lat === 'number' ? { lat: storeInfo.lat } : {}),
+        ...(typeof storeInfo.lng === 'number' ? { lng: storeInfo.lng } : {}),
       };
 
       await client.patch('/stores/me', payload);
@@ -748,9 +758,19 @@ export const useVendorStore = create<VendorState>()(
     }
   },
 
-  requestProfileChangeOtp: async (field) => {
+  requestProfileChangeOtp: async (field, language) => {
     const { client } = await import('../services/api/client');
-    const response = await client.post('/users/profile/change-request/otp', { field });
+    const response = await client.post('/users/profile/change-request/otp', { field, language });
+    return response.data;
+  },
+
+  sendProfileChangeNewContactOtp: async (field, newValue, proofCode) => {
+    const { client } = await import('../services/api/client');
+    const response = await client.post('/users/profile/change-request/new-contact', {
+      field,
+      newValue,
+      proofCode,
+    });
     return response.data;
   },
 

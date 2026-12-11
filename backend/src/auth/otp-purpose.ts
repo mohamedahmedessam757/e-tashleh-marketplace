@@ -10,6 +10,15 @@ export enum OtpPurpose {
     /** Confirm ownership of a new phone or email before binding */
     RECOVERY_NEW_CONTACT = 'RECOVERY_NEW_CONTACT',
     PROFILE_CHANGE = 'PROFILE_CHANGE',
+    /** Post-registration proof that the account holder controls the email on file (recovery safety net) */
+    EMAIL_VERIFY = 'EMAIL_VERIFY',
+    /** Post-registration proof that the account holder controls the phone on file (WhatsApp) */
+    PHONE_VERIFY = 'PHONE_VERIFY',
+    /**
+     * Step-up before changing a contact: proof through the OTHER verified channel
+     * (phone change -> verified email, email change -> verified phone).
+     */
+    CONTACT_CHANGE_PROOF = 'CONTACT_CHANGE_PROOF',
 }
 
 export type OtpChannel = 'email' | 'whatsapp';

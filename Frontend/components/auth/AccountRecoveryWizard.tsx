@@ -61,6 +61,7 @@ export const AccountRecoveryWizard: React.FC<AccountRecoveryWizardProps> = ({
   const [step, setStep] = useState<Step>('triage-email');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<string | null>(null);
   const [doneMessage, setDoneMessage] = useState('');
 
   const [proofEmail, setProofEmail] = useState('');
@@ -96,7 +97,29 @@ export const AccountRecoveryWizard: React.FC<AccountRecoveryWizardProps> = ({
         ? 'استرجاع حساب العميل'
         : 'Customer Account Recovery';
 
-  const triggerError = (msg: string) => setError(msg);
+  const triggerError = (msg: string) => {
+    setErrorCode(null);
+    setError(msg);
+  };
+
+  /**
+   * Start-of-recovery failure. When the channel exists but was never verified by OTP, the API
+   * answers with a stable code (+ Arabic text) and we offer the admin-reviewed route instead.
+   */
+  const failStart = (err: any, fallback: string) => {
+    const data = err?.response?.data;
+    const msg = data?.message;
+    const text =
+      (isAr && typeof data?.messageAr === 'string' && data.messageAr) ||
+      (Array.isArray(msg) ? msg[0] : msg) ||
+      err?.message ||
+      fallback;
+    setErrorCode(typeof data?.code === 'string' ? data.code : null);
+    setError(String(text));
+  };
+
+  const needsAdminRoute =
+    errorCode === 'RECOVERY_EMAIL_NOT_VERIFIED' || errorCode === 'RECOVERY_PHONE_NOT_VERIFIED';
   const clearOtp = () => setOtpDigits(emptyOtpDigits());
   const otpString = (digits: string[]) => otpDigitsToCode(digits);
 
@@ -156,6 +179,19 @@ export const AccountRecoveryWizard: React.FC<AccountRecoveryWizardProps> = ({
           <AlertCircle size={16} className="mt-0.5 shrink-0" />
           <span className="min-w-0 break-words">{error}</span>
         </div>
+      )}
+      {error && needsAdminRoute && (
+        <button
+          type="button"
+          onClick={() => {
+            setError(null);
+            setErrorCode(null);
+            setStep('case3-ids');
+          }}
+          className="mb-4 w-full rounded-xl border border-gold-500/40 bg-gold-500/10 py-3 text-sm font-bold text-gold-400 hover:bg-gold-500/20 transition-colors"
+        >
+          {isAr ? 'تقديم طلب استرداد للإدارة' : 'Submit a recovery request to our team'}
+        </button>
       )}
       <div className="w-full min-w-0 space-y-4">{children}</div>
       <button
@@ -228,13 +264,11 @@ export const AccountRecoveryWizard: React.FC<AccountRecoveryWizardProps> = ({
       startTimer(res.expiresInMinutes);
       setStep('case1-otp');
     } catch (err: any) {
-      const msg = err.response?.data?.message;
-      triggerError(
-        (Array.isArray(msg) ? msg[0] : msg) ||
-          err.message ||
-          (isAr
-            ? 'لا يوجد حساب مسجّل بهذا البريد الإلكتروني'
-            : 'No registered account with this email'),
+      failStart(
+        err,
+        isAr
+          ? 'لا يوجد حساب مسجّل بهذا البريد الإلكتروني'
+          : 'No registered account with this email',
       );
     } finally {
       setIsLoading(false);
@@ -350,13 +384,9 @@ export const AccountRecoveryWizard: React.FC<AccountRecoveryWizardProps> = ({
       startTimer(res.expiresInMinutes);
       setStep('case2-otp');
     } catch (err: any) {
-      const msg = err.response?.data?.message;
-      triggerError(
-        (Array.isArray(msg) ? msg[0] : msg) ||
-          err.message ||
-          (isAr
-            ? 'لا يوجد حساب مسجّل برقم الجوال هذا'
-            : 'No registered account with this phone'),
+      failStart(
+        err,
+        isAr ? 'لا يوجد حساب مسجّل برقم الجوال هذا' : 'No registered account with this phone',
       );
     } finally {
       setIsLoading(false);

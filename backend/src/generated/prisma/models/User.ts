@@ -65,6 +65,7 @@ export type UserMinAggregateOutputType = {
   status: $Enums.UserStatus | null
   name: string | null
   emailVerifiedAt: Date | null
+  phoneVerifiedAt: Date | null
   otpCode: string | null
   otpExpiresAt: Date | null
   createdAt: Date | null
@@ -121,6 +122,7 @@ export type UserMaxAggregateOutputType = {
   status: $Enums.UserStatus | null
   name: string | null
   emailVerifiedAt: Date | null
+  phoneVerifiedAt: Date | null
   otpCode: string | null
   otpExpiresAt: Date | null
   createdAt: Date | null
@@ -177,6 +179,7 @@ export type UserCountAggregateOutputType = {
   status: number
   name: number
   emailVerifiedAt: number
+  phoneVerifiedAt: number
   otpCode: number
   otpExpiresAt: number
   createdAt: number
@@ -263,6 +266,7 @@ export type UserMinAggregateInputType = {
   status?: true
   name?: true
   emailVerifiedAt?: true
+  phoneVerifiedAt?: true
   otpCode?: true
   otpExpiresAt?: true
   createdAt?: true
@@ -319,6 +323,7 @@ export type UserMaxAggregateInputType = {
   status?: true
   name?: true
   emailVerifiedAt?: true
+  phoneVerifiedAt?: true
   otpCode?: true
   otpExpiresAt?: true
   createdAt?: true
@@ -375,6 +380,7 @@ export type UserCountAggregateInputType = {
   status?: true
   name?: true
   emailVerifiedAt?: true
+  phoneVerifiedAt?: true
   otpCode?: true
   otpExpiresAt?: true
   createdAt?: true
@@ -518,6 +524,7 @@ export type UserGroupByOutputType = {
   status: $Enums.UserStatus
   name: string | null
   emailVerifiedAt: Date | null
+  phoneVerifiedAt: Date | null
   otpCode: string | null
   otpExpiresAt: Date | null
   createdAt: Date
@@ -597,6 +604,7 @@ export type UserWhereInput = {
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
   name?: Prisma.StringNullableFilter<"User"> | string | null
   emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  phoneVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   otpCode?: Prisma.StringNullableFilter<"User"> | string | null
   otpExpiresAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -711,6 +719,7 @@ export type UserOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   name?: Prisma.SortOrderInput | Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  phoneVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   otpCode?: Prisma.SortOrderInput | Prisma.SortOrder
   otpExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -829,6 +838,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
   name?: Prisma.StringNullableFilter<"User"> | string | null
   emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  phoneVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   otpCode?: Prisma.StringNullableFilter<"User"> | string | null
   otpExpiresAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -942,6 +952,7 @@ export type UserOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   name?: Prisma.SortOrderInput | Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  phoneVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   otpCode?: Prisma.SortOrderInput | Prisma.SortOrder
   otpExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -1006,6 +1017,7 @@ export type UserScalarWhereWithAggregatesInput = {
   status?: Prisma.EnumUserStatusWithAggregatesFilter<"User"> | $Enums.UserStatus
   name?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   emailVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  phoneVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   otpCode?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   otpExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -1062,6 +1074,7 @@ export type UserCreateInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -1175,6 +1188,7 @@ export type UserUncheckedCreateInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -1288,6 +1302,7 @@ export type UserUpdateInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1401,6 +1416,7 @@ export type UserUncheckedUpdateInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1514,6 +1530,7 @@ export type UserCreateManyInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -1570,6 +1587,7 @@ export type UserUpdateManyMutationInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1625,6 +1643,7 @@ export type UserUncheckedUpdateManyInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1696,6 +1715,7 @@ export type UserCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   name?: Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrder
+  phoneVerifiedAt?: Prisma.SortOrder
   otpCode?: Prisma.SortOrder
   otpExpiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -1766,6 +1786,7 @@ export type UserMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   name?: Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrder
+  phoneVerifiedAt?: Prisma.SortOrder
   otpCode?: Prisma.SortOrder
   otpExpiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -1822,6 +1843,7 @@ export type UserMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   name?: Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrder
+  phoneVerifiedAt?: Prisma.SortOrder
   otpCode?: Prisma.SortOrder
   otpExpiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -2827,6 +2849,7 @@ export type UserCreateWithoutWhatsAppMessageLogsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -2939,6 +2962,7 @@ export type UserUncheckedCreateWithoutWhatsAppMessageLogsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -3067,6 +3091,7 @@ export type UserUpdateWithoutWhatsAppMessageLogsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3179,6 +3204,7 @@ export type UserUncheckedUpdateWithoutWhatsAppMessageLogsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3291,6 +3317,7 @@ export type UserCreateWithoutReferredUsersInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -3403,6 +3430,7 @@ export type UserUncheckedCreateWithoutReferredUsersInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -3520,6 +3548,7 @@ export type UserCreateWithoutReferredByInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -3632,6 +3661,7 @@ export type UserUncheckedCreateWithoutReferredByInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -3765,6 +3795,7 @@ export type UserUpdateWithoutReferredUsersInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3877,6 +3908,7 @@ export type UserUncheckedUpdateWithoutReferredUsersInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4008,6 +4040,7 @@ export type UserScalarWhereInput = {
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
   name?: Prisma.StringNullableFilter<"User"> | string | null
   emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  phoneVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   otpCode?: Prisma.StringNullableFilter<"User"> | string | null
   otpExpiresAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -4064,6 +4097,7 @@ export type UserCreateWithoutSettingsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -4176,6 +4210,7 @@ export type UserUncheckedCreateWithoutSettingsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -4304,6 +4339,7 @@ export type UserUpdateWithoutSettingsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4416,6 +4452,7 @@ export type UserUncheckedUpdateWithoutSettingsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4528,6 +4565,7 @@ export type UserCreateWithoutStoreInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -4640,6 +4678,7 @@ export type UserUncheckedCreateWithoutStoreInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -4768,6 +4807,7 @@ export type UserUpdateWithoutStoreInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4880,6 +4920,7 @@ export type UserUncheckedUpdateWithoutStoreInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4992,6 +5033,7 @@ export type UserCreateWithoutOrdersInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -5104,6 +5146,7 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -5232,6 +5275,7 @@ export type UserUpdateWithoutOrdersInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5344,6 +5388,7 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5456,6 +5501,7 @@ export type UserCreateWithoutVerificationReviewsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -5568,6 +5614,7 @@ export type UserUncheckedCreateWithoutVerificationReviewsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -5696,6 +5743,7 @@ export type UserUpdateWithoutVerificationReviewsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5808,6 +5856,7 @@ export type UserUncheckedUpdateWithoutVerificationReviewsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5920,6 +5969,7 @@ export type UserCreateWithoutStaticPagesUpdatedInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -6032,6 +6082,7 @@ export type UserUncheckedCreateWithoutStaticPagesUpdatedInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -6160,6 +6211,7 @@ export type UserUpdateWithoutStaticPagesUpdatedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6272,6 +6324,7 @@ export type UserUncheckedUpdateWithoutStaticPagesUpdatedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6384,6 +6437,7 @@ export type UserCreateWithoutAnnouncementsCreatedInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -6496,6 +6550,7 @@ export type UserUncheckedCreateWithoutAnnouncementsCreatedInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -6624,6 +6679,7 @@ export type UserUpdateWithoutAnnouncementsCreatedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6736,6 +6792,7 @@ export type UserUncheckedUpdateWithoutAnnouncementsCreatedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6848,6 +6905,7 @@ export type UserCreateWithoutNotificationsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -6960,6 +7018,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -7088,6 +7147,7 @@ export type UserUpdateWithoutNotificationsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7200,6 +7260,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7312,6 +7373,7 @@ export type UserCreateWithoutReturnsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -7424,6 +7486,7 @@ export type UserUncheckedCreateWithoutReturnsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -7552,6 +7615,7 @@ export type UserUpdateWithoutReturnsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7664,6 +7728,7 @@ export type UserUncheckedUpdateWithoutReturnsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7776,6 +7841,7 @@ export type UserCreateWithoutDisputesInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -7888,6 +7954,7 @@ export type UserUncheckedCreateWithoutDisputesInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -8016,6 +8083,7 @@ export type UserUpdateWithoutDisputesInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8128,6 +8196,7 @@ export type UserUncheckedUpdateWithoutDisputesInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8240,6 +8309,7 @@ export type UserCreateWithoutCaseMessagesInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -8352,6 +8422,7 @@ export type UserUncheckedCreateWithoutCaseMessagesInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -8480,6 +8551,7 @@ export type UserUpdateWithoutCaseMessagesInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8592,6 +8664,7 @@ export type UserUncheckedUpdateWithoutCaseMessagesInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8704,6 +8777,7 @@ export type UserCreateWithoutOrderChatsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -8816,6 +8890,7 @@ export type UserUncheckedCreateWithoutOrderChatsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -8944,6 +9019,7 @@ export type UserUpdateWithoutOrderChatsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9056,6 +9132,7 @@ export type UserUncheckedUpdateWithoutOrderChatsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9168,6 +9245,7 @@ export type UserCreateWithoutAccountRecoveryRequestsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -9280,6 +9358,7 @@ export type UserUncheckedCreateWithoutAccountRecoveryRequestsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -9408,6 +9487,7 @@ export type UserUpdateWithoutAccountRecoveryRequestsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9520,6 +9600,7 @@ export type UserUncheckedUpdateWithoutAccountRecoveryRequestsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9632,6 +9713,7 @@ export type UserCreateWithoutProfileChangeRequestsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -9744,6 +9826,7 @@ export type UserUncheckedCreateWithoutProfileChangeRequestsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -9872,6 +9955,7 @@ export type UserUpdateWithoutProfileChangeRequestsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9984,6 +10068,7 @@ export type UserUncheckedUpdateWithoutProfileChangeRequestsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10096,6 +10181,7 @@ export type UserCreateWithoutSecurityLogsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -10208,6 +10294,7 @@ export type UserUncheckedCreateWithoutSecurityLogsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -10336,6 +10423,7 @@ export type UserUpdateWithoutSecurityLogsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10448,6 +10536,7 @@ export type UserUncheckedUpdateWithoutSecurityLogsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10560,6 +10649,7 @@ export type UserCreateWithoutSessionInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -10672,6 +10762,7 @@ export type UserUncheckedCreateWithoutSessionInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -10800,6 +10891,7 @@ export type UserUpdateWithoutSessionInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10912,6 +11004,7 @@ export type UserUncheckedUpdateWithoutSessionInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11024,6 +11117,7 @@ export type UserCreateWithoutPaymentsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -11136,6 +11230,7 @@ export type UserUncheckedCreateWithoutPaymentsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -11264,6 +11359,7 @@ export type UserUpdateWithoutPaymentsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11376,6 +11472,7 @@ export type UserUncheckedUpdateWithoutPaymentsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11488,6 +11585,7 @@ export type UserCreateWithoutWalletTransactionsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -11600,6 +11698,7 @@ export type UserUncheckedCreateWithoutWalletTransactionsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -11728,6 +11827,7 @@ export type UserUpdateWithoutWalletTransactionsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11840,6 +11940,7 @@ export type UserUncheckedUpdateWithoutWalletTransactionsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11952,6 +12053,7 @@ export type UserCreateWithoutInvoicesInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -12064,6 +12166,7 @@ export type UserUncheckedCreateWithoutInvoicesInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -12192,6 +12295,7 @@ export type UserUpdateWithoutInvoicesInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12304,6 +12408,7 @@ export type UserUncheckedUpdateWithoutInvoicesInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12416,6 +12521,7 @@ export type UserCreateWithoutCardsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -12528,6 +12634,7 @@ export type UserUncheckedCreateWithoutCardsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -12656,6 +12763,7 @@ export type UserUpdateWithoutCardsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12768,6 +12876,7 @@ export type UserUncheckedUpdateWithoutCardsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12880,6 +12989,7 @@ export type UserCreateWithoutCreatedContractsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -12992,6 +13102,7 @@ export type UserUncheckedCreateWithoutCreatedContractsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -13120,6 +13231,7 @@ export type UserUpdateWithoutCreatedContractsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13232,6 +13344,7 @@ export type UserUncheckedUpdateWithoutCreatedContractsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13344,6 +13457,7 @@ export type UserCreateWithoutContractChangeRequestsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -13456,6 +13570,7 @@ export type UserUncheckedCreateWithoutContractChangeRequestsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -13573,6 +13688,7 @@ export type UserCreateWithoutResolvedContractChangesInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -13685,6 +13801,7 @@ export type UserUncheckedCreateWithoutResolvedContractChangesInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -13813,6 +13930,7 @@ export type UserUpdateWithoutContractChangeRequestsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13925,6 +14043,7 @@ export type UserUncheckedUpdateWithoutContractChangeRequestsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14048,6 +14167,7 @@ export type UserUpdateWithoutResolvedContractChangesInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14160,6 +14280,7 @@ export type UserUncheckedUpdateWithoutResolvedContractChangesInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14272,6 +14393,7 @@ export type UserCreateWithoutShippingWaybillsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -14384,6 +14506,7 @@ export type UserUncheckedCreateWithoutShippingWaybillsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -14512,6 +14635,7 @@ export type UserUpdateWithoutShippingWaybillsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14624,6 +14748,7 @@ export type UserUncheckedUpdateWithoutShippingWaybillsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14736,6 +14861,7 @@ export type UserCreateWithoutUpdatedShipmentsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -14848,6 +14974,7 @@ export type UserUncheckedCreateWithoutUpdatedShipmentsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -14976,6 +15103,7 @@ export type UserUpdateWithoutUpdatedShipmentsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15088,6 +15216,7 @@ export type UserUncheckedUpdateWithoutUpdatedShipmentsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15200,6 +15329,7 @@ export type UserCreateWithoutChangedShipmentStatusesInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -15312,6 +15442,7 @@ export type UserUncheckedCreateWithoutChangedShipmentStatusesInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -15440,6 +15571,7 @@ export type UserUpdateWithoutChangedShipmentStatusesInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15552,6 +15684,7 @@ export type UserUncheckedUpdateWithoutChangedShipmentStatusesInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15664,6 +15797,7 @@ export type UserCreateWithoutSubmittedReviewsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -15776,6 +15910,7 @@ export type UserUncheckedCreateWithoutSubmittedReviewsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -15904,6 +16039,7 @@ export type UserUpdateWithoutSubmittedReviewsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16016,6 +16152,7 @@ export type UserUncheckedUpdateWithoutSubmittedReviewsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16128,6 +16265,7 @@ export type UserCreateWithoutWithdrawalRequestsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -16240,6 +16378,7 @@ export type UserUncheckedCreateWithoutWithdrawalRequestsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -16357,6 +16496,7 @@ export type UserCreateWithoutProcessedWithdrawalsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -16469,6 +16609,7 @@ export type UserUncheckedCreateWithoutProcessedWithdrawalsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -16597,6 +16738,7 @@ export type UserUpdateWithoutWithdrawalRequestsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16709,6 +16851,7 @@ export type UserUncheckedUpdateWithoutWithdrawalRequestsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16832,6 +16975,7 @@ export type UserUpdateWithoutProcessedWithdrawalsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16944,6 +17088,7 @@ export type UserUncheckedUpdateWithoutProcessedWithdrawalsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -17056,6 +17201,7 @@ export type UserCreateWithoutPlatformErrorsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -17168,6 +17314,7 @@ export type UserUncheckedCreateWithoutPlatformErrorsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -17285,6 +17432,7 @@ export type UserCreateWithoutPlatformErrorsResolvedInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -17397,6 +17545,7 @@ export type UserUncheckedCreateWithoutPlatformErrorsResolvedInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -17525,6 +17674,7 @@ export type UserUpdateWithoutPlatformErrorsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -17637,6 +17787,7 @@ export type UserUncheckedUpdateWithoutPlatformErrorsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -17760,6 +17911,7 @@ export type UserUpdateWithoutPlatformErrorsResolvedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -17872,6 +18024,7 @@ export type UserUncheckedUpdateWithoutPlatformErrorsResolvedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -17984,6 +18137,7 @@ export type UserCreateWithoutCreatedViolationTypesInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -18096,6 +18250,7 @@ export type UserUncheckedCreateWithoutCreatedViolationTypesInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -18224,6 +18379,7 @@ export type UserUpdateWithoutCreatedViolationTypesInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -18336,6 +18492,7 @@ export type UserUncheckedUpdateWithoutCreatedViolationTypesInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -18448,6 +18605,7 @@ export type UserCreateWithoutViolationsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -18560,6 +18718,7 @@ export type UserUncheckedCreateWithoutViolationsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -18677,6 +18836,7 @@ export type UserCreateWithoutIssuedViolationsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -18789,6 +18949,7 @@ export type UserUncheckedCreateWithoutIssuedViolationsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -18917,6 +19078,7 @@ export type UserUpdateWithoutViolationsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -19029,6 +19191,7 @@ export type UserUncheckedUpdateWithoutViolationsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -19152,6 +19315,7 @@ export type UserUpdateWithoutIssuedViolationsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -19264,6 +19428,7 @@ export type UserUncheckedUpdateWithoutIssuedViolationsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -19376,6 +19541,7 @@ export type UserCreateWithoutViolationAppealsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -19488,6 +19654,7 @@ export type UserUncheckedCreateWithoutViolationAppealsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -19605,6 +19772,7 @@ export type UserCreateWithoutReviewedAppealsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -19717,6 +19885,7 @@ export type UserUncheckedCreateWithoutReviewedAppealsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -19845,6 +20014,7 @@ export type UserUpdateWithoutViolationAppealsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -19957,6 +20127,7 @@ export type UserUncheckedUpdateWithoutViolationAppealsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -20080,6 +20251,7 @@ export type UserUpdateWithoutReviewedAppealsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -20192,6 +20364,7 @@ export type UserUncheckedUpdateWithoutReviewedAppealsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -20304,6 +20477,7 @@ export type UserCreateWithoutPenaltyActionsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -20416,6 +20590,7 @@ export type UserUncheckedCreateWithoutPenaltyActionsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -20533,6 +20708,7 @@ export type UserCreateWithoutApprovedPenaltiesInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -20645,6 +20821,7 @@ export type UserUncheckedCreateWithoutApprovedPenaltiesInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -20773,6 +20950,7 @@ export type UserUpdateWithoutPenaltyActionsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -20885,6 +21063,7 @@ export type UserUncheckedUpdateWithoutPenaltyActionsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -21008,6 +21187,7 @@ export type UserUpdateWithoutApprovedPenaltiesInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -21120,6 +21300,7 @@ export type UserUncheckedUpdateWithoutApprovedPenaltiesInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -21232,6 +21413,7 @@ export type UserCreateWithoutScoreLogsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -21344,6 +21526,7 @@ export type UserUncheckedCreateWithoutScoreLogsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -21472,6 +21655,7 @@ export type UserUpdateWithoutScoreLogsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -21584,6 +21768,7 @@ export type UserUncheckedUpdateWithoutScoreLogsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -21696,6 +21881,7 @@ export type UserCreateWithoutAdminActivityLogsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -21808,6 +21994,7 @@ export type UserUncheckedCreateWithoutAdminActivityLogsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -21936,6 +22123,7 @@ export type UserUpdateWithoutAdminActivityLogsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -22048,6 +22236,7 @@ export type UserUncheckedUpdateWithoutAdminActivityLogsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -22160,6 +22349,7 @@ export type UserCreateWithoutLoyaltyReviewAlertsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -22272,6 +22462,7 @@ export type UserUncheckedCreateWithoutLoyaltyReviewAlertsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -22389,6 +22580,7 @@ export type UserCreateWithoutDecidedLoyaltyAlertsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -22501,6 +22693,7 @@ export type UserUncheckedCreateWithoutDecidedLoyaltyAlertsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -22629,6 +22822,7 @@ export type UserUpdateWithoutLoyaltyReviewAlertsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -22741,6 +22935,7 @@ export type UserUncheckedUpdateWithoutLoyaltyReviewAlertsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -22864,6 +23059,7 @@ export type UserUpdateWithoutDecidedLoyaltyAlertsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -22976,6 +23172,7 @@ export type UserUncheckedUpdateWithoutDecidedLoyaltyAlertsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -23088,6 +23285,7 @@ export type UserCreateWithoutRiskAlertsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -23200,6 +23398,7 @@ export type UserUncheckedCreateWithoutRiskAlertsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -23317,6 +23516,7 @@ export type UserCreateWithoutReviewedRiskAlertsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -23429,6 +23629,7 @@ export type UserUncheckedCreateWithoutReviewedRiskAlertsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -23557,6 +23758,7 @@ export type UserUpdateWithoutRiskAlertsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -23669,6 +23871,7 @@ export type UserUncheckedUpdateWithoutRiskAlertsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -23792,6 +23995,7 @@ export type UserUpdateWithoutReviewedRiskAlertsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -23904,6 +24108,7 @@ export type UserUncheckedUpdateWithoutReviewedRiskAlertsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -24016,6 +24221,7 @@ export type UserCreateWithoutAdminPermissionInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -24128,6 +24334,7 @@ export type UserUncheckedCreateWithoutAdminPermissionInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -24245,6 +24452,7 @@ export type UserCreateWithoutCreatedAdminPermissionsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -24357,6 +24565,7 @@ export type UserUncheckedCreateWithoutCreatedAdminPermissionsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -24474,6 +24683,7 @@ export type UserCreateWithoutUpdatedAdminPermissionsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -24586,6 +24796,7 @@ export type UserUncheckedCreateWithoutUpdatedAdminPermissionsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -24714,6 +24925,7 @@ export type UserUpdateWithoutAdminPermissionInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -24826,6 +25038,7 @@ export type UserUncheckedUpdateWithoutAdminPermissionInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -24949,6 +25162,7 @@ export type UserUpdateWithoutCreatedAdminPermissionsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -25061,6 +25275,7 @@ export type UserUncheckedUpdateWithoutCreatedAdminPermissionsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -25184,6 +25399,7 @@ export type UserUpdateWithoutUpdatedAdminPermissionsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -25296,6 +25512,7 @@ export type UserUncheckedUpdateWithoutUpdatedAdminPermissionsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -25408,6 +25625,7 @@ export type UserCreateWithoutVerificationTasksAssignedInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -25520,6 +25738,7 @@ export type UserUncheckedCreateWithoutVerificationTasksAssignedInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -25637,6 +25856,7 @@ export type UserCreateWithoutVerificationTasksCreatedInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -25749,6 +25969,7 @@ export type UserUncheckedCreateWithoutVerificationTasksCreatedInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -25877,6 +26098,7 @@ export type UserUpdateWithoutVerificationTasksAssignedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -25989,6 +26211,7 @@ export type UserUncheckedUpdateWithoutVerificationTasksAssignedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -26112,6 +26335,7 @@ export type UserUpdateWithoutVerificationTasksCreatedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -26224,6 +26448,7 @@ export type UserUncheckedUpdateWithoutVerificationTasksCreatedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -26336,6 +26561,7 @@ export type UserCreateWithoutVerificationTaskPhotosInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -26448,6 +26674,7 @@ export type UserUncheckedCreateWithoutVerificationTaskPhotosInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -26576,6 +26803,7 @@ export type UserUpdateWithoutVerificationTaskPhotosInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -26688,6 +26916,7 @@ export type UserUncheckedUpdateWithoutVerificationTaskPhotosInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -26800,6 +27029,7 @@ export type UserCreateWithoutVerificationLinksCreatedInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -26912,6 +27142,7 @@ export type UserUncheckedCreateWithoutVerificationLinksCreatedInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -27029,6 +27260,7 @@ export type UserCreateWithoutVerificationLinksAssignedInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -27141,6 +27373,7 @@ export type UserUncheckedCreateWithoutVerificationLinksAssignedInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -27269,6 +27502,7 @@ export type UserUpdateWithoutVerificationLinksCreatedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -27381,6 +27615,7 @@ export type UserUncheckedUpdateWithoutVerificationLinksCreatedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -27504,6 +27739,7 @@ export type UserUpdateWithoutVerificationLinksAssignedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -27616,6 +27852,7 @@ export type UserUncheckedUpdateWithoutVerificationLinksAssignedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -27728,6 +27965,7 @@ export type UserCreateWithoutVerificationActivityLogsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -27840,6 +28078,7 @@ export type UserUncheckedCreateWithoutVerificationActivityLogsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -27968,6 +28207,7 @@ export type UserUpdateWithoutVerificationActivityLogsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -28080,6 +28320,7 @@ export type UserUncheckedUpdateWithoutVerificationActivityLogsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -28192,6 +28433,7 @@ export type UserCreateWithoutFinancialSettlementsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -28304,6 +28546,7 @@ export type UserUncheckedCreateWithoutFinancialSettlementsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -28432,6 +28675,7 @@ export type UserUpdateWithoutFinancialSettlementsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -28544,6 +28788,7 @@ export type UserUncheckedUpdateWithoutFinancialSettlementsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -28656,6 +28901,7 @@ export type UserCreateWithoutFinancialAdjustmentsCreatedInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -28768,6 +29014,7 @@ export type UserUncheckedCreateWithoutFinancialAdjustmentsCreatedInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -28896,6 +29143,7 @@ export type UserUpdateWithoutFinancialAdjustmentsCreatedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -29008,6 +29256,7 @@ export type UserUncheckedUpdateWithoutFinancialAdjustmentsCreatedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -29120,6 +29369,7 @@ export type UserCreateWithoutShippingCompanySettlementsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -29232,6 +29482,7 @@ export type UserUncheckedCreateWithoutShippingCompanySettlementsInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -29360,6 +29611,7 @@ export type UserUpdateWithoutShippingCompanySettlementsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -29472,6 +29724,7 @@ export type UserUncheckedUpdateWithoutShippingCompanySettlementsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -29584,6 +29837,7 @@ export type UserCreateManyReferredByInput = {
   status?: $Enums.UserStatus
   name?: string | null
   emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
   otpCode?: string | null
   otpExpiresAt?: Date | string | null
   createdAt?: Date | string
@@ -29639,6 +29893,7 @@ export type UserUpdateWithoutReferredByInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -29751,6 +30006,7 @@ export type UserUncheckedUpdateWithoutReferredByInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -29863,6 +30119,7 @@ export type UserUncheckedUpdateManyWithoutReferredByInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -30426,6 +30683,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   status?: boolean
   name?: boolean
   emailVerifiedAt?: boolean
+  phoneVerifiedAt?: boolean
   otpCode?: boolean
   otpExpiresAt?: boolean
   createdAt?: boolean
@@ -30541,6 +30799,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   status?: boolean
   name?: boolean
   emailVerifiedAt?: boolean
+  phoneVerifiedAt?: boolean
   otpCode?: boolean
   otpExpiresAt?: boolean
   createdAt?: boolean
@@ -30598,6 +30857,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   status?: boolean
   name?: boolean
   emailVerifiedAt?: boolean
+  phoneVerifiedAt?: boolean
   otpCode?: boolean
   otpExpiresAt?: boolean
   createdAt?: boolean
@@ -30655,6 +30915,7 @@ export type UserSelectScalar = {
   status?: boolean
   name?: boolean
   emailVerifiedAt?: boolean
+  phoneVerifiedAt?: boolean
   otpCode?: boolean
   otpExpiresAt?: boolean
   createdAt?: boolean
@@ -30700,7 +30961,7 @@ export type UserSelectScalar = {
   restrictionAlertMessage?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "phone" | "passwordHash" | "countryCode" | "country" | "role" | "status" | "name" | "emailVerifiedAt" | "otpCode" | "otpExpiresAt" | "createdAt" | "updatedAt" | "avatar" | "recoveryStatus" | "withdrawalsFrozenUntil" | "lastLoginIp" | "lastLoginDevice" | "widersContactId" | "whatsappOptIn" | "widersSyncedAt" | "adminNotes" | "suspendedUntil" | "suspendReason" | "bankName" | "bankAccountHolder" | "bankIban" | "bankSwift" | "bankDetailsVerified" | "stripeAccountId" | "stripeOnboarded" | "stripeCustomerId" | "customerBalance" | "customerFrozenBalance" | "loyaltyTier" | "pointsLastResetAt" | "totalSpent" | "loyaltyPoints" | "referralCount" | "referralCode" | "referredById" | "referralStartsAt" | "violationScore" | "totalDeliveredOrders" | "totalReturnDisputeOrders" | "cachedReturnRate" | "withdrawalsFrozen" | "withdrawalFreezeNote" | "withdrawalFreezeSignature" | "orderLimit" | "dailyOrderCount" | "restrictionAlertMessage", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "phone" | "passwordHash" | "countryCode" | "country" | "role" | "status" | "name" | "emailVerifiedAt" | "phoneVerifiedAt" | "otpCode" | "otpExpiresAt" | "createdAt" | "updatedAt" | "avatar" | "recoveryStatus" | "withdrawalsFrozenUntil" | "lastLoginIp" | "lastLoginDevice" | "widersContactId" | "whatsappOptIn" | "widersSyncedAt" | "adminNotes" | "suspendedUntil" | "suspendReason" | "bankName" | "bankAccountHolder" | "bankIban" | "bankSwift" | "bankDetailsVerified" | "stripeAccountId" | "stripeOnboarded" | "stripeCustomerId" | "customerBalance" | "customerFrozenBalance" | "loyaltyTier" | "pointsLastResetAt" | "totalSpent" | "loyaltyPoints" | "referralCount" | "referralCode" | "referredById" | "referralStartsAt" | "violationScore" | "totalDeliveredOrders" | "totalReturnDisputeOrders" | "cachedReturnRate" | "withdrawalsFrozen" | "withdrawalFreezeNote" | "withdrawalFreezeSignature" | "orderLimit" | "dailyOrderCount" | "restrictionAlertMessage", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   store?: boolean | Prisma.User$storeArgs<ExtArgs>
   orders?: boolean | Prisma.User$ordersArgs<ExtArgs>
@@ -30842,6 +31103,10 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     status: $Enums.UserStatus
     name: string | null
     emailVerifiedAt: Date | null
+    /**
+     * Set only when the holder proved control of the CURRENT phone with a WhatsApp OTP.
+     */
+    phoneVerifiedAt: Date | null
     otpCode: string | null
     otpExpiresAt: Date | null
     createdAt: Date
@@ -31376,6 +31641,7 @@ export interface UserFieldRefs {
   readonly status: Prisma.FieldRef<"User", 'UserStatus'>
   readonly name: Prisma.FieldRef<"User", 'String'>
   readonly emailVerifiedAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly phoneVerifiedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly otpCode: Prisma.FieldRef<"User", 'String'>
   readonly otpExpiresAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>

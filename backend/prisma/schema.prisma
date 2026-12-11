@@ -214,6 +214,8 @@ model User {
   status          UserStatus @default(ACTIVE)
   name            String?
   emailVerifiedAt DateTime?  @map("email_verified_at") @db.Timestamptz
+  /// Set only when the holder proved control of the CURRENT phone with a WhatsApp OTP.
+  phoneVerifiedAt DateTime?  @map("phone_verified_at") @db.Timestamptz
   otpCode         String?    @map("otp_code")
   otpExpiresAt    DateTime?  @map("otp_expires_at") @db.Timestamptz
 
@@ -1142,7 +1144,7 @@ model AccountRecoveryRequest {
   newPhone String? @map("new_phone")
   oldEmail String? @map("old_email")
   newEmail String? @map("new_email")
-  /// PENDING_REVIEW | APPROVED_AWAITING_CONTACTS | APPROVED | REJECTED
+  /// PENDING_REVIEW | APPROVED_AWAITING_CONTACTS | APPROVED | REJECTED | CLOSED
   status   String  @default("PENDING_REVIEW")
 
   // Risk Profile Snapshot

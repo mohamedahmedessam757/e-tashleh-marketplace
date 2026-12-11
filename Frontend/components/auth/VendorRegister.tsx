@@ -12,6 +12,7 @@ import { OTPVerification } from './OTPVerification';
 import { OTPMethodSelection } from './OTPMethodSelection';
 import { authApi } from '@/services/api/auth';
 import { otpSecondsFromMinutes } from '../../utils/otpConfig';
+import { formatApiErrorMessage } from '../../utils/formatApiErrorMessage';
 import { consumeRegisterPrefill } from '../../utils/registerPrefill';
 import { useCatalogStore } from '../../stores/useCatalogStore';
 import { MultiSelectDropdown } from '../ui/MultiSelectDropdown';
@@ -470,7 +471,14 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
     } catch (err: any) {
       console.error('Vendor Registration Error', err);
       if (err.response?.status === 409) {
-        setError(t.auth.errors?.phoneExists || 'Phone number already exists');
+        // Server says which identity clashed (email vs phone) — show its localized text.
+        setError(
+          formatApiErrorMessage(
+            err,
+            t.auth.errors?.phoneExists || 'Phone number already exists',
+            language === 'ar' ? 'ar' : 'en',
+          ),
+        );
       } else {
         setError(err.response?.data?.message || t.auth.errors?.registrationFailed);
       }
@@ -719,11 +727,13 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
                       );
                       setOtpStep('verify');
                     } catch (err: any) {
-                      const errorMsg = err.response?.data?.message || err.message;
                       setOtpMethodError(
-                        errorMsg ||
+                        formatApiErrorMessage(
+                          err,
                           t.auth.errors?.registrationFailed ||
-                          (language === 'ar' ? 'فشل إرسال رمز التحقق' : 'Failed to send verification code'),
+                            (language === 'ar' ? 'فشل إرسال رمز التحقق' : 'Failed to send verification code'),
+                          language === 'ar' ? 'ar' : 'en',
+                        ),
                       );
                     } finally {
                       setIsSendingOtp(false);

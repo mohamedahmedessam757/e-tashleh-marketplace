@@ -4810,8 +4810,8 @@ export class PaymentsService {
                 await this.notifications.create({
                     recipientId: admin.id,
                     recipientRole: 'ADMIN',
-                    titleAr: 'طلب سحب جديد',
-                    titleEn: 'New Withdrawal Request',
+                    titleAr: 'طلب سحب رصيد مبيعات تاجر',
+                    titleEn: 'New Merchant Sales Balance Withdrawal Request',
                     messageAr: `قام التاجر ${store.name} بطلب سحب ${amount} AED عبر ${payoutMethod === 'STRIPE' ? 'Stripe' : 'تحويل بنكي'}`,
                     messageEn: `Merchant ${store.name} requested a ${methodLabel} withdrawal of ${amount} AED`,
                     type: 'SYSTEM',

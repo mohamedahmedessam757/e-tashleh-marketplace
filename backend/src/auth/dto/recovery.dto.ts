@@ -164,6 +164,24 @@ export class AdminResolveRecoveryDto {
     rejectionReason?: string;
 }
 
+export class AdminReissueRecoveryDto {
+    @IsString()
+    @IsNotEmpty()
+    requestId: string;
+}
+
+export class AdminCloseRecoveryDto {
+    @IsString()
+    @IsNotEmpty()
+    requestId: string;
+
+    /** Stored in the audit and security logs. Never emailed. */
+    @IsString()
+    @IsNotEmpty()
+    @MinLength(5)
+    reason: string;
+}
+
 export class AdminFreezeUserDto {
     @IsString()
     @IsNotEmpty()

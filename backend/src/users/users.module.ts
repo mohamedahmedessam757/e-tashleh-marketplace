@@ -7,6 +7,10 @@ import { AuthModule } from '../auth/auth.module';
 import { AuditLogsModule } from '../audit-logs/audit-logs.module';
 import { ContactChangeService } from './contact-change/contact-change.service';
 import { ContactChangeController } from './contact-change/contact-change.controller';
+import { EmailVerificationService } from './email-verification/email-verification.service';
+import { EmailVerificationController } from './email-verification/email-verification.controller';
+import { PhoneVerificationService } from './phone-verification/phone-verification.service';
+import { PhoneVerificationController } from './phone-verification/phone-verification.controller';
 
 @Module({
   imports: [
@@ -15,8 +19,13 @@ import { ContactChangeController } from './contact-change/contact-change.control
     forwardRef(() => AuthModule),
     AuditLogsModule,
   ],
-  controllers: [UsersController, ContactChangeController],
-  providers: [UsersService, ContactChangeService],
+  controllers: [
+    UsersController,
+    ContactChangeController,
+    EmailVerificationController,
+    PhoneVerificationController,
+  ],
+  providers: [UsersService, ContactChangeService, EmailVerificationService, PhoneVerificationService],
   exports: [UsersService],
 })
 export class UsersModule { }

@@ -37,7 +37,31 @@ function shouldSend(key: string): boolean {
   return true;
 }
 
+function isNoise(payload: ReportPayload): boolean {
+  const name = payload.errorName || '';
+  const message = payload.message || '';
+  if (name === 'AbortError' || /signal is aborted/i.test(message)) return true;
+  if (message === 'Failed to fetch' || message === 'Script error.' || message === 'Script error') return true;
+  if (/__firefox__|window\.ethereum|webkit\.messageHandlers/i.test(message)) return true;
+  if (/Failed to load Stripe\.js/i.test(message)) return true;
+  return false;
+}
+
+function reloadOnceForStaleChunk(message: string): void {
+  if (!/dynamically imported module|Importing a module script failed|ChunkLoadError/i.test(message)) return;
+  const key = 'etashleh_chunk_reload';
+  try {
+    if (sessionStorage.getItem(key) === '1') return;
+    sessionStorage.setItem(key, '1');
+    window.location.reload();
+  } catch {
+    /* ignore */
+  }
+}
+
 export async function reportPlatformError(payload: ReportPayload): Promise<void> {
+  if (isNoise(payload)) return;
+  reloadOnceForStaleChunk(payload.message);
   const fingerprint = `${payload.errorName}:${payload.message.slice(0, 120)}:${payload.requestPath || window.location.pathname}`;
   if (!shouldSend(fingerprint)) return;
 

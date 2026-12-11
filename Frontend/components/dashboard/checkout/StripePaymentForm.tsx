@@ -9,7 +9,8 @@ import { loadStripe } from '@stripe/stripe-js';
 import { Loader2, ShieldCheck, Lock } from 'lucide-react';
 import { useLanguage } from './../../../contexts/LanguageContext';
 
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY);
+const stripePublishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
+const stripePromise = stripePublishableKey ? loadStripe(stripePublishableKey) : null;
 
 interface StripePaymentFormProps {
   clientSecret: string;

@@ -34,12 +34,17 @@ function messageFromPayload(payload: unknown): string | null {
 export function formatApiErrorMessage(
   err: unknown,
   fallback = 'Something went wrong',
+  language?: 'ar' | 'en',
 ): string {
   if (err == null) return fallback;
   if (typeof err === 'string') return err.trim() || fallback;
 
   // NestJS body lives on axiosError.response.data — check before generic Error.message
   const responseData = (err as { response?: { data?: unknown } })?.response?.data;
+  if (language === 'ar' && responseData && typeof responseData === 'object') {
+    const ar = (responseData as { messageAr?: unknown }).messageAr;
+    if (typeof ar === 'string' && ar.trim()) return ar.trim();
+  }
   if (responseData != null && responseData !== err) {
     const fromBody = messageFromPayload(responseData);
     if (fromBody) return fromBody;

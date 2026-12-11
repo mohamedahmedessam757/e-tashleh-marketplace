@@ -128,7 +128,8 @@ async function bootstrap() {
                 return;
             }
 
-            callback(new Error(`Origin ${origin} not allowed by CORS`), false);
+            // Deny without throwing. An Error here becomes a 500 and floods the platform error log.
+            callback(null, false);
         },
         methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
         credentials: true,

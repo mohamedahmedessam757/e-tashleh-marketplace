@@ -11,6 +11,8 @@ import { AuditLogsModule } from '../audit-logs/audit-logs.module';
 import { PlatformSettingsModule } from '../platform-settings/platform-settings.module';
 import { jwtModuleAsyncOptions } from './jwt-module.config';
 import { OtpService } from './otp.service';
+import { ContactSecurityService } from './contact-security.service';
+import { ContactProofService } from './contact-proof.service';
 
 @Module({
   imports: [
@@ -22,7 +24,14 @@ import { OtpService } from './otp.service';
     jwtModuleAsyncOptions,
   ],
   controllers: [AuthController, RecoveryController],
-  providers: [AuthService, RecoveryService, OtpService, JwtStrategy],
-  exports: [AuthService, RecoveryService, OtpService],
+  providers: [
+    AuthService,
+    RecoveryService,
+    OtpService,
+    JwtStrategy,
+    ContactSecurityService,
+    ContactProofService,
+  ],
+  exports: [AuthService, RecoveryService, OtpService, ContactSecurityService, ContactProofService],
 })
 export class AuthModule { }

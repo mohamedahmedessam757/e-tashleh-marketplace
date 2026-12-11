@@ -1,4 +1,4 @@
-import { Injectable, ConflictException, BadRequestException } from '@nestjs/common';
+import { Injectable, ConflictException, BadRequestException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import * as bcrypt from 'bcrypt';
@@ -21,6 +21,40 @@ import {
   normalizeReferralCode,
   REFERRAL_SAME_IP_DAILY_CAP,
 } from '../loyalty/referral-fraud.util';
+import { normalizeEmail } from '../common/email/email-normalize.util';
+import { gulfPhoneLookupVariants, normalizeGulfPhone } from '../common/phone/gulf-phone.util';
+
+/** Duplicate-identity errors carry a stable code + Arabic text so the UI can localise them. */
+export function emailAlreadyRegisteredError(): ConflictException {
+  return new ConflictException({
+    statusCode: 409,
+    code: 'EMAIL_ALREADY_REGISTERED',
+    message: 'This email is already registered. Please use a different email or sign in.',
+    messageAr: 'هذا البريد الإلكتروني مسجّل مسبقاً. استخدم بريداً آخر أو سجّل الدخول.',
+  });
+}
+
+export function phoneAlreadyRegisteredError(): ConflictException {
+  return new ConflictException({
+    statusCode: 409,
+    code: 'PHONE_ALREADY_REGISTERED',
+    message: 'This phone number is already registered. Please use a different number or sign in.',
+    messageAr: 'رقم الجوال هذا مسجّل مسبقاً. استخدم رقماً آخر أو سجّل الدخول.',
+  });
+}
+
+/**
+ * Prisma (esp. with driver adapters) does not always expose `meta.target` as a plain
+ * array, so inspect the whole meta payload for the violated column / constraint name.
+ */
+function uniqueViolationMentions(error: unknown, field: 'email' | 'phone'): boolean {
+  try {
+    const meta = (error as { meta?: unknown })?.meta;
+    return JSON.stringify(meta ?? {}).toLowerCase().includes(field);
+  } catch {
+    return false;
+  }
+}
 
 @Injectable()
 export class UsersService {
@@ -31,13 +65,23 @@ export class UsersService {
     private auditLogs: AuditLogsService
   ) { }
 
-  async create(createUserDto: CreateUserDto): Promise<User> {
-    const existingUser = await this.prisma.user.findUnique({
-      where: { email: createUserDto.email },
-    });
+  async create(rawDto: CreateUserDto): Promise<User> {
+    // Canonical identity: one mailbox / one mobile number = one account, whatever the casing
+    // or formatting the client typed ("Khurayef@Yahoo.com", "0536…", "+9660536…", "٩٦٦٥٣٦…").
+    const normalizedPhone = rawDto.phone?.trim()
+      ? normalizeGulfPhone(rawDto.phone, rawDto.countryCode)
+      : undefined;
+    const createUserDto: CreateUserDto = {
+      ...rawDto,
+      email: normalizeEmail(rawDto.email),
+      ...(normalizedPhone ? { phone: normalizedPhone } : {}),
+    };
 
-    if (existingUser) {
-      throw new ConflictException('User with this email already exists');
+    if (await this.findByEmail(createUserDto.email)) {
+      throw emailAlreadyRegisteredError();
+    }
+    if (createUserDto.phone && (await this.findByPhone(createUserDto.phone, createUserDto.countryCode))) {
+      throw phoneAlreadyRegisteredError();
     }
 
     const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
@@ -361,22 +405,32 @@ export class UsersService {
 
       return createdUser;
     } catch (error) {
-      if (error.code === 'P2002') {
-        if (error.meta?.target?.includes('phone')) {
-          throw new ConflictException('Phone number already exists');
-        }
-        if (error.meta?.target?.includes('email')) {
-          throw new ConflictException('Email already exists');
-        }
+      if (error?.code === 'P2002') {
+        // Concurrent double-submit that slipped past the pre-checks above.
+        if (uniqueViolationMentions(error, 'phone')) throw phoneAlreadyRegisteredError();
+        if (uniqueViolationMentions(error, 'email')) throw emailAlreadyRegisteredError();
       }
       throw error;
     }
   }
 
+  /**
+   * Case-insensitive account lookup. New rows are always stored lower-case; the
+   * fallback query (served by idx_users_email_lower) finds legacy mixed-case rows.
+   */
   async findByEmail(email: string): Promise<User | null> {
-    return this.prisma.user.findUnique({
-      where: { email },
-    });
+    const normalized = normalizeEmail(email);
+    if (!normalized) return null;
+
+    const exact = await this.prisma.user.findUnique({ where: { email: normalized } });
+    if (exact) return exact;
+
+    const legacy = await this.prisma.$queryRaw<Array<{ id: string }>>`
+      SELECT id FROM users WHERE lower(email) = ${normalized} LIMIT 1
+    `;
+    return legacy[0]
+      ? this.prisma.user.findUnique({ where: { id: legacy[0].id } })
+      : null;
   }
 
   async findById(id: string): Promise<User | null> {
@@ -385,7 +439,38 @@ export class UsersService {
     });
   }
 
-  async findByPhone(phone: string): Promise<User | null> {
+  /**
+   * Uniqueness gate for every path that BINDS an email to an existing account (contact change,
+   * recovery, admin-approved change). Case-insensitive, same canonicalisation as registration.
+   */
+  async assertEmailAvailable(email: string, excludeUserId?: string): Promise<void> {
+    const normalized = normalizeEmail(email);
+    if (!normalized) return;
+    const rows = excludeUserId
+      ? await this.prisma.$queryRaw<Array<{ id: string }>>`
+          SELECT id FROM users WHERE lower(email) = ${normalized} AND id <> ${excludeUserId}::uuid LIMIT 1
+        `
+      : await this.prisma.$queryRaw<Array<{ id: string }>>`
+          SELECT id FROM users WHERE lower(email) = ${normalized} LIMIT 1
+        `;
+    if (rows.length > 0) throw emailAlreadyRegisteredError();
+  }
+
+  /** Same as {@link assertEmailAvailable} for phones — every legacy spelling counts as taken. */
+  async assertPhoneAvailable(
+    phone: string,
+    excludeUserId?: string,
+    countryCode?: string | null,
+  ): Promise<void> {
+    const existing = await this.findByPhone(phone, countryCode, excludeUserId);
+    if (existing) throw phoneAlreadyRegisteredError();
+  }
+
+  async findByPhone(
+    phone: string,
+    countryCode?: string | null,
+    excludeUserId?: string,
+  ): Promise<User | null> {
     // Normalize phone input to handle different formats query
     // detailed logic:
     // 1. If starts with +966, try also 05... and 966...
@@ -449,12 +534,17 @@ export class UsersService {
       if (!possibleFormats.includes('+' + saudiIntl)) possibleFormats.push('+' + saudiIntl);
     }
 
-    console.log(`[Auth Debug] Phone Search: Input='${phone}', Clean='${clean}', FormatsChecked=`, possibleFormats);
+    // Canonical variants: handles Arabic-Indic digits, "00966…", "+9660…" and whitespace,
+    // so a number can never be re-registered just by changing how it is typed.
+    for (const variant of gulfPhoneLookupVariants(phone, countryCode)) {
+      if (!possibleFormats.includes(variant)) possibleFormats.push(variant);
+    }
 
     // Use findFirst with OR
     return this.prisma.user.findFirst({
       where: {
-        phone: { in: possibleFormats }
+        phone: { in: possibleFormats },
+        ...(excludeUserId ? { id: { not: excludeUserId } } : {}),
       },
     });
   }
@@ -709,7 +799,9 @@ export class UsersService {
       }
     });
 
-    if (!user) return null;
+    if (!user || user.role !== 'CUSTOMER') {
+      throw new NotFoundException('Customer not found');
+    }
 
     const totalOrders = user.orders.length;
     const completedOrders = user.orders.filter(o => ['COMPLETED', 'DELIVERED'].includes(o.status));
@@ -845,9 +937,24 @@ export class UsersService {
     // role / balance / status via a crafted request body.
     const safeData: Prisma.UserUpdateInput = { updatedAt: new Date() };
     if (typeof data.name === 'string') safeData.name = data.name;
-    if (typeof data.email === 'string') safeData.email = data.email.trim().toLowerCase();
+    if (typeof data.email === 'string') {
+      const nextEmail = normalizeEmail(data.email);
+      const current = await this.prisma.user.findUnique({ where: { id }, select: { email: true } });
+      safeData.email = nextEmail;
+      // An admin-typed address has not been proven by its owner yet.
+      if (current && normalizeEmail(current.email) !== nextEmail) {
+        safeData.emailVerifiedAt = null;
+      }
+    }
     if (typeof data.country === 'string') safeData.country = data.country;
-    if (typeof data.phone === 'string') safeData.phone = data.phone;
+    if (typeof data.phone === 'string') {
+      const current = await this.prisma.user.findUnique({ where: { id }, select: { phone: true } });
+      safeData.phone = data.phone;
+      // An admin-typed number has not been proven by its owner yet.
+      if (!current || current.phone !== data.phone) {
+        safeData.phoneVerifiedAt = null;
+      }
+    }
 
     return this.prisma.user.update({
       where: { id },

@@ -445,6 +445,12 @@ function AppContent() {
 
   const handleSecureLogout = () => {
     import('./utils/clearAuthStorage').then(({ clearAuthStorage }) => clearAuthStorage());
+    import('./stores/useNotificationStore').then(({ useNotificationStore }) => {
+      useNotificationStore.getState().clearNotifications();
+    });
+    import('./stores/useVendorStore').then(({ useVendorStore }) => {
+      useVendorStore.getState().reset();
+    });
     setUserRole(null);
     handleBackToHome();
   };
@@ -513,6 +519,8 @@ function AppContent() {
     ]);
     useVendorStore.getState().reset();
     useProfileStore.getState().clearProfile();
+    const { useNotificationStore } = await import('./stores/useNotificationStore');
+    useNotificationStore.getState().clearNotifications();
     setUserRole(role);
     // Ensure dashboard i18n is warm before the first dashboard paint (avoids empty t.dashboard crash).
     try {

@@ -14,6 +14,7 @@ import { MerchantShippingPayAlert } from './MerchantShippingPayAlert';
 import { LicenseExpiryBanner } from './LicenseExpiryBanner';
 import { StripeActivationBanner } from './StripeActivationBanner';
 import { PolicyChangeBanner } from '../../ui/PolicyChangeBanner';
+import { EmailVerificationNotice } from '../../ui/EmailVerificationNotice';
 import { formatOrderDisplayId } from '../../../utils/orderDisplayId';
 import {
     belongsToMerchantStore,
@@ -279,6 +280,7 @@ export const MerchantHome: React.FC<MerchantHomeProps> = ({ onNavigate }) => {
     return (
         <div className="space-y-5 sm:space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-12 min-w-0 overflow-x-clip">
 
+            <EmailVerificationNotice />
             <PolicyChangeBanner audience="VENDOR" />
             <StripeActivationBanner onNavigate={onNavigate} />
             <LicenseExpiryBanner onNavigate={onNavigate} />

@@ -66,23 +66,31 @@ export const AdminCustomerProfile: React.FC<AdminCustomerProfileProps> = ({ cust
     const ArrowIcon = isAr ? ChevronRight : ChevronLeft;
 
     const loadData = async (silent = false) => {
-        if (!silent) setIsLoading(true);
-        const data = await fetchCustomerById(customerId);
-        if (data) {
-            setCustomer(data);
-            setInternalNotes(data.adminNotes || '');
-            setRestrictionData({
-                withdrawalsFrozen: data.withdrawalsFrozen || false,
-                withdrawalFreezeNote: data.withdrawalFreezeNote || '',
-                orderLimit: data.orderLimit || -1,
-                restrictionAlertMessage: data.restrictionAlertMessage || ''
-            });
-            if (silent) {
-                setIsLive(true);
-                setTimeout(() => setIsLive(false), 3000);
-            }
+        if (!silent) {
+            setIsLoading(true);
+            setCustomer(null);
         }
-        setIsLoading(false);
+        try {
+            const data = await fetchCustomerById(customerId);
+            if (data) {
+                setCustomer(data);
+                setInternalNotes(data.adminNotes || '');
+                setRestrictionData({
+                    withdrawalsFrozen: data.withdrawalsFrozen || false,
+                    withdrawalFreezeNote: data.withdrawalFreezeNote || '',
+                    orderLimit: data.orderLimit || -1,
+                    restrictionAlertMessage: data.restrictionAlertMessage || ''
+                });
+                if (silent) {
+                    setIsLive(true);
+                    setTimeout(() => setIsLive(false), 3000);
+                }
+            } else if (!silent) {
+                setCustomer(null);
+            }
+        } finally {
+            if (!silent) setIsLoading(false);
+        }
     };
 
     useEffect(() => {
@@ -380,7 +388,28 @@ export const AdminCustomerProfile: React.FC<AdminCustomerProfileProps> = ({ cust
         );
     }
 
-    if (!customer) return <div className="text-white p-8 text-center">{isAr ? 'العميل غير موجود' : 'Customer not found'}</div>;
+    if (!customer) {
+        return (
+            <div className="max-w-lg mx-auto mt-16 p-8 rounded-3xl border border-white/10 bg-white/[0.03] text-center space-y-4">
+                <AlertTriangle className="mx-auto text-amber-400" size={36} />
+                <h2 className="text-xl font-black text-white">
+                    {isAr ? 'لا توجد بيانات لهذا العميل' : 'No data for this customer'}
+                </h2>
+                <p className="text-sm text-white/50 leading-relaxed">
+                    {isAr
+                        ? 'الإشعار موجود، لكن الحساب لم يُحفظ لأن محاولة التسجيل لم تكتمل. لا يوجد ملف يمكن فتحه.'
+                        : 'The alert exists, but the account was never saved because registration did not finish. There is no profile to open.'}
+                </p>
+                <button
+                    type="button"
+                    onClick={onBack}
+                    className="px-6 py-3 rounded-2xl bg-gold-500 text-black text-sm font-black"
+                >
+                    {isAr ? 'الرجوع لقائمة العملاء' : 'Back to customers'}
+                </button>
+            </div>
+        );
+    }
 
     const isCustomerBanned = customer.status === 'SUSPENDED' || customer.status === 'BLOCKED';
 

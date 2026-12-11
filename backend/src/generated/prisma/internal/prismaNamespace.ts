@@ -5232,6 +5232,7 @@ export const UserScalarFieldEnum = {
   status: 'status',
   name: 'name',
   emailVerifiedAt: 'emailVerifiedAt',
+  phoneVerifiedAt: 'phoneVerifiedAt',
   otpCode: 'otpCode',
   otpExpiresAt: 'otpExpiresAt',
   createdAt: 'createdAt',
@@ -5966,6 +5967,7 @@ export type EscrowTransactionScalarFieldEnum = (typeof EscrowTransactionScalarFi
 export const PlatformWalletScalarFieldEnum = {
   id: 'id',
   commissionBalance: 'commissionBalance',
+  shippingBalance: 'shippingBalance',
   feesBalance: 'feesBalance',
   totalRevenue: 'totalRevenue',
   shippingCompanyLiabilityBalance: 'shippingCompanyLiabilityBalance',

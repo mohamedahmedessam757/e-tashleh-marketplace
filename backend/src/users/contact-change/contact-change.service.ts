@@ -1,6 +1,5 @@
 import {
     BadRequestException,
-    ConflictException,
     ForbiddenException,
     Injectable,
     NotFoundException,
@@ -11,15 +10,36 @@ import { OtpPurpose } from '../../auth/otp-purpose';
 import { AuditLogsService } from '../../audit-logs/audit-logs.service';
 import { normalizeGulfPhone } from '../../common/phone/gulf-phone.util';
 import { ActorType } from '@prisma/client';
+import { UsersService } from '../users.service';
+import { ContactProofService } from '../../auth/contact-proof.service';
+import { ContactSecurityService } from '../../auth/contact-security.service';
 
 const MAX_INIT_PER_DAY = 3;
 
+export interface ContactChangeContext {
+    ip?: string | null;
+    userAgent?: string | null;
+    /** The caller's own session token; every OTHER session is revoked after a successful change. */
+    sessionToken?: string | null;
+}
+
+/**
+ * Customer self-service change of login email / phone. Policy:
+ *   1. step-up proof through the OTHER verified channel (phone change -> verified email,
+ *      email change -> verified phone),
+ *   2. OTP to the NEW contact before it is adopted,
+ *   3. the OLD contacts are alerted, other sessions revoked, withdrawals paused 12h,
+ *   4. every step is written to the security log.
+ */
 @Injectable()
 export class ContactChangeService {
     constructor(
         private readonly prisma: PrismaService,
         private readonly otpService: OtpService,
         private readonly auditLogs: AuditLogsService,
+        private readonly usersService: UsersService,
+        private readonly proof: ContactProofService,
+        private readonly security: ContactSecurityService,
     ) {}
 
     private assertCustomer(role: string) {
@@ -47,21 +67,12 @@ export class ContactChangeService {
         }
     }
 
+    /** Case-insensitive / every-legacy-spelling uniqueness (same gate as registration). */
     private async assertUnique(field: 'email' | 'phone', value: string, excludeUserId: string) {
-        const existing =
-            field === 'email'
-                ? await this.prisma.user.findFirst({
-                      where: { email: value, id: { not: excludeUserId } },
-                      select: { id: true },
-                  })
-                : await this.prisma.user.findFirst({
-                      where: { phone: value, id: { not: excludeUserId } },
-                      select: { id: true },
-                  });
-        if (existing) {
-            throw new ConflictException(
-                field === 'email' ? 'Email is already in use' : 'Phone number is already in use',
-            );
+        if (field === 'email') {
+            await this.usersService.assertEmailAvailable(value, excludeUserId);
+        } else {
+            await this.usersService.assertPhoneAvailable(value, excludeUserId);
         }
     }
 
@@ -85,15 +96,58 @@ export class ContactChangeService {
         });
     }
 
+    private async loadCustomer(userId: string) {
+        const user = await this.prisma.user.findUnique({ where: { id: userId } });
+        if (!user) throw new NotFoundException('User not found');
+        this.assertCustomer(user.role);
+        return user;
+    }
+
+    /**
+     * Step 1 — sends the proof code to the OTHER verified channel of the account
+     * (phone change -> verified email, email change -> verified phone on WhatsApp).
+     */
+    async sendProof(
+        userId: string,
+        field: 'email' | 'phone',
+        language: 'ar' | 'en' = 'ar',
+        ctx?: ContactChangeContext,
+    ) {
+        const user = await this.loadCustomer(userId);
+        try {
+            await this.enforceDailyRateLimit(userId);
+            const res = await this.proof.send(user, field, language);
+            await this.logSecurity({
+                userId,
+                email: user.email,
+                action: 'CONTACT_CHANGE_PROOF_SENT',
+                isSuccess: true,
+                ip: ctx?.ip,
+                device: ctx?.userAgent,
+            });
+            return res;
+        } catch (err) {
+            await this.logSecurity({
+                userId,
+                email: user.email,
+                action: 'CONTACT_CHANGE_PROOF_SEND_FAILED',
+                isSuccess: false,
+                ip: ctx?.ip,
+                device: ctx?.userAgent,
+            }).catch(() => undefined);
+            throw err;
+        }
+    }
+
+    /** Step 2 — verifies the proof, then sends the OTP to the NEW contact. */
     async init(
         userId: string,
         field: 'email' | 'phone',
         rawNewValue: string,
-        ctx?: { ip?: string | null; userAgent?: string | null },
+        proofCode: string,
+        ctx?: ContactChangeContext,
     ) {
-        const user = await this.prisma.user.findUnique({ where: { id: userId } });
-        if (!user) throw new NotFoundException('User not found');
-        this.assertCustomer(user.role);
+        const user = await this.loadCustomer(userId);
 
         const newValue = this.normalize(field, rawNewValue);
         const oldValue = field === 'email' ? user.email : user.phone;
@@ -105,6 +159,20 @@ export class ContactChangeService {
         try {
             await this.enforceDailyRateLimit(userId);
             await this.assertUnique(field, newValue, userId);
+
+            try {
+                await this.proof.verify(user, field, proofCode);
+            } catch (proofErr) {
+                await this.logSecurity({
+                    userId,
+                    email: user.email,
+                    action: 'CONTACT_CHANGE_PROOF_FAILED',
+                    isSuccess: false,
+                    ip: ctx?.ip,
+                    device: ctx?.userAgent,
+                }).catch(() => undefined);
+                throw proofErr;
+            }
 
             const otpResult = await this.otpService.issueAndSend({
                 channel: field === 'email' ? 'email' : 'whatsapp',
@@ -144,7 +212,7 @@ export class ContactChangeService {
                 actorType: ActorType.CUSTOMER,
                 actorId: userId,
                 actorName: user.name ?? undefined,
-                reason: `OTP sent to new ${field}`,
+                reason: `Proof verified; OTP sent to new ${field}`,
                 metadata: {
                     field,
                     oldValue,
@@ -193,16 +261,15 @@ export class ContactChangeService {
         }
     }
 
+    /** Step 3 — verifies the NEW contact's OTP and only then adopts it. */
     async verify(
         userId: string,
         field: 'email' | 'phone',
         rawNewValue: string,
         otp: string,
-        ctx?: { ip?: string | null; userAgent?: string | null },
+        ctx?: ContactChangeContext,
     ) {
-        const user = await this.prisma.user.findUnique({ where: { id: userId } });
-        if (!user) throw new NotFoundException('User not found');
-        this.assertCustomer(user.role);
+        const user = await this.loadCustomer(userId);
 
         const newValue = this.normalize(field, rawNewValue);
         const oldValue = field === 'email' ? user.email : user.phone;
@@ -218,9 +285,18 @@ export class ContactChangeService {
                 phone: field === 'phone' ? newValue : undefined,
             });
 
+            const now = new Date();
             const updated = await this.prisma.user.update({
                 where: { id: userId },
-                data: field === 'email' ? { email: newValue } : { phone: newValue },
+                // The OTP was delivered to the NEW contact, so it is verified from the start.
+                data:
+                    field === 'email'
+                        ? { email: newValue, emailVerifiedAt: now }
+                        : { phone: newValue, phoneVerifiedAt: now },
+            });
+
+            const protection = await this.security.protectAfterContactChange(userId, {
+                keepSessionToken: ctx?.sessionToken,
             });
 
             await this.logSecurity({
@@ -240,14 +316,29 @@ export class ContactChangeService {
                 actorName: user.name ?? undefined,
                 previousState: oldValue ?? undefined,
                 newState: newValue,
-                reason: `${field} updated after OTP verification`,
+                reason: `${field} updated after proof + new-contact OTP verification`,
                 metadata: {
                     field,
                     oldValue,
                     newValue,
+                    sessionsRevoked: protection.sessionsRevoked,
+                    withdrawalsFrozenUntil: protection.frozenUntil,
                     ipAddress: ctx?.ip,
                     userAgent: ctx?.userAgent,
                 },
+            });
+
+            // Alert the OLD contacts so the real owner can react if this was not them.
+            await this.security.notifyOldContacts({
+                userId,
+                role: user.role,
+                name: user.name,
+                field,
+                source: 'SELF',
+                oldEmail: user.email,
+                oldPhone: user.phone,
+                oldCountryCode: user.countryCode,
+                newValue,
             });
 
             return {

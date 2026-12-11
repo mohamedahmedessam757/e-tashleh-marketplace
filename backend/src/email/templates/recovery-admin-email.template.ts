@@ -25,7 +25,7 @@ function escapeHtml(value: string): string {
         .replace(/"/g, '&quot;');
 }
 
-function shell(params: {
+export function shell(params: {
     dir: 'rtl' | 'ltr';
     lang: string;
     siteUrl: string;

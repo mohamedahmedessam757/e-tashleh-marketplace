@@ -6,8 +6,13 @@ import {
     BadRequestException,
     ForbiddenException,
 } from '@nestjs/common';
-import { ActorType } from '@prisma/client';
-import { UsersService } from '../users/users.service';
+import { randomBytes } from 'crypto';
+import { ActorType, Prisma } from '@prisma/client';
+import {
+    UsersService,
+    emailAlreadyRegisteredError,
+    phoneAlreadyRegisteredError,
+} from '../users/users.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
@@ -134,7 +139,7 @@ export class AuthService {
             user.status === 'SUSPENDED' || user.status === 'BLOCKED' || adminInactive;
         user = { ...user, accountAccessBlocked, adminInactive };
 
-        const payload = { email: user.email, sub: user.id, role: user.role };
+        const payload = { email: user.email, sub: user.id, role: user.role, jti: randomBytes(8).toString('hex') };
         const token = this.jwtService.sign(payload, {
             expiresIn: resolveJwtExpiresIn(user.role) as `${number}${'s' | 'm' | 'h' | 'd'}`,
         });
@@ -190,18 +195,40 @@ export class AuthService {
             }
         }
 
-        // Otherwise create new unique session
-        await this.prisma.session.create({
-            data: {
-                userId: user.id,
-                token: token,
-                fingerprint: fingerprint,
-                ip: cleanIp,
-                device: deviceName,
-                os: osName,
-                location: location,
+        // Otherwise create new unique session. A same-second duplicate token updates the existing row.
+        try {
+            await this.prisma.session.create({
+                data: {
+                    userId: user.id,
+                    token: token,
+                    fingerprint: fingerprint,
+                    ip: cleanIp,
+                    device: deviceName,
+                    os: osName,
+                    location: location,
+                }
+            });
+        } catch (error) {
+            if (
+                error instanceof Prisma.PrismaClientKnownRequestError &&
+                error.code === 'P2002'
+            ) {
+                await this.prisma.session.update({
+                    where: { token },
+                    data: {
+                        userId: user.id,
+                        fingerprint: fingerprint,
+                        ip: cleanIp,
+                        device: deviceName,
+                        os: osName,
+                        location: location,
+                        lastActive: new Date(),
+                    },
+                });
+            } else {
+                throw error;
             }
-        });
+        }
 
         // Log Admin Activity for 2026 Audit Standards
         if (['ADMIN', 'SUPER_ADMIN', 'SUPPORT', 'VERIFICATION_OFFICER'].includes(user.role)) {
@@ -270,16 +297,93 @@ export class AuthService {
         };
     }
 
-    async register(createUserDto: CreateUserDto) {
-        if (createUserDto.phone) {
-            const channel: OtpChannel = createUserDto.otpChannel ?? 'whatsapp';
-            await this.otpService.assertRegisterVerified(
-                createUserDto.phone,
-                createUserDto.email,
-                channel,
-            );
+    /**
+     * One mailbox + one mobile number = one account, regardless of case or formatting.
+     * Runs before an OTP is sent (and again inside UsersService.create as the final guard),
+     * so a merchant waiting for approval can never open a second application.
+     */
+    private async assertRegistrationIdentityAvailable(email: string, phone: string): Promise<void> {
+        if (await this.usersService.findByEmail(email)) {
+            throw emailAlreadyRegisteredError();
         }
-        const user = await this.usersService.create(createUserDto);
+        if (await this.usersService.findByPhone(phone)) {
+            throw phoneAlreadyRegisteredError();
+        }
+    }
+
+    /**
+     * Records that the account holder proved control of the email on file (OTP).
+     * Best-effort: a failure here must never block registration or login.
+     */
+    private async markEmailVerified<T extends { id: string; email: string; emailVerifiedAt?: Date | null }>(
+        user: T,
+    ): Promise<T | null> {
+        if (user.emailVerifiedAt) return null;
+        try {
+            const at = new Date();
+            const { count } = await this.prisma.user.updateMany({
+                where: { id: user.id, email: user.email, emailVerifiedAt: null },
+                data: { emailVerifiedAt: at },
+            });
+            return count > 0 ? { ...user, emailVerifiedAt: at } : null;
+        } catch (err) {
+            this.logger.warn(
+                `Failed to record email verification for ${user.id}: ${err instanceof Error ? err.message : err}`,
+            );
+            return null;
+        }
+    }
+
+    /**
+     * Records that the account holder proved control of the phone on file (WhatsApp OTP).
+     * Best-effort, same contract as {@link markEmailVerified}.
+     */
+    private async markPhoneVerified<T extends { id: string; phone?: string | null; phoneVerifiedAt?: Date | null }>(
+        user: T,
+    ): Promise<T | null> {
+        if (!user.phone || user.phoneVerifiedAt) return null;
+        try {
+            const at = new Date();
+            const { count } = await this.prisma.user.updateMany({
+                where: { id: user.id, phone: user.phone, phoneVerifiedAt: null },
+                data: { phoneVerifiedAt: at },
+            });
+            return count > 0 ? { ...user, phoneVerifiedAt: at } : null;
+        } catch (err) {
+            this.logger.warn(
+                `Failed to record phone verification for ${user.id}: ${err instanceof Error ? err.message : err}`,
+            );
+            return null;
+        }
+    }
+
+    async register(createUserDto: CreateUserDto) {
+        // Registration must always be backed by a verified OTP. The previous
+        // `if (phone)` guard let a request without a phone skip verification entirely.
+        if (!createUserDto.phone?.trim()) {
+            throw new BadRequestException({
+                statusCode: 400,
+                code: 'PHONE_REQUIRED',
+                message: 'Phone number is required to register.',
+                messageAr: 'رقم الجوال مطلوب لإكمال التسجيل.',
+            });
+        }
+        await this.assertRegistrationIdentityAvailable(createUserDto.email, createUserDto.phone);
+
+        const channel: OtpChannel = createUserDto.otpChannel ?? 'whatsapp';
+        await this.otpService.assertRegisterVerified(
+            createUserDto.phone,
+            createUserDto.email,
+            channel,
+        );
+        let user = await this.usersService.create(createUserDto);
+        // An email-channel registration OTP already proved control of the mailbox.
+        if (channel === 'email') {
+            user = (await this.markEmailVerified(user)) ?? user;
+        } else {
+            // A WhatsApp registration OTP proved control of the phone number.
+            user = (await this.markPhoneVerified(user)) ?? user;
+        }
         try {
             await this.deliverPostRegistrationWhatsApp(user);
         } catch (err) {
@@ -346,15 +450,7 @@ export class AuthService {
         name?: string,
         audience: 'customer' | 'vendor' = 'customer',
     ) {
-        const existingEmail = await this.usersService.findByEmail(email);
-        if (existingEmail) {
-            throw new ConflictException('Email already exists');
-        }
-
-        const existingPhone = await this.usersService.findByPhone(phone);
-        if (existingPhone) {
-            throw new ConflictException('Phone number already exists');
-        }
+        await this.assertRegistrationIdentityAvailable(email, phone);
 
         const result = await this.otpService.issueAndSend({
             channel,
@@ -417,15 +513,7 @@ export class AuthService {
         name?: string,
         audience: 'customer' | 'vendor' = 'customer',
     ) {
-        const existingEmail = await this.usersService.findByEmail(email);
-        if (existingEmail) {
-            throw new ConflictException('Email already exists');
-        }
-
-        const existingPhone = await this.usersService.findByPhone(phone);
-        if (existingPhone) {
-            throw new ConflictException('Phone number already exists');
-        }
+        await this.assertRegistrationIdentityAvailable(email, phone);
 
         const result = await this.otpService.resend({
             channel,
@@ -599,7 +687,10 @@ export class AuthService {
             code,
         });
 
-        return this.login(user, ip, userAgent, fingerprint);
+        // A successful email OTP login proves the holder controls this mailbox.
+        const verifiedUser = await this.markEmailVerified(user);
+
+        return this.login(verifiedUser ?? user, ip, userAgent, fingerprint);
     }
 
     async verifyMobileLogin(
@@ -624,7 +715,10 @@ export class AuthService {
             code,
         });
 
-        return this.login(user, ip, userAgent, fingerprint);
+        // A successful WhatsApp OTP login proves the holder controls this phone number.
+        const verifiedUser = await this.markPhoneVerified(user);
+
+        return this.login(verifiedUser ?? user, ip, userAgent, fingerprint);
     }
 
     /**
@@ -825,6 +919,11 @@ export class AuthService {
         try {
             payload = verifyDeepLinkToken(secret, dl);
         } catch {
+            throw new UnauthorizedException('Invalid or expired link');
+        }
+
+        const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+        if (!uuidRe.test(payload.sub) || !uuidRe.test(payload.orderId)) {
             throw new UnauthorizedException('Invalid or expired link');
         }
 

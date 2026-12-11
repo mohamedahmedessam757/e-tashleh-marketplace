@@ -23,6 +23,8 @@ import {
     LostBothCompleteDto,
     LostBothValidateResumeDto,
     AdminResolveRecoveryDto,
+    AdminReissueRecoveryDto,
+    AdminCloseRecoveryDto,
     AdminFreezeUserDto,
     RequestEmailOtpDto,
     VerifyEmailOtpDto,
@@ -213,6 +215,38 @@ export class RecoveryController {
             ip,
             userAgent,
             body.rejectionReason,
+        );
+    }
+
+    @Post('admin/reissue-token')
+    @UseGuards(JwtAuthGuard, PermissionsGuard)
+    @Permissions('security-audit', 'edit')
+    @Throttle({ default: { limit: 5, ttl: 60_000 } })
+    reissueResumeToken(
+        @Body() body: AdminReissueRecoveryDto,
+        @Req() req: Request & { user: { id: string } },
+        @Ip() ip: string,
+    ) {
+        const userAgent = req.headers['user-agent'] || 'Unknown';
+        return this.recoveryService.reissueResumeToken(body.requestId, req.user.id, ip, userAgent);
+    }
+
+    @Post('admin/close')
+    @UseGuards(JwtAuthGuard, PermissionsGuard)
+    @Permissions('security-audit', 'edit')
+    @Throttle({ default: { limit: 5, ttl: 60_000 } })
+    closeAbandonedRequest(
+        @Body() body: AdminCloseRecoveryDto,
+        @Req() req: Request & { user: { id: string } },
+        @Ip() ip: string,
+    ) {
+        const userAgent = req.headers['user-agent'] || 'Unknown';
+        return this.recoveryService.closeAbandonedRequest(
+            body.requestId,
+            body.reason,
+            req.user.id,
+            ip,
+            userAgent,
         );
     }
 

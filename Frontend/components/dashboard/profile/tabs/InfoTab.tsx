@@ -4,6 +4,7 @@ import { useProfileStore } from '../../../../stores/useProfileStore';
 import { useLanguage } from '../../../../contexts/LanguageContext';
 import { Loader2, CheckCircle2, Lock } from 'lucide-react';
 import { ContactChangeModal } from './ContactChangeModal';
+import { EmailVerificationStatus } from '../EmailVerificationStatus';
 
 // 7. Input Group Component
 const InputGroup = ({ label, value, onChange, type = "text", placeholder = "", disabled = false, onEditRequest = null, editLabel = "Edit" }: any) => (
@@ -85,7 +86,10 @@ export const InfoTab: React.FC = () => {
             user: state.user
                 ? {
                     ...state.user,
-                    ...(field === 'email' ? { email: value } : { phone: value }),
+                    // The new contact was just confirmed by OTP, so it is verified too.
+                    ...(field === 'email'
+                        ? { email: value, emailVerifiedAt: new Date().toISOString() }
+                        : { phone: value, phoneVerifiedAt: new Date().toISOString() }),
                 }
                 : null,
         }));
@@ -162,6 +166,8 @@ export const InfoTab: React.FC = () => {
                     </p>
                 </div>
             </div>
+
+            <EmailVerificationStatus />
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                 <InputGroup

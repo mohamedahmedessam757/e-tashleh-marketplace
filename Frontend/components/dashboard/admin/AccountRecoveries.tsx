@@ -7,11 +7,14 @@ import {
   Snowflake,
   Copy,
   ExternalLink,
+  RefreshCw,
+  Ban,
 } from 'lucide-react';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { client } from '../../../services/api/client';
 import { supabase } from '../../../services/supabase';
 import { AdminSearchInput } from './AdminSearchInput';
+import { formatApiErrorMessage } from '../../../utils/formatApiErrorMessage';
 
 interface RecoveryRequest {
   id: string;
@@ -22,12 +25,32 @@ interface RecoveryRequest {
   newPhone: string | null;
   oldEmail: string | null;
   newEmail: string | null;
+  userPhone: string | null;
+  userEmail: string | null;
   status: string;
+  rejectionReason: string | null;
   balanceSnapshot: number;
   openOrdersCount: number;
   disputesCount: number;
   createdAt: string;
   userRole: string;
+  withdrawalsFrozen: boolean;
+  recoveryFreezeActive: boolean;
+  resumeTokenExpiresAt: string | null;
+  resumeTokenState: 'none' | 'active' | 'expired';
+}
+
+function tokenStateOf(row: {
+  status?: string;
+  resumeTokenState?: string;
+  resumeTokenExpiresAt?: string | null;
+}): 'none' | 'active' | 'expired' {
+  if (row.resumeTokenState === 'none' || row.resumeTokenState === 'active' || row.resumeTokenState === 'expired') {
+    return row.resumeTokenState;
+  }
+  if (row.status !== 'APPROVED_AWAITING_CONTACTS') return 'none';
+  if (!row.resumeTokenExpiresAt) return 'expired';
+  return new Date(row.resumeTokenExpiresAt).getTime() > Date.now() ? 'active' : 'expired';
 }
 
 export const AccountRecoveries: React.FC = () => {
@@ -40,7 +63,9 @@ export const AccountRecoveries: React.FC = () => {
   const [lastResumeToken, setLastResumeToken] = useState<{
     id: string;
     token: string;
+    emailed: boolean;
   } | null>(null);
+  const [actingId, setActingId] = useState<string | null>(null);
 
   const fetchRequests = useCallback(async (search?: string) => {
     try {
@@ -58,7 +83,14 @@ export const AccountRecoveries: React.FC = () => {
         newPhone: r.newPhone,
         oldEmail: r.oldEmail,
         newEmail: r.newEmail,
+        userPhone: r.userPhone ?? r.user?.phone ?? null,
+        userEmail: r.userEmail ?? r.user?.email ?? null,
         status: r.status,
+        rejectionReason: r.rejectionReason ?? null,
+        withdrawalsFrozen: Boolean(r.withdrawalsFrozen),
+        recoveryFreezeActive: Boolean(r.recoveryFreezeActive),
+        resumeTokenExpiresAt: r.resumeTokenExpiresAt ?? null,
+        resumeTokenState: tokenStateOf(r),
         balanceSnapshot: Number(r.balanceSnapshot),
         openOrdersCount: r.openOrdersCount,
         disputesCount: r.disputesCount,
@@ -156,7 +188,7 @@ export const AccountRecoveries: React.FC = () => {
         rejectionReason,
       });
       if (res.data?.resumeToken) {
-        setLastResumeToken({ id, token: res.data.resumeToken });
+        setLastResumeToken({ id, token: res.data.resumeToken, emailed: Boolean(res.data.emailSent) });
         const emailed = res.data.emailSent
           ? isAr
             ? `تم إرسال الرمز إلى ${res.data.maskedEmail || 'الإيميل المسجّل'}.`
@@ -208,8 +240,82 @@ export const AccountRecoveries: React.FC = () => {
     try {
       await client.post('/auth/recovery/admin/freeze-user', { userId, note });
       alert(isAr ? 'تم تجميد الحساب' : 'Account frozen');
-    } catch {
-      alert(isAr ? 'فشل التجميد' : 'Freeze failed');
+    } catch (err) {
+      alert(formatApiErrorMessage(err, isAr ? 'فشل التجميد' : 'Freeze failed', isAr ? 'ar' : 'en'));
+    }
+  };
+
+  const handleReissue = async (id: string) => {
+    if (
+      !window.confirm(
+        isAr
+          ? 'سيُلغى الرمز السابق فوراً. الرمز الجديد صالح 24 ساعة، ويظهر مرة واحدة هنا فقط، ولن يُرسل إلى الإيميل المسجّل. المتابعة؟'
+          : 'The previous token stops working immediately. The new token lasts 24 hours, is shown once here only, and is not emailed. Continue?',
+      )
+    ) {
+      return;
+    }
+    setActingId(id);
+    try {
+      const res = await client.post('/auth/recovery/admin/reissue-token', { requestId: id });
+      setLastResumeToken({ id, token: res.data.resumeToken, emailed: false });
+      window.alert(
+        isAr
+          ? 'تم إصدار رمز جديد. انسخه الآن. لم يُرسل بالبريد، والرمز السابق لم يعد صالحاً.'
+          : 'A new token was issued. Copy it now. It was not emailed, and the previous token no longer works.',
+      );
+      fetchRequests(searchTerm);
+    } catch (err) {
+      alert(formatApiErrorMessage(err, isAr ? 'تعذّر إصدار الرمز' : 'Could not reissue the token', isAr ? 'ar' : 'en'));
+    } finally {
+      setActingId(null);
+    }
+  };
+
+  const handleClose = async (row: RecoveryRequest) => {
+    const reason =
+      window.prompt(
+        isAr
+          ? 'سبب الإغلاق (إلزامي، 5 أحرف على الأقل). يُحفظ في السجل ولا يُرسل:'
+          : 'Close reason (required, at least 5 characters). It is stored and not emailed:',
+      ) || '';
+    if (reason.trim().length < 5) {
+      alert(
+        isAr
+          ? 'سبب الإغلاق إلزامي (5 أحرف على الأقل).'
+          : 'A close reason of at least 5 characters is required.',
+      );
+      return;
+    }
+    const willLift = row.recoveryFreezeActive;
+    const confirmed = window.confirm(
+      willLift
+        ? isAr
+          ? 'سيُغلق الطلب ويُفك تجميد السحب الناتج عن الاسترداد. الجوال والإيميل لن يتغيّرا، ولن يُرسل أي إيميل. المتابعة؟'
+          : 'The request will be closed and the recovery withdrawal freeze lifted. Phone and email stay unchanged, and nothing is emailed. Continue?'
+        : isAr
+          ? 'سيُغلق الطلب. تجميد السحب الحالي سيبقى. الجوال والإيميل لن يتغيّرا، ولن يُرسل أي إيميل. المتابعة؟'
+          : 'The request will be closed. The current withdrawal freeze stays. Phone and email stay unchanged, and nothing is emailed. Continue?',
+    );
+    if (!confirmed) return;
+    setActingId(row.id);
+    try {
+      const res = await client.post('/auth/recovery/admin/close', { requestId: row.id, reason: reason.trim() });
+      const lifted = Boolean(res.data?.freezeLifted);
+      window.alert(
+        lifted
+          ? isAr
+            ? 'تم إغلاق الطلب وفك تجميد السحب. لم تتغير بيانات الدخول.'
+            : 'Request closed and the withdrawal freeze lifted. Login details were not changed.'
+          : isAr
+            ? 'تم إغلاق الطلب. تجميد السحب بقي كما هو، ولم تتغير بيانات الدخول.'
+            : 'Request closed. The withdrawal freeze was kept, and login details were not changed.',
+      );
+      fetchRequests(searchTerm);
+    } catch (err) {
+      alert(formatApiErrorMessage(err, isAr ? 'تعذّر إغلاق الطلب' : 'Could not close the request', isAr ? 'ar' : 'en'));
+    } finally {
+      setActingId(null);
     }
   };
 
@@ -225,14 +331,18 @@ export const AccountRecoveries: React.FC = () => {
     return isAr ? 'فقد الجوال' : 'Lost phone';
   };
 
-  const statusLabel = (s: string) => {
+  const statusLabel = (row: RecoveryRequest) => {
+    if (row.status === 'APPROVED_AWAITING_CONTACTS' && row.resumeTokenState === 'expired') {
+      return isAr ? 'انتهت صلاحية رمز الاستكمال' : 'Resume token expired';
+    }
     const map: Record<string, [string, string]> = {
       PENDING_REVIEW: ['قيد المراجعة', 'Pending review'],
       APPROVED_AWAITING_CONTACTS: ['بانتظار بيانات جديدة', 'Awaiting new contacts'],
       APPROVED: ['مكتمل', 'Completed'],
       REJECTED: ['مرفوض', 'Rejected'],
+      CLOSED: ['مغلق', 'Closed'],
     };
-    const pair = map[s] || [s, s];
+    const pair = map[row.status] || [row.status, row.status];
     return isAr ? pair[0] : pair[1];
   };
 
@@ -260,9 +370,13 @@ export const AccountRecoveries: React.FC = () => {
       {lastResumeToken && (
         <div className="mb-4 p-4 rounded-xl border border-gold-500/40 bg-gold-500/10 text-sm text-gold-100">
           <div className="font-bold mb-2">
-            {isAr
-              ? 'رمز الاستكمال (نسخة احتياطية للأدمن — يُعرض مرة واحدة؛ أُرسل أيضاً للإيميل المسجّل إن نجح الإرسال)'
-              : 'Resume token (admin backup — shown once; also emailed to registered address if send succeeded)'}
+            {lastResumeToken.emailed
+              ? isAr
+                ? 'رمز الاستكمال (يُعرض مرة واحدة، وأُرسل أيضاً إلى الإيميل المسجّل)'
+                : 'Resume token (shown once, and also emailed to the registered address)'
+              : isAr
+                ? 'رمز الاستكمال (يُعرض مرة واحدة. لم يُرسل بالبريد — سلّمه لصاحب الحساب بعد التحقق من هويته)'
+                : 'Resume token (shown once. It was not emailed — hand it to the account owner after you verify their identity)'}
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <code className="text-xs break-all bg-black/40 px-2 py-1 rounded">
@@ -352,13 +466,29 @@ export const AccountRecoveries: React.FC = () => {
                     </button>
                     <div className="text-[10px] text-white/40">{r.userRole}</div>
                   </td>
-                  <td className="py-4 px-4 text-xs text-white/60 space-y-1">
-                    <div>
-                      {isAr ? 'جوال:' : 'Phone:'} {r.oldPhone || '—'} → {r.newPhone || '—'}
-                    </div>
-                    <div>
-                      {isAr ? 'إيميل:' : 'Email:'} {r.oldEmail || '—'} → {r.newEmail || '—'}
-                    </div>
+                  <td className="py-4 px-4 text-xs text-white/70">
+                    <ContactFacts
+                      title={isAr ? 'الجوال' : 'Phone'}
+                      previous={r.oldPhone}
+                      next={r.newPhone}
+                      current={r.userPhone}
+                      previousLabel={isAr ? 'القديم' : 'Previous'}
+                      nextLabel={isAr ? 'الجديد' : 'New'}
+                      currentLabel={isAr ? 'على الحساب' : 'On account'}
+                      missingPrevious={isAr ? 'غير مسجّل' : 'Not on file'}
+                      missingNext={isAr ? 'لم يُقدَّم بعد' : 'Not submitted yet'}
+                    />
+                    <ContactFacts
+                      title={isAr ? 'الإيميل' : 'Email'}
+                      previous={r.oldEmail}
+                      next={r.newEmail}
+                      current={r.userEmail}
+                      previousLabel={isAr ? 'القديم' : 'Previous'}
+                      nextLabel={isAr ? 'الجديد' : 'New'}
+                      currentLabel={isAr ? 'على الحساب' : 'On account'}
+                      missingPrevious={isAr ? 'غير مسجّل' : 'Not on file'}
+                      missingNext={isAr ? 'لم يُقدَّم بعد' : 'Not submitted yet'}
+                    />
                   </td>
                   <td className="py-4 px-4 text-xs text-white/60">
                     <div>
@@ -369,7 +499,19 @@ export const AccountRecoveries: React.FC = () => {
                       {isAr ? 'نزاعات:' : 'Disputes:'} {r.disputesCount}
                     </div>
                   </td>
-                  <td className="py-4 px-4 text-xs text-white/70">{statusLabel(r.status)}</td>
+                  <td className="py-4 px-4 text-xs text-white/70">
+                    <div className={r.resumeTokenState === 'expired' ? 'text-orange-200 font-bold' : undefined}>
+                      {statusLabel(r)}
+                    </div>
+                    {r.status === 'APPROVED_AWAITING_CONTACTS' && r.resumeTokenExpiresAt && (
+                      <div dir="ltr" className="text-[10px] text-white/40 mt-1 text-end">
+                        {new Date(r.resumeTokenExpiresAt).toLocaleString(isAr ? 'ar' : 'en')}
+                      </div>
+                    )}
+                    {(r.status === 'CLOSED' || r.status === 'REJECTED') && r.rejectionReason && (
+                      <div className="text-[10px] text-white/40 mt-1 max-w-[180px]">{r.rejectionReason}</div>
+                    )}
+                  </td>
                   <td className="py-4 px-4 text-end">
                     <div className="inline-flex flex-wrap gap-2 justify-end">
                       {r.status === 'PENDING_REVIEW' && (
@@ -377,16 +519,45 @@ export const AccountRecoveries: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleAction(r.id, 'APPROVE')}
-                            className="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold inline-flex items-center gap-1"
+                            disabled={actingId === r.id}
+                            className="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40"
                           >
                             <CheckCircle size={12} /> {isAr ? 'موافقة' : 'Approve'}
                           </button>
                           <button
                             type="button"
                             onClick={() => handleAction(r.id, 'REJECT')}
-                            className="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-300 text-xs font-bold inline-flex items-center gap-1"
+                            disabled={actingId === r.id}
+                            className="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-300 text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40"
                           >
                             <XCircle size={12} /> {isAr ? 'رفض' : 'Reject'}
+                          </button>
+                        </>
+                      )}
+                      {r.status === 'APPROVED_AWAITING_CONTACTS' && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleReissue(r.id)}
+                            disabled={actingId === r.id}
+                            className="px-3 py-1.5 rounded-lg bg-gold-500/15 text-gold-200 text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40"
+                          >
+                            <RefreshCw size={12} /> {isAr ? 'إعادة إصدار الرمز' : 'Reissue token'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleClose(r)}
+                            disabled={actingId === r.id}
+                            className="px-3 py-1.5 rounded-lg bg-white/10 text-white/80 text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40"
+                          >
+                            <Ban size={12} />{' '}
+                            {r.recoveryFreezeActive
+                              ? isAr
+                                ? 'إغلاق وفك التجميد'
+                                : 'Close and unfreeze'
+                              : isAr
+                                ? 'إغلاق الطلب'
+                                : 'Close request'}
                           </button>
                         </>
                       )}
@@ -410,5 +581,44 @@ export const AccountRecoveries: React.FC = () => {
     </GlassCard>
   );
 };
+
+function ContactFacts({
+  title,
+  previous,
+  next,
+  current,
+  previousLabel,
+  nextLabel,
+  currentLabel,
+  missingPrevious,
+  missingNext,
+}: {
+  title: string;
+  previous: string | null;
+  next: string | null;
+  current: string | null;
+  previousLabel: string;
+  nextLabel: string;
+  currentLabel: string;
+  missingPrevious: string;
+  missingNext: string;
+}) {
+  const line = (label: string, value: string, pending: boolean) => (
+    <div className="flex items-baseline justify-between gap-3">
+      <span className="text-white/35 shrink-0">{label}</span>
+      <span dir="ltr" className={`font-mono text-end break-all ${pending ? 'text-white/35' : 'text-white/80'}`}>
+        {value}
+      </span>
+    </div>
+  );
+  return (
+    <div className="mb-2 last:mb-0 min-w-[220px]">
+      <div className="text-[10px] text-white/45 mb-0.5">{title}</div>
+      {line(previousLabel, previous || missingPrevious, !previous)}
+      {line(nextLabel, next || missingNext, !next)}
+      {line(currentLabel, current || missingPrevious, !current)}
+    </div>
+  );
+}
 
 export default AccountRecoveries;

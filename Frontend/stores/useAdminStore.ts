@@ -1206,7 +1206,11 @@ export const useAdminStore = create<AdminState>()(
               'Content-Type': 'application/json',
               'Authorization': `Bearer ${token}` 
             },
-            body: JSON.stringify(contractData)
+            body: JSON.stringify({
+              contentAr: contractData?.contentAr ?? '',
+              contentEn: contractData?.contentEn ?? '',
+              ...(contractData?.firstPartyConfig ? { firstPartyConfig: contractData.firstPartyConfig } : {}),
+            })
           });
           
           if (res.ok) {

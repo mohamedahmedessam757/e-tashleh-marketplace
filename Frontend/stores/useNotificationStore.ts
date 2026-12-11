@@ -109,7 +109,8 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
 
   fetchNotifications: async (userId: string, role: string) => {
     if (!userId) return;
-    set({ isLoading: true });
+    // Drop the previous account's bell immediately. A failed fetch must not keep another store's alerts.
+    set({ isLoading: true, notifications: [], unreadCount: 0 });
     
     try {
       console.log(`[Notifications] Fetching for user: ${userId} (Role: ${role})`);
@@ -327,6 +328,10 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
       };
 
       const uid = getCurrentUserId();
+      // Never render an alert addressed to another account (stale socket or mis-emitted event).
+      if (mapped.recipientId && uid && mapped.recipientId !== uid) {
+        return;
+      }
       if (uid && isPopupDismissed(uid, mapped.id)) {
         mapped.isRead = true;
       }
@@ -405,8 +410,10 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
     // Listen for standard notifications
     socket.on('new_notification', handleNewNotification);
 
-    // Listen for administrative alerts if applicable
-    socket.on('admin_alert', handleNewNotification);
+    // Admin broadcasts stay on the admin bell. Merchants must not ingest them.
+    if (String(role || '').toLowerCase() === 'admin') {
+      socket.on('admin_alert', handleNewNotification);
+    }
 
     // Dedicated withdrawal sync (faster than waiting on notification payload alone)
     socket.on('withdrawal_updated', (payload: Record<string, unknown>) => {

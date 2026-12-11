@@ -127,7 +127,13 @@ export const useCustomerStore = create<CustomerState>((set, get) => ({
       headers: { 'Authorization': `Bearer ${token}` }
     });
     if (!response.ok) return null;
-    return response.json();
+    const text = await response.text();
+    if (!text.trim()) return null;
+    try {
+      return JSON.parse(text) as Customer;
+    } catch {
+      return null;
+    }
   },
 
   toggleStatus: async (id: string, reason?: string, currentStatus?: Customer['status'], options?: { banKind?: 'BLOCKED' | 'SUSPENDED'; durationDays?: number }) => {

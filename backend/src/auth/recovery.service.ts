@@ -14,6 +14,7 @@ import { UsersService } from '../users/users.service';
 import { EmailChannelService } from '../email/email-channel.service';
 import { Prisma } from '@prisma/client';
 import { OtpService } from './otp.service';
+import { ContactSecurityService } from './contact-security.service';
 import { OtpPurpose, OTP_EXPIRY_MINUTES } from './otp-purpose';
 import { normalizeGulfPhone } from '../common/phone/gulf-phone.util';
 import {
@@ -35,8 +36,19 @@ const MSG_PROOF_SENT_EMAIL =
     'تم إرسال رمز التحقق إلى البريد الإلكتروني المسجّل في النظام.';
 const MSG_PROOF_SENT_PHONE =
     'تم إرسال رمز التحقق إلى رقم الجوال المسجّل في النظام عبر واتساب.';
+const MSG_RECOVERY_EMAIL_NOT_VERIFIED =
+    'هذا البريد الإلكتروني لم يتم توثيقه مسبقاً برمز تحقق، لذا لا يمكن اعتماده لاسترداد الحساب. اختر «فقدت الجوال والبريد معاً» لتقديم طلب استرداد تراجعه الإدارة.';
+const MSG_RECOVERY_EMAIL_NOT_VERIFIED_EN =
+    'This email was never verified with an OTP, so it cannot be used for account recovery. Choose "I lost both my phone and email" to submit a request for admin review.';
+const MSG_RECOVERY_PHONE_NOT_VERIFIED =
+    'رقم الجوال هذا لم يتم توثيقه مسبقاً برمز واتساب، لذا لا يمكن اعتماده لاسترداد الحساب. اختر «فقدت الجوال والبريد معاً» لتقديم طلب استرداد تراجعه الإدارة.';
+const MSG_RECOVERY_PHONE_NOT_VERIFIED_EN =
+    'This phone number was never verified with a WhatsApp OTP, so it cannot be used for account recovery. Choose "I lost both my phone and email" to submit a request for admin review.';
 const MSG_REJECT_REASON_REQUIRED =
     'سبب الرفض إلزامي وسيُرسل إلى الإيميل المسجّل للعميل/التاجر.';
+/** Automatic withdrawal freeze applied when a LOST_BOTH ticket is opened. A different note is a manual freeze and must be left in place. */
+const LOST_BOTH_FREEZE_NOTE = 'High-risk LOST_BOTH recovery — pending admin review';
+const RESUME_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 
 @Injectable()
 export class RecoveryService {
@@ -50,6 +62,7 @@ export class RecoveryService {
         private otpService: OtpService,
         private usersService: UsersService,
         private emailChannel: EmailChannelService,
+        private contactSecurity: ContactSecurityService,
     ) {}
 
     private toDbRole(role: UiRole): 'CUSTOMER' | 'VENDOR' {
@@ -174,12 +187,55 @@ export class RecoveryService {
         return claimDigits.length >= 9 && storedDigits.endsWith(claimDigits.slice(-9));
     }
 
+    /**
+     * Policy: an email is only trusted as a recovery channel if its owner proved it with an OTP.
+     * An unverified address may have been mistyped, or may belong to someone else.
+     */
+    private async assertRecoveryEmailVerified(user: {
+        email: string;
+        emailVerifiedAt?: Date | null;
+    }): Promise<void> {
+        if (user.emailVerifiedAt) return;
+        await this.logSecurityEvent(user.email, 'RECOVERY_LOST_PHONE_EMAIL_UNVERIFIED', false);
+        throw new BadRequestException({
+            statusCode: 400,
+            code: 'RECOVERY_EMAIL_NOT_VERIFIED',
+            message: MSG_RECOVERY_EMAIL_NOT_VERIFIED_EN,
+            messageAr: MSG_RECOVERY_EMAIL_NOT_VERIFIED,
+        });
+    }
+
+    /**
+     * Policy: a phone is only trusted as a recovery channel if its owner proved it with a
+     * WhatsApp OTP (email-channel registrations never proved it).
+     */
+    private async assertRecoveryPhoneVerified(user: {
+        email?: string | null;
+        phone?: string | null;
+        phoneVerifiedAt?: Date | null;
+    }): Promise<void> {
+        if (user.phoneVerifiedAt) return;
+        await this.logSecurityEvent(
+            user.email || user.phone,
+            'RECOVERY_LOST_EMAIL_PHONE_UNVERIFIED',
+            false,
+        );
+        throw new BadRequestException({
+            statusCode: 400,
+            code: 'RECOVERY_PHONE_NOT_VERIFIED',
+            message: MSG_RECOVERY_PHONE_NOT_VERIFIED_EN,
+            messageAr: MSG_RECOVERY_PHONE_NOT_VERIFIED,
+        });
+    }
+
     // ─── Case 1: Lost phone — identify by accessible email ────────────
 
     async lostPhoneStart(emailRaw: string, role: UiRole) {
         await this.delayNeutral();
         // Gate: registered email must exist — never OTP arbitrary inboxes
         const user = await this.requireRegisteredByEmail(emailRaw, role);
+
+        await this.assertRecoveryEmailVerified(user);
 
         await this.otpService.issueAndSend({
             channel: 'email',
@@ -249,6 +305,7 @@ export class RecoveryService {
     ) {
         // Identifying contact must already be a registered account email
         const user = await this.requireRegisteredByEmail(emailRaw, role);
+        await this.assertRecoveryEmailVerified(user);
 
         await this.otpService.assertRecoveryProofVerified({
             role,
@@ -264,11 +321,7 @@ export class RecoveryService {
             throw new BadRequestException('New phone must differ from the old phone');
         }
 
-        const taken = await this.prisma.user.findFirst({
-            where: { phone: newPhone, NOT: { id: user.id } },
-            select: { id: true },
-        });
-        if (taken) throw new BadRequestException('This phone number is already in use');
+        await this.usersService.assertPhoneAvailable(newPhone, user.id, newCountryCode);
 
         await this.otpService.issueAndSend({
             channel: 'whatsapp',
@@ -301,6 +354,7 @@ export class RecoveryService {
     ) {
         const newPhone = this.normPhone(newPhoneRaw, newCountryCode);
         const user = await this.requireRegisteredByEmail(emailRaw, role);
+        await this.assertRecoveryEmailVerified(user);
 
         await this.otpService.assertRecoveryProofVerified({
             role,
@@ -316,11 +370,7 @@ export class RecoveryService {
             code: phoneOtp,
         });
 
-        const taken = await this.prisma.user.findFirst({
-            where: { phone: newPhone, NOT: { id: user.id } },
-            select: { id: true },
-        });
-        if (taken) throw new BadRequestException('This phone number is already in use');
+        await this.usersService.assertPhoneAvailable(newPhone, user.id, newCountryCode);
 
         const previousPhone = user.phone;
 
@@ -328,10 +378,13 @@ export class RecoveryService {
             where: { id: user.id },
             data: {
                 phone: newPhone,
+                // newPhone was just confirmed with a WhatsApp OTP (RECOVERY_NEW_CONTACT).
+                phoneVerifiedAt: new Date(),
                 recoveryStatus: null,
-                withdrawalsFrozenUntil: new Date(Date.now() + 12 * 60 * 60 * 1000),
             },
         });
+        // Revoke every session (the old phone may be in someone else's hands) + 12h withdrawal pause.
+        const protection = await this.contactSecurity.protectAfterContactChange(user.id);
 
         await this.prisma.accountRecoveryRequest.create({
             data: {
@@ -354,10 +407,29 @@ export class RecoveryService {
             actorId: user.id,
             actorName: user.name,
             reason: 'Lost-phone recovery completed — phone updated in place',
-            metadata: { oldPhone: previousPhone, newPhone, identifiedBy: 'email' },
+            metadata: {
+                oldPhone: previousPhone,
+                newPhone,
+                identifiedBy: 'email',
+                sessionsRevoked: protection.sessionsRevoked,
+                withdrawalsFrozenUntil: protection.frozenUntil,
+            },
         });
 
         await this.logSecurityEvent(user.email, 'RECOVERY_LOST_PHONE_COMPLETED', true, ip, device);
+
+        // Alert the OLD contacts (old phone on WhatsApp + the account email) — best effort.
+        await this.contactSecurity.notifyOldContacts({
+            userId: user.id,
+            role: user.role,
+            name: user.name,
+            field: 'phone',
+            source: 'RECOVERY',
+            oldEmail: user.email,
+            oldPhone: previousPhone,
+            oldCountryCode: user.countryCode,
+            newValue: newPhone,
+        });
 
         return {
             success: true,
@@ -375,6 +447,8 @@ export class RecoveryService {
         await this.delayNeutral();
         // Gate: registered phone must exist — never WhatsApp OTP to arbitrary numbers
         const user = await this.requireRegisteredByPhone(phoneRaw, role, countryCode);
+
+        await this.assertRecoveryPhoneVerified(user);
 
         await this.otpService.issueAndSend({
             channel: 'whatsapp',
@@ -454,6 +528,7 @@ export class RecoveryService {
     ) {
         const newEmail = newEmailRaw.trim().toLowerCase();
         const user = await this.requireRegisteredByPhone(phoneRaw, role, countryCode);
+        await this.assertRecoveryPhoneVerified(user);
 
         await this.otpService.assertRecoveryProofVerified({
             role,
@@ -465,11 +540,7 @@ export class RecoveryService {
             throw new BadRequestException('New email must differ from the old email');
         }
 
-        const taken = await this.prisma.user.findFirst({
-            where: { email: newEmail, NOT: { id: user.id } },
-            select: { id: true },
-        });
-        if (taken) throw new BadRequestException('This email is already in use');
+        await this.usersService.assertEmailAvailable(newEmail, user.id);
 
         await this.otpService.issueAndSend({
             channel: 'email',
@@ -506,6 +577,7 @@ export class RecoveryService {
     ) {
         const newEmail = newEmailRaw.trim().toLowerCase();
         const user = await this.requireRegisteredByPhone(phoneRaw, role, countryCode);
+        await this.assertRecoveryPhoneVerified(user);
 
         await this.otpService.assertRecoveryProofVerified({
             role,
@@ -520,18 +592,17 @@ export class RecoveryService {
             code: emailOtp,
         });
 
-        const taken = await this.prisma.user.findFirst({
-            where: { email: newEmail, NOT: { id: user.id } },
-            select: { id: true },
-        });
-        if (taken) throw new BadRequestException('This email is already in use');
+        await this.usersService.assertEmailAvailable(newEmail, user.id);
 
         const previousEmail = user.email;
 
         await this.prisma.user.update({
             where: { id: user.id },
-            data: { email: newEmail, recoveryStatus: null },
+            // newEmail was just confirmed with an OTP (RECOVERY_NEW_CONTACT).
+            data: { email: newEmail, emailVerifiedAt: new Date(), recoveryStatus: null },
         });
+        // Revoke every session (the old mailbox may be compromised) + 12h withdrawal pause.
+        const protection = await this.contactSecurity.protectAfterContactChange(user.id);
 
         await this.prisma.accountRecoveryRequest.create({
             data: {
@@ -554,10 +625,29 @@ export class RecoveryService {
             actorId: user.id,
             actorName: user.name,
             reason: 'Lost-email recovery completed — email updated in place',
-            metadata: { oldEmail: previousEmail, newEmail, identifiedBy: 'phone' },
+            metadata: {
+                oldEmail: previousEmail,
+                newEmail,
+                identifiedBy: 'phone',
+                sessionsRevoked: protection.sessionsRevoked,
+                withdrawalsFrozenUntil: protection.frozenUntil,
+            },
         });
 
         await this.logSecurityEvent(newEmail, 'RECOVERY_LOST_EMAIL_COMPLETED', true, ip, device);
+
+        // Alert the OLD contacts (old email + the phone on file on WhatsApp) — best effort.
+        await this.contactSecurity.notifyOldContacts({
+            userId: user.id,
+            role: user.role,
+            name: user.name,
+            field: 'email',
+            source: 'RECOVERY',
+            oldEmail: previousEmail,
+            oldPhone: user.phone,
+            oldCountryCode: user.countryCode,
+            newValue: newEmail,
+        });
 
         return {
             success: true,
@@ -714,7 +804,7 @@ export class RecoveryService {
             data: {
                 recoveryStatus: 'PENDING_REVIEW',
                 withdrawalsFrozen: true,
-                withdrawalFreezeNote: 'High-risk LOST_BOTH recovery — pending admin review',
+                withdrawalFreezeNote: LOST_BOTH_FREEZE_NOTE,
                 withdrawalsFrozenUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
             },
         });
@@ -842,6 +932,8 @@ export class RecoveryService {
                 data: {
                     phone: newPhone,
                     email: newEmail,
+                    emailVerifiedAt: new Date(), // both new contacts were OTP-confirmed above
+                    phoneVerifiedAt: new Date(),
                     recoveryStatus: null,
                     withdrawalsFrozen: false,
                     withdrawalFreezeNote: null,
@@ -881,6 +973,29 @@ export class RecoveryService {
         });
 
         await this.logSecurityEvent(newEmail, 'RECOVERY_LOST_BOTH_COMPLETED', true, ip, device);
+
+        // Alert the OLD contacts. One alert per channel so each old contact gets its own notice
+        // (and the in-app notification is created only once).
+        await this.contactSecurity.notifyOldContacts({
+            userId: user.id,
+            role: user.role,
+            name: user.name,
+            field: 'email',
+            source: 'RECOVERY',
+            oldEmail: user.email,
+            newValue: newEmail,
+        });
+        await this.contactSecurity.notifyOldContacts({
+            userId: user.id,
+            role: user.role,
+            name: user.name,
+            field: 'phone',
+            source: 'RECOVERY',
+            oldPhone: user.phone,
+            oldCountryCode: user.countryCode,
+            newValue: newPhone,
+            inApp: false,
+        });
 
         return {
             success: true,
@@ -943,16 +1058,227 @@ export class RecoveryService {
             orderBy: { createdAt: 'desc' },
             include: {
                 user: {
-                    include: { store: { select: { balance: true, id: true } } },
+                    select: {
+                        id: true,
+                        name: true,
+                        role: true,
+                        phone: true,
+                        email: true,
+                        withdrawalsFrozen: true,
+                        withdrawalFreezeNote: true,
+                    },
                 },
             },
         });
 
-        return requests.map((req) => ({
-            ...req,
-            userRole: req.user.role,
-            userName: req.user.name,
-        }));
+        return requests.map((req) => {
+            // Never return the resume-token hash or the user row (password, bank, Stripe).
+            const { resumeTokenHash: _resumeTokenHash, user, ...rest } = req;
+            return {
+                ...rest,
+                userRole: user.role,
+                userName: user.name,
+                userPhone: user.phone,
+                userEmail: user.email,
+                withdrawalsFrozen: user.withdrawalsFrozen,
+                recoveryFreezeActive: this.recoveryFreezeIsAutomatic(user),
+                resumeTokenState: this.resumeTokenState(req.status, req.resumeTokenExpiresAt),
+                user: {
+                    id: user.id,
+                    name: user.name,
+                    role: user.role,
+                    phone: user.phone,
+                    email: user.email,
+                },
+            };
+        });
+    }
+
+    /**
+     * Mint a fresh 24h resume token for a ticket that is still waiting on new contacts.
+     * The previous token stops working. The new token is returned once and is never emailed:
+     * a LOST_BOTH claimant does not have the registered inbox.
+     */
+    async reissueResumeToken(
+        requestId: string,
+        adminId?: string,
+        ip?: string,
+        userAgent?: string,
+    ) {
+        const request = await this.prisma.accountRecoveryRequest.findUnique({
+            where: { id: requestId },
+            include: { user: { select: { id: true, email: true, name: true, role: true } } },
+        });
+        if (!request || request.status !== 'APPROVED_AWAITING_CONTACTS') {
+            throw new BadRequestException({
+                statusCode: 400,
+                code: 'RECOVERY_REISSUE_NOT_ALLOWED',
+                message: 'A resume token can only be reissued while the request is awaiting new contacts.',
+                messageAr: 'لا يمكن إعادة إصدار الرمز إلا والطلب بانتظار البيانات الجديدة.',
+            });
+        }
+
+        const rawToken = randomBytes(32).toString('hex');
+        const expires = new Date(Date.now() + RESUME_TOKEN_TTL_MS);
+        const updated = await this.prisma.accountRecoveryRequest.updateMany({
+            where: { id: requestId, status: 'APPROVED_AWAITING_CONTACTS' },
+            data: {
+                resumeTokenHash: this.hashToken(rawToken),
+                resumeTokenExpiresAt: expires,
+            },
+        });
+        if (updated.count !== 1) {
+            throw new BadRequestException({
+                statusCode: 400,
+                code: 'RECOVERY_REISSUE_NOT_ALLOWED',
+                message: 'A resume token can only be reissued while the request is awaiting new contacts.',
+                messageAr: 'لا يمكن إعادة إصدار الرمز إلا والطلب بانتظار البيانات الجديدة.',
+            });
+        }
+
+        await this.recordAdminRecoveryEvent({
+            action: 'RECOVERY_RESUME_REISSUED',
+            requestId,
+            userId: request.userId,
+            email: request.user.email,
+            adminId,
+            ip,
+            userAgent,
+            reason: 'Admin reissued the resume token. Previous token revoked. Token was not emailed.',
+            metadata: {
+                requestId,
+                caseType: request.caseType,
+                expiresAt: expires.toISOString(),
+                emailed: false,
+            },
+        });
+
+        return {
+            success: true,
+            status: 'APPROVED_AWAITING_CONTACTS',
+            resumeToken: rawToken,
+            resumeTokenExpiresAt: expires.toISOString(),
+            emailSent: false,
+        };
+    }
+
+    /**
+     * Close an abandoned awaiting-contacts ticket without changing phone or email.
+     * Lifts only the automatic LOST_BOTH withdrawal freeze. A manual fraud freeze stays.
+     * Nothing is emailed.
+     */
+    async closeAbandonedRequest(
+        requestId: string,
+        reasonRaw: string | undefined,
+        adminId?: string,
+        ip?: string,
+        userAgent?: string,
+    ) {
+        const reason = (reasonRaw || '').trim();
+        if (reason.length < 5) {
+            throw new BadRequestException({
+                statusCode: 400,
+                code: 'RECOVERY_CLOSE_REASON_REQUIRED',
+                message: 'A close reason of at least 5 characters is required. It is stored and not emailed.',
+                messageAr: 'سبب الإغلاق إلزامي (5 أحرف على الأقل). يُحفظ في السجل ولا يُرسل.',
+            });
+        }
+
+        const outcome = await this.prisma.$transaction(async (tx) => {
+            const request = await tx.accountRecoveryRequest.findUnique({
+                where: { id: requestId },
+                include: {
+                    user: {
+                        select: {
+                            id: true,
+                            email: true,
+                            phone: true,
+                            recoveryStatus: true,
+                            withdrawalsFrozen: true,
+                            withdrawalFreezeNote: true,
+                        },
+                    },
+                },
+            });
+            if (!request || request.status !== 'APPROVED_AWAITING_CONTACTS') {
+                throw new BadRequestException({
+                    statusCode: 400,
+                    code: 'RECOVERY_CLOSE_NOT_ALLOWED',
+                    message: 'Only a request that is awaiting new contacts can be closed this way.',
+                    messageAr: 'لا يمكن إغلاق الطلب بهذه الطريقة إلا وهو بانتظار البيانات الجديدة.',
+                });
+            }
+
+            const closed = await tx.accountRecoveryRequest.updateMany({
+                where: { id: requestId, status: 'APPROVED_AWAITING_CONTACTS' },
+                data: {
+                    status: 'CLOSED',
+                    rejectionReason: reason,
+                    resumeTokenHash: null,
+                    resumeTokenExpiresAt: null,
+                    resolvedAt: new Date(),
+                    resolvedBy: adminId || null,
+                },
+            });
+            if (closed.count !== 1) {
+                throw new BadRequestException({
+                    statusCode: 400,
+                    code: 'RECOVERY_CLOSE_NOT_ALLOWED',
+                    message: 'Only a request that is awaiting new contacts can be closed this way.',
+                    messageAr: 'لا يمكن إغلاق الطلب بهذه الطريقة إلا وهو بانتظار البيانات الجديدة.',
+                });
+            }
+
+            const freezeLifted = this.recoveryFreezeIsAutomatic(request.user);
+            const userData: Prisma.UserUpdateInput = {};
+            if (
+                request.user.recoveryStatus === 'APPROVED_AWAITING_CONTACTS' ||
+                request.user.recoveryStatus === 'PENDING_REVIEW'
+            ) {
+                userData.recoveryStatus = null;
+            }
+            if (freezeLifted) {
+                userData.withdrawalsFrozen = false;
+                userData.withdrawalFreezeNote = null;
+                userData.withdrawalsFrozenUntil = null;
+            }
+            if (Object.keys(userData).length > 0) {
+                await tx.user.update({ where: { id: request.userId }, data: userData });
+            }
+
+            return {
+                userId: request.userId,
+                email: request.user.email,
+                caseType: request.caseType,
+                freezeLifted,
+            };
+        });
+
+        await this.recordAdminRecoveryEvent({
+            action: 'RECOVERY_CLOSED',
+            requestId,
+            userId: outcome.userId,
+            email: outcome.email,
+            adminId,
+            ip,
+            userAgent,
+            reason,
+            metadata: {
+                requestId,
+                caseType: outcome.caseType,
+                freezeLifted: outcome.freezeLifted,
+                phoneChanged: false,
+                emailChanged: false,
+                emailed: false,
+            },
+        });
+
+        return {
+            success: true,
+            status: 'CLOSED',
+            freezeLifted: outcome.freezeLifted,
+            emailSent: false,
+        };
     }
 
     async resolveRequest(
@@ -1057,7 +1383,7 @@ export class RecoveryService {
         if (request.caseType === 'LOST_BOTH' || !request.newPhone) {
             const rawToken = randomBytes(32).toString('hex');
             const hash = this.hashToken(rawToken);
-            const expires = new Date(Date.now() + 24 * 60 * 60 * 1000);
+            const expires = new Date(Date.now() + RESUME_TOKEN_TTL_MS);
 
             await this.prisma.accountRecoveryRequest.update({
                 where: { id: requestId },
@@ -1249,21 +1575,8 @@ export class RecoveryService {
             throw new BadRequestException('New email must differ from the old email');
         }
 
-        const [phoneTakenExact, emailTaken, phoneTakenFlexible] = await Promise.all([
-            this.prisma.user.findFirst({
-                where: { phone: newPhone, NOT: { id: userId } },
-                select: { id: true },
-            }),
-            this.prisma.user.findFirst({
-                where: { email: newEmail, NOT: { id: userId } },
-                select: { id: true },
-            }),
-            this.usersService.findByPhone(newPhone),
-        ]);
-        if (phoneTakenExact || (phoneTakenFlexible && phoneTakenFlexible.id !== userId)) {
-            throw new BadRequestException('This phone number is already in use');
-        }
-        if (emailTaken) throw new BadRequestException('This email is already in use');
+        await this.usersService.assertPhoneAvailable(newPhone, userId);
+        await this.usersService.assertEmailAvailable(newEmail, userId);
     }
 
     private async buildRiskSnapshot(user: {
@@ -1320,6 +1633,72 @@ export class RecoveryService {
             openOrders: ordersCount + vendorOrders,
             disputes: disputesCount + returnsCount + merchantDisputes,
         };
+    }
+
+    private resumeTokenState(
+        status: string,
+        expiresAt: Date | null,
+    ): 'none' | 'active' | 'expired' {
+        if (status !== 'APPROVED_AWAITING_CONTACTS') return 'none';
+        if (!expiresAt || expiresAt.getTime() <= Date.now()) return 'expired';
+        return 'active';
+    }
+
+    /** True only for the automatic LOST_BOTH freeze. A manual note is left untouched. */
+    private recoveryFreezeIsAutomatic(user: {
+        withdrawalsFrozen: boolean;
+        withdrawalFreezeNote: string | null;
+    }): boolean {
+        return (
+            user.withdrawalsFrozen &&
+            (user.withdrawalFreezeNote == null ||
+                user.withdrawalFreezeNote === LOST_BOTH_FREEZE_NOTE)
+        );
+    }
+
+    /** Audit log + security log. Logging failure must not hide a token that was already stored. */
+    private async recordAdminRecoveryEvent(input: {
+        action: string;
+        requestId: string;
+        userId: string;
+        email: string | null;
+        adminId?: string;
+        ip?: string;
+        userAgent?: string;
+        reason: string;
+        metadata: Record<string, unknown>;
+    }): Promise<void> {
+        try {
+            await this.auditLogs.logAction({
+                action: input.action,
+                entity: 'AccountRecoveryRequest',
+                actorType: 'ADMIN',
+                actorId: input.adminId,
+                reason: input.reason,
+                metadata: input.metadata,
+            });
+            await this.prisma.securityLog.create({
+                data: {
+                    email: input.email,
+                    userId: input.userId,
+                    action: input.action,
+                    isSuccess: true,
+                    ipAddress: input.ip,
+                    device: input.userAgent,
+                },
+            });
+            await this.platformSettings.logAdminActivity(
+                input.adminId || 'SYSTEM',
+                input.email || input.userId,
+                input.action,
+                input.metadata,
+                { ip: input.ip, ua: input.userAgent },
+            );
+        } catch (err) {
+            this.logger.error(
+                `${input.action} logging failed for request ${input.requestId}: ${(err as Error)?.message || err}`,
+            );
+        }
     }
 
     private async logSecurityEvent(

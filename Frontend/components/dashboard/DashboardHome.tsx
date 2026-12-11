@@ -11,6 +11,7 @@ import { useOrderStore } from '../../stores/useOrderStore';
 import { useProfileStore } from '../../stores/useProfileStore';
 import { PendingStoreReviewBanner } from './shared/PendingStoreReviewBanner';
 import { PolicyChangeBanner } from '../ui/PolicyChangeBanner';
+import { EmailVerificationNotice } from '../ui/EmailVerificationNotice';
 import { isAcceptedOfferStatus } from '../../utils/offerStatusHelpers';
 import { formatOrderDisplayId } from '../../utils/orderDisplayId';
 import {
@@ -150,6 +151,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({ onNavigate }) => {
             className="space-y-5 sm:space-y-8 min-w-0 overflow-x-clip"
         >
             <OfficialLaunchNotice />
+            <EmailVerificationNotice />
 
             <motion.div variants={itemVariants}>
                 <PolicyChangeBanner audience="CUSTOMER" />

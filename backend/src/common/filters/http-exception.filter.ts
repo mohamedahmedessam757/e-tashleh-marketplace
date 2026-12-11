@@ -57,18 +57,21 @@ export class GlobalHttpExceptionFilter implements ExceptionFilter {
             ? String((message as { message: unknown }).message)
             : 'Request failed';
 
-    if (status >= 500 || (status >= 400 && status < 500 && status !== 401 && status !== 403 && status !== 404)) {
+    // Expected client results (validation, OTP, conflicts) are not platform defects.
+    if (status >= 500) {
       const errorName =
         exception instanceof HttpException
           ? exception.name
           : exception instanceof Error
             ? exception.name
             : 'Error';
+      const internalMessage =
+        exception instanceof Error ? exception.message : safeMessage;
 
       void this.platformErrors.recordApiError({
         correlationId: request.correlationId,
         errorName,
-        message: safeMessage,
+        message: internalMessage,
         httpMethod: request.method,
         httpStatus: status,
         requestPath: request.url,
@@ -92,9 +95,22 @@ export class GlobalHttpExceptionFilter implements ExceptionFilter {
       });
     }
 
+    // Pass through opt-in, client-safe fields from structured HttpException payloads
+    // (stable machine code + Arabic text) without leaking anything else.
+    const structured =
+      typeof message === 'object' && message !== null && !Array.isArray(message)
+        ? (message as { code?: unknown; messageAr?: unknown })
+        : null;
+    const passthrough: { code?: string; messageAr?: string } = {};
+    if (structured && status < 500) {
+      if (typeof structured.code === 'string') passthrough.code = structured.code;
+      if (typeof structured.messageAr === 'string') passthrough.messageAr = structured.messageAr;
+    }
+
     response.status(status).json({
       statusCode: status,
       message: safeMessage,
+      ...passthrough,
       timestamp: new Date().toISOString(),
       path: request.url,
       correlationId: request.correlationId,

@@ -6,6 +6,11 @@ import {
     buildRecoveryRejectionEmail,
     buildRecoveryResumeEmail,
 } from './templates/recovery-admin-email.template';
+import {
+    buildContactChangeNoticeEmail,
+    type ContactChangeNoticeField,
+    type ContactChangeNoticeSource,
+} from './templates/contact-change-notice.template';
 import type { OtpPurpose } from '../auth/otp-purpose';
 
 const PURPOSE_LABELS: Partial<Record<OtpPurpose, { ar: string; en: string }>> = {
@@ -16,6 +21,8 @@ const PURPOSE_LABELS: Partial<Record<OtpPurpose, { ar: string; en: string }>> = 
     RECOVERY_PROOF: { ar: 'التحقق من الهوية لاستعادة الحساب', en: 'Recovery identity verification' },
     RECOVERY_NEW_CONTACT: { ar: 'تأكيد وسيلة الدخول الجديدة', en: 'Confirm new login contact' },
     PROFILE_CHANGE: { ar: 'تأكيد تغيير بيانات التواصل', en: 'Confirm contact change' },
+    EMAIL_VERIFY: { ar: 'توثيق البريد الإلكتروني', en: 'Verify your email' },
+    CONTACT_CHANGE_PROOF: { ar: 'تأكيد هويتك قبل تغيير بيانات التواصل', en: 'Confirm it is you before changing contact details' },
 };
 
 @Injectable()
@@ -119,6 +126,27 @@ export class EmailChannelService {
             brand: this.brand(),
         });
         return this.dispatch(params.to, content, 'recovery-resume');
+    }
+
+    async sendContactChangeNotice(params: {
+        to: string;
+        name: string;
+        field: ContactChangeNoticeField;
+        source: ContactChangeNoticeSource;
+        maskedNewValue: string;
+        changedAt?: Date;
+        language?: OtpEmailLanguage;
+    }): Promise<{ sent: boolean; error?: string }> {
+        const content = buildContactChangeNoticeEmail({
+            name: params.name,
+            field: params.field,
+            source: params.source,
+            maskedNewValue: params.maskedNewValue,
+            changedAt: params.changedAt ?? new Date(),
+            language: params.language ?? 'ar',
+            brand: this.brand(),
+        });
+        return this.dispatch(params.to, content, 'contact-change-notice');
     }
 
     async sendRecoveryRejectionEmail(params: {

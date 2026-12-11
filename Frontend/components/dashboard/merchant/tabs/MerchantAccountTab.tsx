@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useVendorStore } from '../../../../stores/useVendorStore';
 import { useLanguage } from '../../../../contexts/LanguageContext';
 import { Loader2, CheckCircle2, AlertCircle, Lock, Camera } from 'lucide-react';
+import { EmailVerificationStatus } from '../../profile/EmailVerificationStatus';
+import { formatApiErrorMessage } from '../../../../utils/formatApiErrorMessage';
 
 interface InputGroupProps {
     label: string;
@@ -55,6 +57,7 @@ export const MerchantAccountTab: React.FC = () => {
         pendingProfileChanges,
         fetchPendingProfileChanges,
         requestProfileChangeOtp,
+        sendProfileChangeNewContactOtp,
         submitProfileChangeRequest,
     } = useVendorStore();
     const { t, language } = useLanguage();
@@ -75,6 +78,10 @@ export const MerchantAccountTab: React.FC = () => {
     const [otpCode, setOtpCode] = useState('');
     const [otpSending, setOtpSending] = useState(false);
     const [otpSent, setOtpSent] = useState(false);
+    // 'proof' = code sent to the OTHER verified channel; 'new' = code sent to the NEW contact.
+    const [otpPhase, setOtpPhase] = useState<'proof' | 'new'>('proof');
+    const [otpError, setOtpError] = useState<string | null>(null);
+    const [proofTarget, setProofTarget] = useState('');
     const [saveQueue, setSaveQueue] = useState<Array<'email' | 'phone'>>([]);
 
     useEffect(() => {
@@ -95,12 +102,45 @@ export const MerchantAccountTab: React.FC = () => {
         setOtpModal({ isOpen: true, field, newValue });
         setOtpCode('');
         setOtpSent(false);
+        setOtpPhase('proof');
+        setOtpError(null);
+        setProofTarget('');
         setOtpSending(true);
         try {
-            await requestProfileChangeOtp(field);
+            const res = await requestProfileChangeOtp(field, language === 'ar' ? 'ar' : 'en');
+            setProofTarget(res?.maskedTarget ?? '');
             setOtpSent(true);
         } catch (err) {
             console.error('[MerchantAccountTab] OTP request failed:', err);
+            setOtpError(
+                formatApiErrorMessage(
+                    err,
+                    language === 'ar' ? 'تعذّر إرسال رمز التحقق' : 'Failed to send the verification code',
+                    language === 'ar' ? 'ar' : 'en',
+                ),
+            );
+        } finally {
+            setOtpSending(false);
+        }
+    };
+
+    // Step 2: verify the proof code, then a code is sent to the NEW contact.
+    const handleProofNext = async () => {
+        if (!otpModal.field || otpCode.length !== 6) return;
+        setOtpSending(true);
+        setOtpError(null);
+        try {
+            await sendProfileChangeNewContactOtp(otpModal.field, otpModal.newValue, otpCode);
+            setOtpPhase('new');
+            setOtpCode('');
+        } catch (err) {
+            setOtpError(
+                formatApiErrorMessage(
+                    err,
+                    language === 'ar' ? 'رمز التحقق غير صحيح' : 'Invalid verification code',
+                    language === 'ar' ? 'ar' : 'en',
+                ),
+            );
         } finally {
             setOtpSending(false);
         }
@@ -157,6 +197,13 @@ export const MerchantAccountTab: React.FC = () => {
             await processNextInQueue(saveQueue);
         } catch (error) {
             console.error('[MerchantAccountTab] Profile change submit failed:', error);
+            setOtpError(
+                formatApiErrorMessage(
+                    error,
+                    language === 'ar' ? 'رمز التحقق غير صحيح' : 'Invalid verification code',
+                    language === 'ar' ? 'ar' : 'en',
+                ),
+            );
         } finally {
             setIsSaving(false);
         }
@@ -233,6 +280,8 @@ export const MerchantAccountTab: React.FC = () => {
                     </p>
                 </div>
             </div>
+
+            <EmailVerificationStatus />
 
             <div className="grid md:grid-cols-2 gap-6">
                 <InputGroup
@@ -330,11 +379,25 @@ export const MerchantAccountTab: React.FC = () => {
                             <h3 className="text-xl font-bold text-white mb-2">
                                 {language === 'ar' ? 'تأكيد التغيير' : 'Confirm Change'}
                             </h3>
-                            <p className="text-white/60 text-sm mb-4">
-                                {language === 'ar'
-                                    ? `أدخل رمز التحقق المرسل إلى ${otpModal.field === 'email' ? 'بريدك الحالي' : 'جوالك الحالي'}`
-                                    : `Enter the verification code sent to your current ${otpModal.field}`}
+                            <p className="text-white/60 text-sm mb-4 leading-relaxed">
+                                {otpPhase === 'proof'
+                                    ? language === 'ar'
+                                        ? `للتأكد أنك صاحب الحساب، أدخل الرمز المرسل إلى ${otpModal.field === 'phone' ? 'بريدك الإلكتروني الموثّق' : 'جوالك الموثّق عبر واتساب'}.`
+                                        : `To confirm it is you, enter the code sent to ${otpModal.field === 'phone' ? 'your verified email' : 'your verified phone on WhatsApp'}.`
+                                    : language === 'ar'
+                                      ? `أدخل الرمز المرسل إلى ${otpModal.field === 'email' ? 'البريد الجديد' : 'الجوال الجديد'}. بعد ذلك يُرفع الطلب لمراجعة الإدارة.`
+                                      : `Enter the code sent to your new ${otpModal.field}. The request is then sent for admin review.`}
                             </p>
+                            {otpPhase === 'proof' && proofTarget && (
+                                <p dir="ltr" className="text-gold-400 text-xs font-mono mb-3 text-start">
+                                    → {proofTarget}
+                                </p>
+                            )}
+                            {otpError && (
+                                <p className="text-sm text-red-400 mb-4 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+                                    {otpError}
+                                </p>
+                            )}
                             <input
                                 type="text"
                                 inputMode="numeric"
@@ -353,15 +416,20 @@ export const MerchantAccountTab: React.FC = () => {
                                     {language === 'ar' ? 'إلغاء' : 'Cancel'}
                                 </button>
                                 <button
-                                    onClick={handleSubmitOtp}
-                                    disabled={isSaving || !otpCode.trim() || otpSending}
+                                    onClick={otpPhase === 'proof' ? handleProofNext : handleSubmitOtp}
+                                    disabled={
+                                        isSaving ||
+                                        otpSending ||
+                                        !otpCode.trim() ||
+                                        (otpPhase === 'proof' && (!otpSent || otpCode.length !== 6))
+                                    }
                                     className="flex-1 py-3 rounded-xl bg-gold-500 text-black font-bold disabled:opacity-50"
                                 >
                                     {otpSending
                                         ? (language === 'ar' ? 'جاري الإرسال...' : 'Sending...')
-                                        : otpSent
-                                          ? (language === 'ar' ? 'إرسال الطلب' : 'Submit Request')
-                                          : (language === 'ar' ? 'إرسال الرمز' : 'Send Code')}
+                                        : otpPhase === 'proof'
+                                          ? (language === 'ar' ? 'التالي' : 'Next')
+                                          : (language === 'ar' ? 'إرسال الطلب' : 'Submit Request')}
                                 </button>
                             </div>
                         </motion.div>

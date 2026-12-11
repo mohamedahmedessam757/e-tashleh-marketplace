@@ -125,9 +125,46 @@ export const authApi = {
         return response.data;
     },
 
-    initContactChange: async (field: 'email' | 'phone', newValue: string) => {
-        const response = await client.post('/users/profile/contact-change/init', { field, newValue });
+    initContactChange: async (field: 'email' | 'phone', newValue: string, proofCode: string) => {
+        const response = await client.post('/users/profile/contact-change/init', {
+            field,
+            newValue,
+            proofCode,
+        });
         return response.data;
+    },
+
+    /** Post-registration email ownership proof (OTP is sent to the email on file). */
+    sendEmailVerification: async (language?: 'ar' | 'en') => {
+        const response = await client.post('/users/profile/email-verification/send', { language });
+        return response.data as { success: boolean; expiresInMinutes: number };
+    },
+
+    confirmEmailVerification: async (code: string) => {
+        const response = await client.post('/users/profile/email-verification/confirm', { code });
+        return response.data as { success: boolean; emailVerifiedAt: string };
+    },
+
+    /** Post-registration phone ownership proof (WhatsApp OTP is sent to the phone on file). */
+    sendPhoneVerification: async (language?: 'ar' | 'en') => {
+        const response = await client.post('/users/profile/phone-verification/send', { language });
+        return response.data as { success: boolean; expiresInMinutes: number };
+    },
+
+    confirmPhoneVerification: async (code: string) => {
+        const response = await client.post('/users/profile/phone-verification/confirm', { code });
+        return response.data as { success: boolean; phoneVerifiedAt: string };
+    },
+
+    /** Customer step 1: proof code to the OTHER verified channel (phone change -> email, email change -> phone). */
+    sendContactChangeProof: async (field: 'email' | 'phone', language?: 'ar' | 'en') => {
+        const response = await client.post('/users/profile/contact-change/proof', { field, language });
+        return response.data as {
+            success: boolean;
+            channel: 'email' | 'whatsapp';
+            maskedTarget: string;
+            expiresInMinutes: number;
+        };
     },
 
     verifyContactChange: async (field: 'email' | 'phone', newValue: string, otp: string) => {

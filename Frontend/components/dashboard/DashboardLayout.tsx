@@ -75,6 +75,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   const walletSubRef = useRef<{ unsubscribe: () => void } | null>(null);
   const permissionsUnsubRef = useRef<(() => void) | null>(null);
 
+  const sessionUserId = user?.id || getCurrentUserId();
+
   useEffect(() => {
     let profileUnsub: (() => void) | undefined;
     const userId = getCurrentUserId();
@@ -135,7 +137,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         walletSubRef.current = null;
       }
     };
-  }, [role, publicSystemStatus?.maintenanceMode]);
+  }, [role, sessionUserId, publicSystemStatus?.maintenanceMode]);
 
   // Merchant store realtime must wait until storeId exists (persist rehydrate / /stores/me).
   useEffect(() => {
@@ -245,7 +247,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   useVisualViewportHeight(currentPath === 'chats');
 
   // Guard: empty dashboard locale object must never reach menu builders (throws → ErrorBoundary).
-  if (!t.dashboard?.menu) {
+  if (!t.dashboard?.menu || (role === 'merchant' && !t.dashboard?.merchant?.menu)) {
     return (
       <div className="fixed inset-0 bg-[#0F0E0C] flex flex-col items-center justify-center z-50">
         <div className="w-16 h-16 border-4 border-gold-500/20 border-t-gold-500 rounded-full animate-spin mb-4" />

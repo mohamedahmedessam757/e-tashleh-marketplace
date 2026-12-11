@@ -28,6 +28,7 @@ export type AggregatePlatformWallet = {
 
 export type PlatformWalletAvgAggregateOutputType = {
   commissionBalance: runtime.Decimal | null
+  shippingBalance: runtime.Decimal | null
   feesBalance: runtime.Decimal | null
   totalRevenue: runtime.Decimal | null
   shippingCompanyLiabilityBalance: runtime.Decimal | null
@@ -35,6 +36,7 @@ export type PlatformWalletAvgAggregateOutputType = {
 
 export type PlatformWalletSumAggregateOutputType = {
   commissionBalance: runtime.Decimal | null
+  shippingBalance: runtime.Decimal | null
   feesBalance: runtime.Decimal | null
   totalRevenue: runtime.Decimal | null
   shippingCompanyLiabilityBalance: runtime.Decimal | null
@@ -43,6 +45,7 @@ export type PlatformWalletSumAggregateOutputType = {
 export type PlatformWalletMinAggregateOutputType = {
   id: string | null
   commissionBalance: runtime.Decimal | null
+  shippingBalance: runtime.Decimal | null
   feesBalance: runtime.Decimal | null
   totalRevenue: runtime.Decimal | null
   shippingCompanyLiabilityBalance: runtime.Decimal | null
@@ -52,6 +55,7 @@ export type PlatformWalletMinAggregateOutputType = {
 export type PlatformWalletMaxAggregateOutputType = {
   id: string | null
   commissionBalance: runtime.Decimal | null
+  shippingBalance: runtime.Decimal | null
   feesBalance: runtime.Decimal | null
   totalRevenue: runtime.Decimal | null
   shippingCompanyLiabilityBalance: runtime.Decimal | null
@@ -61,6 +65,7 @@ export type PlatformWalletMaxAggregateOutputType = {
 export type PlatformWalletCountAggregateOutputType = {
   id: number
   commissionBalance: number
+  shippingBalance: number
   feesBalance: number
   totalRevenue: number
   shippingCompanyLiabilityBalance: number
@@ -71,6 +76,7 @@ export type PlatformWalletCountAggregateOutputType = {
 
 export type PlatformWalletAvgAggregateInputType = {
   commissionBalance?: true
+  shippingBalance?: true
   feesBalance?: true
   totalRevenue?: true
   shippingCompanyLiabilityBalance?: true
@@ -78,6 +84,7 @@ export type PlatformWalletAvgAggregateInputType = {
 
 export type PlatformWalletSumAggregateInputType = {
   commissionBalance?: true
+  shippingBalance?: true
   feesBalance?: true
   totalRevenue?: true
   shippingCompanyLiabilityBalance?: true
@@ -86,6 +93,7 @@ export type PlatformWalletSumAggregateInputType = {
 export type PlatformWalletMinAggregateInputType = {
   id?: true
   commissionBalance?: true
+  shippingBalance?: true
   feesBalance?: true
   totalRevenue?: true
   shippingCompanyLiabilityBalance?: true
@@ -95,6 +103,7 @@ export type PlatformWalletMinAggregateInputType = {
 export type PlatformWalletMaxAggregateInputType = {
   id?: true
   commissionBalance?: true
+  shippingBalance?: true
   feesBalance?: true
   totalRevenue?: true
   shippingCompanyLiabilityBalance?: true
@@ -104,6 +113,7 @@ export type PlatformWalletMaxAggregateInputType = {
 export type PlatformWalletCountAggregateInputType = {
   id?: true
   commissionBalance?: true
+  shippingBalance?: true
   feesBalance?: true
   totalRevenue?: true
   shippingCompanyLiabilityBalance?: true
@@ -200,6 +210,7 @@ export type PlatformWalletGroupByArgs<ExtArgs extends runtime.Types.Extensions.I
 export type PlatformWalletGroupByOutputType = {
   id: string
   commissionBalance: runtime.Decimal
+  shippingBalance: runtime.Decimal
   feesBalance: runtime.Decimal
   totalRevenue: runtime.Decimal
   shippingCompanyLiabilityBalance: runtime.Decimal
@@ -232,6 +243,7 @@ export type PlatformWalletWhereInput = {
   NOT?: Prisma.PlatformWalletWhereInput | Prisma.PlatformWalletWhereInput[]
   id?: Prisma.UuidFilter<"PlatformWallet"> | string
   commissionBalance?: Prisma.DecimalFilter<"PlatformWallet"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  shippingBalance?: Prisma.DecimalFilter<"PlatformWallet"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   feesBalance?: Prisma.DecimalFilter<"PlatformWallet"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalRevenue?: Prisma.DecimalFilter<"PlatformWallet"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingCompanyLiabilityBalance?: Prisma.DecimalFilter<"PlatformWallet"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -241,6 +253,7 @@ export type PlatformWalletWhereInput = {
 export type PlatformWalletOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   commissionBalance?: Prisma.SortOrder
+  shippingBalance?: Prisma.SortOrder
   feesBalance?: Prisma.SortOrder
   totalRevenue?: Prisma.SortOrder
   shippingCompanyLiabilityBalance?: Prisma.SortOrder
@@ -253,6 +266,7 @@ export type PlatformWalletWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.PlatformWalletWhereInput[]
   NOT?: Prisma.PlatformWalletWhereInput | Prisma.PlatformWalletWhereInput[]
   commissionBalance?: Prisma.DecimalFilter<"PlatformWallet"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  shippingBalance?: Prisma.DecimalFilter<"PlatformWallet"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   feesBalance?: Prisma.DecimalFilter<"PlatformWallet"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalRevenue?: Prisma.DecimalFilter<"PlatformWallet"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingCompanyLiabilityBalance?: Prisma.DecimalFilter<"PlatformWallet"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -262,6 +276,7 @@ export type PlatformWalletWhereUniqueInput = Prisma.AtLeast<{
 export type PlatformWalletOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   commissionBalance?: Prisma.SortOrder
+  shippingBalance?: Prisma.SortOrder
   feesBalance?: Prisma.SortOrder
   totalRevenue?: Prisma.SortOrder
   shippingCompanyLiabilityBalance?: Prisma.SortOrder
@@ -279,6 +294,7 @@ export type PlatformWalletScalarWhereWithAggregatesInput = {
   NOT?: Prisma.PlatformWalletScalarWhereWithAggregatesInput | Prisma.PlatformWalletScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"PlatformWallet"> | string
   commissionBalance?: Prisma.DecimalWithAggregatesFilter<"PlatformWallet"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  shippingBalance?: Prisma.DecimalWithAggregatesFilter<"PlatformWallet"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   feesBalance?: Prisma.DecimalWithAggregatesFilter<"PlatformWallet"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalRevenue?: Prisma.DecimalWithAggregatesFilter<"PlatformWallet"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingCompanyLiabilityBalance?: Prisma.DecimalWithAggregatesFilter<"PlatformWallet"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -288,6 +304,7 @@ export type PlatformWalletScalarWhereWithAggregatesInput = {
 export type PlatformWalletCreateInput = {
   id?: string
   commissionBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  shippingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   feesBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalRevenue?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingCompanyLiabilityBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -297,6 +314,7 @@ export type PlatformWalletCreateInput = {
 export type PlatformWalletUncheckedCreateInput = {
   id?: string
   commissionBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  shippingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   feesBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalRevenue?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingCompanyLiabilityBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -306,6 +324,7 @@ export type PlatformWalletUncheckedCreateInput = {
 export type PlatformWalletUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   commissionBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  shippingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   feesBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalRevenue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingCompanyLiabilityBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -315,6 +334,7 @@ export type PlatformWalletUpdateInput = {
 export type PlatformWalletUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   commissionBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  shippingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   feesBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalRevenue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingCompanyLiabilityBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -324,6 +344,7 @@ export type PlatformWalletUncheckedUpdateInput = {
 export type PlatformWalletCreateManyInput = {
   id?: string
   commissionBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  shippingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   feesBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalRevenue?: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingCompanyLiabilityBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -333,6 +354,7 @@ export type PlatformWalletCreateManyInput = {
 export type PlatformWalletUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   commissionBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  shippingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   feesBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalRevenue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingCompanyLiabilityBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -342,6 +364,7 @@ export type PlatformWalletUpdateManyMutationInput = {
 export type PlatformWalletUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   commissionBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  shippingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   feesBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalRevenue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingCompanyLiabilityBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -351,6 +374,7 @@ export type PlatformWalletUncheckedUpdateManyInput = {
 export type PlatformWalletCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   commissionBalance?: Prisma.SortOrder
+  shippingBalance?: Prisma.SortOrder
   feesBalance?: Prisma.SortOrder
   totalRevenue?: Prisma.SortOrder
   shippingCompanyLiabilityBalance?: Prisma.SortOrder
@@ -359,6 +383,7 @@ export type PlatformWalletCountOrderByAggregateInput = {
 
 export type PlatformWalletAvgOrderByAggregateInput = {
   commissionBalance?: Prisma.SortOrder
+  shippingBalance?: Prisma.SortOrder
   feesBalance?: Prisma.SortOrder
   totalRevenue?: Prisma.SortOrder
   shippingCompanyLiabilityBalance?: Prisma.SortOrder
@@ -367,6 +392,7 @@ export type PlatformWalletAvgOrderByAggregateInput = {
 export type PlatformWalletMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   commissionBalance?: Prisma.SortOrder
+  shippingBalance?: Prisma.SortOrder
   feesBalance?: Prisma.SortOrder
   totalRevenue?: Prisma.SortOrder
   shippingCompanyLiabilityBalance?: Prisma.SortOrder
@@ -376,6 +402,7 @@ export type PlatformWalletMaxOrderByAggregateInput = {
 export type PlatformWalletMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   commissionBalance?: Prisma.SortOrder
+  shippingBalance?: Prisma.SortOrder
   feesBalance?: Prisma.SortOrder
   totalRevenue?: Prisma.SortOrder
   shippingCompanyLiabilityBalance?: Prisma.SortOrder
@@ -384,6 +411,7 @@ export type PlatformWalletMinOrderByAggregateInput = {
 
 export type PlatformWalletSumOrderByAggregateInput = {
   commissionBalance?: Prisma.SortOrder
+  shippingBalance?: Prisma.SortOrder
   feesBalance?: Prisma.SortOrder
   totalRevenue?: Prisma.SortOrder
   shippingCompanyLiabilityBalance?: Prisma.SortOrder
@@ -394,6 +422,7 @@ export type PlatformWalletSumOrderByAggregateInput = {
 export type PlatformWalletSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   commissionBalance?: boolean
+  shippingBalance?: boolean
   feesBalance?: boolean
   totalRevenue?: boolean
   shippingCompanyLiabilityBalance?: boolean
@@ -403,6 +432,7 @@ export type PlatformWalletSelect<ExtArgs extends runtime.Types.Extensions.Intern
 export type PlatformWalletSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   commissionBalance?: boolean
+  shippingBalance?: boolean
   feesBalance?: boolean
   totalRevenue?: boolean
   shippingCompanyLiabilityBalance?: boolean
@@ -412,6 +442,7 @@ export type PlatformWalletSelectCreateManyAndReturn<ExtArgs extends runtime.Type
 export type PlatformWalletSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   commissionBalance?: boolean
+  shippingBalance?: boolean
   feesBalance?: boolean
   totalRevenue?: boolean
   shippingCompanyLiabilityBalance?: boolean
@@ -421,13 +452,14 @@ export type PlatformWalletSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
 export type PlatformWalletSelectScalar = {
   id?: boolean
   commissionBalance?: boolean
+  shippingBalance?: boolean
   feesBalance?: boolean
   totalRevenue?: boolean
   shippingCompanyLiabilityBalance?: boolean
   updatedAt?: boolean
 }
 
-export type PlatformWalletOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "commissionBalance" | "feesBalance" | "totalRevenue" | "shippingCompanyLiabilityBalance" | "updatedAt", ExtArgs["result"]["platformWallet"]>
+export type PlatformWalletOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "commissionBalance" | "shippingBalance" | "feesBalance" | "totalRevenue" | "shippingCompanyLiabilityBalance" | "updatedAt", ExtArgs["result"]["platformWallet"]>
 
 export type $PlatformWalletPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "PlatformWallet"
@@ -435,6 +467,10 @@ export type $PlatformWalletPayload<ExtArgs extends runtime.Types.Extensions.Inte
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     commissionBalance: runtime.Decimal
+    /**
+     * Customer shipping collected by the platform. Separate from commissionBalance.
+     */
+    shippingBalance: runtime.Decimal
     feesBalance: runtime.Decimal
     totalRevenue: runtime.Decimal
     /**
@@ -867,6 +903,7 @@ export interface Prisma__PlatformWalletClient<T, Null = never, ExtArgs extends r
 export interface PlatformWalletFieldRefs {
   readonly id: Prisma.FieldRef<"PlatformWallet", 'String'>
   readonly commissionBalance: Prisma.FieldRef<"PlatformWallet", 'Decimal'>
+  readonly shippingBalance: Prisma.FieldRef<"PlatformWallet", 'Decimal'>
   readonly feesBalance: Prisma.FieldRef<"PlatformWallet", 'Decimal'>
   readonly totalRevenue: Prisma.FieldRef<"PlatformWallet", 'Decimal'>
   readonly shippingCompanyLiabilityBalance: Prisma.FieldRef<"PlatformWallet", 'Decimal'>

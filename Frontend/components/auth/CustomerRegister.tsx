@@ -6,6 +6,7 @@ import { authApi } from '@/services/api/auth';
 import { OTPMethodSelection } from './OTPMethodSelection';
 import { OTPVerification } from './OTPVerification';
 import { otpSecondsFromMinutes } from '../../utils/otpConfig';
+import { formatApiErrorMessage } from '../../utils/formatApiErrorMessage';
 import { consumeRegisterPrefill } from '../../utils/registerPrefill';
 import { setAccessToken } from '../../utils/auth';
 import { PlatformVideoHelp } from '../ui/PlatformVideoHelp';
@@ -294,12 +295,12 @@ export const CustomerRegister: React.FC<CustomerRegisterProps> = ({ onLoginClick
               );
               setOtpStep('verify');
             } catch (err: unknown) {
-              const errorMsg =
-                (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-                (err instanceof Error ? err.message : '');
               setOtpMethodError(
-                errorMsg ||
-                  (language === 'ar' ? 'فشل إرسال رمز التحقق' : 'Failed to send verification code'),
+                formatApiErrorMessage(
+                  err,
+                  language === 'ar' ? 'فشل إرسال رمز التحقق' : 'Failed to send verification code',
+                  language === 'ar' ? 'ar' : 'en',
+                ),
               );
             } finally {
               setIsSendingOtp(false);
