@@ -89,7 +89,7 @@ export const MerchantScene: React.FC = () => {
           maxWidth: 520,
           borderRadius: 18,
           border: "1px solid rgba(255,255,255,0.1)",
-          background: "linear-gradient(150deg, rgba(168,139,62,0.08), rgba(26,24,20,0.92) 50%)",
+          background: "linear-gradient(150deg, rgba(37,99,235,0.08), rgba(26,24,20,0.92) 50%)",
           padding: 18,
           opacity: order,
           transform: `translateY(${(1 - order) * 24}px)`,
@@ -104,7 +104,7 @@ export const MerchantScene: React.FC = () => {
                 width: 38,
                 height: 38,
                 borderRadius: 999,
-                background: "linear-gradient(135deg, rgba(168,139,62,0.5), rgba(168,139,62,0.4))",
+                background: "linear-gradient(135deg, rgba(37,99,235,0.5), rgba(168,139,62,0.4))",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -138,7 +138,7 @@ export const MerchantScene: React.FC = () => {
               justifyContent: "center",
               gap: 8,
               transform: frame >= confirmAt && frame < confirmAt + 5 ? "scale(0.96)" : "scale(1)",
-              boxShadow: confirmed ? "0 8px 26px rgba(34,197,94,0.4)" : "0 8px 26px rgba(168,139,62,0.35)",
+              boxShadow: confirmed ? "0 8px 26px rgba(52,211,153,0.4)" : "0 8px 26px rgba(37,99,235,0.35)",
             }}
           >
             <span style={{ opacity: frame >= confirmAt - 2 && frame < confirmAt + 12 ? 0 : 1, display: "inline-flex" }}>
@@ -249,8 +249,8 @@ export const MerchantScene: React.FC = () => {
           gap: 8,
           padding: "9px 16px",
           borderRadius: 999,
-          background: "rgba(34,197,94,0.08)",
-          border: "1px solid rgba(34,197,94,0.3)",
+          background: "rgba(16,185,129,0.08)",
+          border: "1px solid rgba(52,211,153,0.3)",
           opacity: badge,
           transform: `scale(${0.85 + badge * 0.15}) translateY(${(1 - badge) * 10}px)`,
         }}
