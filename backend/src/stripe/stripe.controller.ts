@@ -161,6 +161,9 @@ export class StripeController {
                     `Stripe onboarding is not available for store status ${store.status}.`,
                 );
             }
+            if (store.merchantKind === 'PLATFORM_AGENT') {
+                throw new BadRequestException('Stripe Connect onboarding is not required for this store.');
+            }
 
             const user = await this.prisma.user.findUnique({ where: { id: userId } });
             const email = user?.email?.trim() || store.name;

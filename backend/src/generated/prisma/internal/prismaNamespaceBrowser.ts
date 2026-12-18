@@ -274,6 +274,7 @@ export const StoreScalarFieldEnum = {
   category: 'category',
   logo: 'logo',
   status: 'status',
+  merchantKind: 'merchantKind',
   licenseExpiry: 'licenseExpiry',
   balance: 'balance',
   pendingBalance: 'pendingBalance',

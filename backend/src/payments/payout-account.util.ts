@@ -68,6 +68,8 @@ export interface PayoutReadiness {
     /** Stripe account exists and is onboarded (may still lack charges/payouts). */
     hasStripeAccount: boolean;
     stripeReadyForTransfer: boolean;
+    /** Agent Stripe withdrawal is ledger-only and must ignore leftover Connect readiness. */
+    stripeLedgerWithdrawal: boolean;
     hasAny: boolean;
 }
 
@@ -90,17 +92,21 @@ export function getPayoutReadiness(input: {
     stripeAccountId?: string | null;
     stripeChargesEnabled?: boolean;
     stripePayoutsEnabled?: boolean;
+    stripeLedgerWithdrawal?: boolean;
 }): PayoutReadiness {
     const hasBank = Boolean(input.bankIban?.trim());
     const hasStripeAccount = Boolean(input.stripeAccountId?.trim() && input.stripeOnboarded);
     const stripeReadyForTransfer = isStripeConnectReadyForTransfer(input);
     // Prefer fully ready Connect; fall back to onboarded for accounts still syncing capabilities.
-    const hasStripe = stripeReadyForTransfer || hasStripeAccount;
+    // Ledger-only Stripe withdrawal does not require a Connect account.
+    const stripeLedgerWithdrawal = Boolean(input.stripeLedgerWithdrawal);
+    const hasStripe = stripeLedgerWithdrawal || stripeReadyForTransfer || hasStripeAccount;
     return {
         hasBank,
         hasStripe,
         hasStripeAccount,
         stripeReadyForTransfer,
+        stripeLedgerWithdrawal,
         hasAny: hasBank || hasStripe,
     };
 }
@@ -121,7 +127,12 @@ export function assertWithdrawalPayoutMethodReady(
         );
     }
 
-    if (payoutMethod === 'STRIPE' && readiness.hasStripeAccount && !readiness.stripeReadyForTransfer) {
+    if (
+        payoutMethod === 'STRIPE' &&
+        !readiness.stripeLedgerWithdrawal &&
+        readiness.hasStripeAccount &&
+        !readiness.stripeReadyForTransfer
+    ) {
         throw new BadRequestException(
             'Stripe Connect account is not ready for transfers yet. Finish verification in Stripe, or use bank transfer.',
         );

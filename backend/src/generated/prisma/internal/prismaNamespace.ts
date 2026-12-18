@@ -5309,6 +5309,7 @@ export const StoreScalarFieldEnum = {
   category: 'category',
   logo: 'logo',
   status: 'status',
+  merchantKind: 'merchantKind',
   licenseExpiry: 'licenseExpiry',
   balance: 'balance',
   pendingBalance: 'pendingBalance',
@@ -6836,6 +6837,20 @@ export type EnumStoreStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pris
  * Reference to a field of type 'StoreStatus[]'
  */
 export type ListEnumStoreStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StoreStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'MerchantKind'
+ */
+export type EnumMerchantKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MerchantKind'>
+    
+
+
+/**
+ * Reference to a field of type 'MerchantKind[]'
+ */
+export type ListEnumMerchantKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MerchantKind[]'>
     
 
 

@@ -34,6 +34,7 @@ import { CopyableIdBadge } from '../../ui/CopyableIdBadge';
 import { AdminStoreOfferHistory } from './AdminStoreOfferHistory';
 import { consumeStoreProfileNavContext } from '../../../utils/violationNavigation';
 import { useAdminPermissionsStore } from '../../../stores/useAdminPermissionsStore';
+import { AdminAgentBadge } from './AdminAgentBadge';
 
 interface AdminStoreProfileProps {
     vendorId: string;
@@ -98,6 +99,13 @@ export const AdminStoreProfile: React.FC<AdminStoreProfileProps> = ({ vendorId, 
     const [selectedDoc, setSelectedDoc] = useState<{ type: string; title: string; url: string; status?: string } | null>(null);
     const [isUpdating, setIsUpdating] = useState(false);
     const [pendingStatusUpdate, setPendingStatusUpdate] = useState<'ACTIVE' | 'BLOCKED' | 'REJECTED' | 'SUSPENDED' | null>(null);
+    const [kindModalOpen, setKindModalOpen] = useState(false);
+    const [chosenKind, setChosenKind] = useState<'STORE' | 'PLATFORM_AGENT' | null>(null);
+    const [reclassifyOpen, setReclassifyOpen] = useState(false);
+    const [reclassifyKind, setReclassifyKind] = useState<'STORE' | 'PLATFORM_AGENT'>('STORE');
+    const [reclassifyReason, setReclassifyReason] = useState('');
+    const [reclassifyAdminName, setReclassifyAdminName] = useState('');
+    const currentAdmin = useAdminStore((s) => s.currentAdmin);
     const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
     const [isBanModalOpen, setIsBanModalOpen] = useState(false);
     const [pendingRestrictionAction, setPendingRestrictionAction] = useState<'UPDATE' | 'CLEAR' | 'BIDDING_APPLY' | 'BIDDING_LIFT' | null>(null);
@@ -235,7 +243,21 @@ export const AdminStoreProfile: React.FC<AdminStoreProfileProps> = ({ vendorId, 
         isSubmitting: false
     });
 
-    const handleStatusUpdate = async (newStatus: 'ACTIVE' | 'BLOCKED' | 'REJECTED' | 'SUSPENDED', reason?: string, days?: number) => {
+    const requestApproval = () => {
+        if (vendor?.status === 'PENDING_REVIEW' || vendor?.status === 'PENDING_DOCUMENTS') {
+            setChosenKind(null);
+            setKindModalOpen(true);
+            return;
+        }
+        void handleStatusUpdate('ACTIVE');
+    };
+
+    const handleStatusUpdate = async (
+        newStatus: 'ACTIVE' | 'BLOCKED' | 'REJECTED' | 'SUSPENDED',
+        reason?: string,
+        days?: number,
+        merchantKind?: 'STORE' | 'PLATFORM_AGENT',
+    ) => {
         if (!vendorId) return;
         setPendingStatusUpdate(newStatus);
         setIsUpdating(true);
@@ -247,11 +269,14 @@ export const AdminStoreProfile: React.FC<AdminStoreProfileProps> = ({ vendorId, 
                 suspendedUntil = date.toISOString();
             }
 
-            await storesApi.updateStatus(vendorId, newStatus, reason, suspendedUntil);
+            await storesApi.updateStatus(vendorId, newStatus, reason, suspendedUntil, merchantKind);
+            setKindModalOpen(false);
 
             const msg =
                 newStatus === 'ACTIVE'
-                    ? (vendor?.status === 'PENDING_REVIEW' || vendor?.status === 'PENDING_DOCUMENTS' || vendor?.status === 'PENDING_STRIPE'
+                    ? (merchantKind === 'PLATFORM_AGENT'
+                        ? (isAr ? 'تم تفعيل الحساب بنجاح' : 'Account activated successfully')
+                        : vendor?.status === 'PENDING_REVIEW' || vendor?.status === 'PENDING_DOCUMENTS' || vendor?.status === 'PENDING_STRIPE'
                         ? (isAr ? 'تمت الموافقة المبدئية — بانتظار تفعيل Stripe' : 'Preliminary approval saved — awaiting Stripe activation')
                         : (isAr ? 'تم تنشيط المتجر بنجاح' : 'Store activated successfully'))
                     : newStatus === 'REJECTED'
@@ -933,7 +958,7 @@ export const AdminStoreProfile: React.FC<AdminStoreProfileProps> = ({ vendorId, 
 
                                 <button
                                     type="button"
-                                    onClick={() => handleStatusUpdate('ACTIVE')}
+                                    onClick={() => requestApproval()}
                                     disabled={isUpdating}
                                     className="mt-3 inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 rounded-xl bg-green-500 text-[#0F0E0D] font-black text-xs uppercase tracking-widest hover:bg-green-400 disabled:opacity-50"
                                 >
@@ -1079,6 +1104,7 @@ export const AdminStoreProfile: React.FC<AdminStoreProfileProps> = ({ vendorId, 
                                 <div className="space-y-1">
                                     <h1 className="text-3xl md:text-4xl font-black text-white flex items-center justify-center md:justify-start gap-3 tracking-tight">
                                         {vendor.name || 'Store Name'}
+                                        <AdminAgentBadge kind={vendor.merchantKind} />
                                         {vendor.status === 'ACTIVE' && <Verified size={24} className="text-blue-400" />}
                                     </h1>
                                     <p className="text-gold-500/60 font-mono text-sm uppercase tracking-wide flex items-center justify-center md:justify-start gap-2">
@@ -1299,7 +1325,7 @@ export const AdminStoreProfile: React.FC<AdminStoreProfileProps> = ({ vendorId, 
                             <div className="grid grid-cols-1 gap-2">
                                 {vendor.status !== 'ACTIVE' && vendor.status !== 'STRIPE_RESTRICTED' && (
                                     <button
-                                        onClick={() => handleStatusUpdate('ACTIVE')}
+                                        onClick={() => requestApproval()}
                                         disabled={isUpdating}
                                         className="w-full py-3.5 bg-green-500 text-[#0F0E0D] font-black text-xs uppercase tracking-[0.1em] rounded-2xl hover:bg-green-400 hover:scale-[1.02] transition-all shadow-lg shadow-green-500/20 flex items-center justify-center gap-2 group disabled:opacity-50 disabled:scale-100 disabled:cursor-not-allowed"
                                     >
@@ -1311,11 +1337,27 @@ export const AdminStoreProfile: React.FC<AdminStoreProfileProps> = ({ vendorId, 
                                         ) : (
                                             <>
                                                 <CheckCircle2 size={16} className="group-hover:rotate-12 transition-transform" />
-                                                {vendor.status === 'PENDING_REVIEW' || vendor.status === 'PENDING_DOCUMENTS' || vendor.status === 'PENDING_STRIPE'
+                                                {vendor.status === 'PENDING_REVIEW' || vendor.status === 'PENDING_DOCUMENTS'
+                                                    ? (isAr ? 'موافقة واختيار النوع' : 'Approve and choose type')
+                                                    : vendor.status === 'PENDING_STRIPE'
                                                     ? (isAr ? 'موافقة مبدئية (بانتظار Stripe)' : 'Preliminary Approve (await Stripe)')
                                                     : (isAr ? 'تنشيط المتجر الآن' : 'Unleash Store (Approve)')}
                                             </>
                                         )}
+                                    </button>
+                                )}
+                                {vendor.adminApprovedAt && vendor.status !== 'PENDING_REVIEW' && vendor.status !== 'PENDING_DOCUMENTS' && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setReclassifyKind(vendor.merchantKind === 'PLATFORM_AGENT' ? 'STORE' : 'PLATFORM_AGENT');
+                                            setReclassifyReason('');
+                                            setReclassifyAdminName(currentAdmin?.name || '');
+                                            setReclassifyOpen(true);
+                                        }}
+                                        className="w-full py-3 rounded-2xl border border-white/10 bg-white/5 text-[11px] font-black text-white/80 hover:bg-white/10"
+                                    >
+                                        {isAr ? 'تغيير التصنيف بقرار موثق' : 'Change classification with a documented decision'}
                                     </button>
                                 )}
                                 {vendor.status === 'STRIPE_RESTRICTED' && (
@@ -3464,6 +3506,97 @@ export const AdminStoreProfile: React.FC<AdminStoreProfileProps> = ({ vendorId, 
                         storeCode={vendor.storeCode}
                         language={language}
                     />
+                </div>
+            )}
+
+            {kindModalOpen && (
+                <div className="fixed inset-0 z-[80] bg-black/70 flex items-center justify-center p-4">
+                    <div className="w-full max-w-md rounded-3xl border border-white/10 bg-[#151310] p-6 space-y-4">
+                        <h3 className="text-lg font-black text-white">{isAr ? 'اختر نوع التاجر' : 'Choose merchant type'}</h3>
+                        <p className="text-xs text-white/50 leading-relaxed">
+                            {isAr
+                                ? 'المتجر العادي يكمل مسار Stripe الحالي. وكيل المنصة يتفعّل فوراً من غير ربط Stripe.'
+                                : 'A normal store continues the current Stripe path. A platform agent is activated immediately without Stripe Connect.'}
+                        </p>
+                        <div className="grid grid-cols-1 gap-2">
+                            <button type="button" onClick={() => setChosenKind('STORE')} className={`py-3 rounded-2xl border text-sm font-black ${chosenKind === 'STORE' ? 'border-gold-500 bg-gold-500/10 text-gold-400' : 'border-white/10 text-white/70'}`}>
+                                {isAr ? 'متجر عادي' : 'Normal store'}
+                            </button>
+                            <button type="button" onClick={() => setChosenKind('PLATFORM_AGENT')} className={`py-3 rounded-2xl border text-sm font-black ${chosenKind === 'PLATFORM_AGENT' ? 'border-gold-500 bg-gold-500/10 text-gold-400' : 'border-white/10 text-white/70'}`}>
+                                {isAr ? 'وكيل المنصة' : 'Platform agent'}
+                            </button>
+                        </div>
+                        <div className="flex gap-2">
+                            <button type="button" onClick={() => setKindModalOpen(false)} className="flex-1 py-3 rounded-2xl bg-white/5 text-white/70 text-xs font-black">
+                                {isAr ? 'إلغاء' : 'Cancel'}
+                            </button>
+                            <button
+                                type="button"
+                                disabled={!chosenKind || isUpdating}
+                                onClick={() => chosenKind && void handleStatusUpdate('ACTIVE', undefined, undefined, chosenKind)}
+                                className="flex-1 py-3 rounded-2xl bg-green-500 text-black text-xs font-black disabled:opacity-40"
+                            >
+                                {isAr ? 'تأكيد الموافقة' : 'Confirm approval'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {reclassifyOpen && (
+                <div className="fixed inset-0 z-[80] bg-black/70 flex items-center justify-center p-4">
+                    <div className="w-full max-w-md rounded-3xl border border-white/10 bg-[#151310] p-6 space-y-3">
+                        <h3 className="text-lg font-black text-white">{isAr ? 'تغيير التصنيف' : 'Change classification'}</h3>
+                        <select
+                            value={reclassifyKind}
+                            onChange={(e) => setReclassifyKind(e.target.value as 'STORE' | 'PLATFORM_AGENT')}
+                            className="w-full bg-black/30 border border-white/10 rounded-xl px-3 py-3 text-white text-sm"
+                        >
+                            <option value="STORE">{isAr ? 'متجر عادي' : 'Normal store'}</option>
+                            <option value="PLATFORM_AGENT">{isAr ? 'وكيل المنصة' : 'Platform agent'}</option>
+                        </select>
+                        <input
+                            value={reclassifyAdminName}
+                            onChange={(e) => setReclassifyAdminName(e.target.value)}
+                            placeholder={isAr ? 'اسم الأدمن' : 'Admin name'}
+                            className="w-full bg-black/30 border border-white/10 rounded-xl px-3 py-3 text-white text-sm"
+                        />
+                        <textarea
+                            value={reclassifyReason}
+                            onChange={(e) => setReclassifyReason(e.target.value)}
+                            placeholder={isAr ? 'سبب القرار' : 'Decision reason'}
+                            className="w-full bg-black/30 border border-white/10 rounded-xl px-3 py-3 text-white text-sm min-h-[90px]"
+                        />
+                        <div className="flex gap-2">
+                            <button type="button" onClick={() => setReclassifyOpen(false)} className="flex-1 py-3 rounded-2xl bg-white/5 text-white/70 text-xs font-black">
+                                {isAr ? 'إلغاء' : 'Cancel'}
+                            </button>
+                            <button
+                                type="button"
+                                disabled={isUpdating}
+                                onClick={async () => {
+                                    if (!vendorId) return;
+                                    setIsUpdating(true);
+                                    try {
+                                        await storesApi.reclassifyMerchant(vendorId, {
+                                            merchantKind: reclassifyKind,
+                                            reason: reclassifyReason,
+                                            adminName: reclassifyAdminName,
+                                        });
+                                        setReclassifyOpen(false);
+                                        await silentFetchStoreProfile(vendorId);
+                                    } catch (error: any) {
+                                        window.alert(error?.response?.data?.message || (isAr ? 'تعذر تغيير التصنيف' : 'Could not change classification'));
+                                    } finally {
+                                        setIsUpdating(false);
+                                    }
+                                }}
+                                className="flex-1 py-3 rounded-2xl bg-gold-500 text-black text-xs font-black disabled:opacity-40"
+                            >
+                                {isAr ? 'حفظ القرار' : 'Save decision'}
+                            </button>
+                        </div>
+                    </div>
                 </div>
             )}
 

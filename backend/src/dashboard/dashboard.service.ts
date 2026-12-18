@@ -61,6 +61,7 @@ export class DashboardService {
             expiredLicensesCount,
             stalledVerificationCount,
             pendingContractChangesCount,
+            pendingMerchantReviewCount,
             shippingClassMismatchCount,
             prevOrders,
             customersBefore,
@@ -165,6 +166,21 @@ export class DashboardService {
             this.prisma.contractChangeRequest.count({
                 where: { status: 'PENDING_REVIEW' },
             }),
+            this.prisma.store.count({
+                where: {
+                    OR: [
+                        { status: StoreStatus.PENDING_REVIEW },
+                        {
+                            status: StoreStatus.PENDING_DOCUMENTS,
+                            documents: {
+                                none: {
+                                    fileUrl: { not: '' },
+                                },
+                            },
+                        },
+                    ],
+                },
+            }),
             // Offers held (hidden from customer) until an admin shipping-class decision
             this.prisma.offer.count({
                 where: {
@@ -226,12 +242,13 @@ export class DashboardService {
                                     name: true,
                                     logo: true,
                                     rating: true,
+                                    merchantKind: true,
                                 },
                             },
                         },
                     },
                     offers: {
-                        include: { store: { select: { name: true } } },
+                        include: { store: { select: { name: true, merchantKind: true } } },
                     },
                     _count: { select: { offers: true } },
                 },
@@ -255,6 +272,7 @@ export class DashboardService {
             storeId: store.id,
             name: store.name,
             logo: store.logo,
+            merchantKind: store.merchantKind,
             rating: Number(store.rating || 0),
             revenue: store.totalEarned,
             ordersCount: store.ordersCount,
@@ -323,6 +341,14 @@ export class DashboardService {
                       code: 'SHIPPING_CLASS_MISMATCH',
                       count: shippingClassMismatchCount,
                       priority: 'critical',
+                  }
+                : null,
+            pendingMerchantReviewCount > 0
+                ? {
+                      type: 'warning',
+                      code: 'PENDING_MERCHANT_REVIEW',
+                      count: pendingMerchantReviewCount,
+                      priority: 'high',
                   }
                 : null,
         ].filter(Boolean);

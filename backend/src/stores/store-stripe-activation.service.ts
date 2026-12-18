@@ -39,6 +39,7 @@ export class StoreStripeActivationService {
         stripeActivationRequired: true,
         stripeAccountId: true,
         stripeDetailsSubmitted: true,
+        merchantKind: true,
       },
     });
 
@@ -80,7 +81,8 @@ export class StoreStripeActivationService {
     }
 
     let nextStatus: StoreStatus | null = null;
-    const requiresStripe = Boolean(store.stripeActivationRequired);
+    const requiresStripe =
+      Boolean(store.stripeActivationRequired) && store.merchantKind !== 'PLATFORM_AGENT';
     const ready = mapped.ready;
     const adminApproved = Boolean(store.adminApprovedAt);
 
@@ -135,9 +137,10 @@ export class StoreStripeActivationService {
         status: true,
         ownerId: true,
         stripeActivationRequired: true,
+        merchantKind: true,
       },
     });
-    if (!store?.stripeActivationRequired) return;
+    if (!store?.stripeActivationRequired || store.merchantKind === 'PLATFORM_AGENT') return;
     if (store.status !== StoreStatus.ACTIVE && store.status !== StoreStatus.PENDING_STRIPE) {
       return;
     }

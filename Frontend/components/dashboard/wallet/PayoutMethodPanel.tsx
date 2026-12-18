@@ -25,6 +25,7 @@ interface PayoutMethodPanelProps {
   onStripeConnect: () => void;
   onEditBank: () => void;
   merchantVariant?: boolean;
+  hideStripeConnect?: boolean;
 }
 
 function verificationLabel(status: PayoutBankDetails['verificationStatus'], isAr: boolean) {
@@ -73,11 +74,27 @@ export const PayoutMethodPanel: React.FC<PayoutMethodPanelProps> = ({
   onStripeConnect,
   onEditBank,
   merchantVariant = false,
+  hideStripeConnect = false,
 }) => {
   const isBankLinked = Boolean(bankDetails?.isLinked ?? bankDetails?.iban);
   const maskedIban =
     bankDetails?.maskedIban ||
     (bankDetails?.iban ? `•••• ${bankDetails.iban.slice(-4)}` : null);
+
+  if (mode === 'STRIPE' && hideStripeConnect) {
+    return (
+      <GlassCard className="p-5 border-white/5">
+        <p className="text-sm font-bold text-white">
+          {isAr ? 'السحب عبر Stripe متاح لهذا الحساب' : 'Stripe withdrawal is available for this account'}
+        </p>
+        <p className="text-xs text-white/50 mt-2 leading-relaxed">
+          {isAr
+            ? 'يمكنك طلب السحب مباشرة. لا يلزم ربط حساب إضافي.'
+            : 'You can request a withdrawal directly. No extra account link is required.'}
+        </p>
+      </GlassCard>
+    );
+  }
 
   if (mode === 'STRIPE') {
     const stripeState = resolveStripeUiState({

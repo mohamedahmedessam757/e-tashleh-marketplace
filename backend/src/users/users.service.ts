@@ -256,6 +256,9 @@ export class UsersService {
           const registeredName = typeof createUserDto.storeName === 'string'
             ? createUserDto.storeName.trim()
             : '';
+          const registrationDocuments = (createUserDto.documents || []).filter(
+            (doc) => doc.type !== 'AUTH_LETTER' && Boolean(doc.url),
+          );
 
           const store = await tx.store.create({
             data: {
@@ -263,7 +266,9 @@ export class UsersService {
               name: registeredName || `${createUserDto.name}'s Store`,
               description: createUserDto.description,
               storeCode: generatedStoreCode,
-              status: 'PENDING_DOCUMENTS',
+              // Registration already includes the merchant documents, so the store enters admin review.
+              // PENDING_DOCUMENTS stays reserved for stores that still have no uploaded documents.
+              status: registrationDocuments.length > 0 ? 'PENDING_REVIEW' : 'PENDING_DOCUMENTS',
               address: createUserDto.address,
               lat: createUserDto.lat,
               lng: createUserDto.lng,
@@ -307,27 +312,24 @@ export class UsersService {
           }
 
           // Create Store Documents if provided
-          if (createUserDto.documents && createUserDto.documents.length > 0) {
-            const registrationDocuments = createUserDto.documents.filter((doc) => doc.type !== 'AUTH_LETTER');
-            if (registrationDocuments.length > 0) {
-              await tx.storeDocument.createMany({
-                data: registrationDocuments.map(doc => {
-                  const raw =
-                    doc.expiresAt ||
-                    (doc.type === 'LICENSE' ? licenseExpiryRaw : null);
-                  const parsed = raw ? new Date(String(raw)) : null;
-                  const expiresAt =
-                    parsed && !Number.isNaN(parsed.getTime()) ? parsed : null;
-                  return {
-                    storeId: store.id,
-                    docType: doc.type,
-                    fileUrl: doc.url,
-                    status: 'pending',
-                    expiresAt,
-                  };
-                })
-              });
-            }
+          if (registrationDocuments.length > 0) {
+            await tx.storeDocument.createMany({
+              data: registrationDocuments.map(doc => {
+                const raw =
+                  doc.expiresAt ||
+                  (doc.type === 'LICENSE' ? licenseExpiryRaw : null);
+                const parsed = raw ? new Date(String(raw)) : null;
+                const expiresAt =
+                  parsed && !Number.isNaN(parsed.getTime()) ? parsed : null;
+                return {
+                  storeId: store.id,
+                  docType: doc.type,
+                  fileUrl: doc.url,
+                  status: 'pending',
+                  expiresAt,
+                };
+              })
+            });
           }
 
           // Notify Admin about new Store Registration

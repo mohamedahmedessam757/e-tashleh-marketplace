@@ -11,6 +11,7 @@ export interface PayoutBankDetails {
   verificationStatus?: PayoutVerificationStatus;
   stripeOnboarded: boolean;
   stripeAccountId: string | null;
+  stripeLedgerWithdrawal?: boolean;
 }
 
 export interface AdminPayoutMethods {

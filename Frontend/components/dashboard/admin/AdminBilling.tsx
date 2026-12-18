@@ -79,6 +79,9 @@ const AdminFinancialReports = lazy(() =>
 const AdminAccountingReports = lazy(() =>
   import('./AdminAccountingReports').then((m) => ({ default: m.AdminAccountingReports })),
 );
+const AdminAgentFinance = lazy(() =>
+  import('./AdminAgentFinance').then((m) => ({ default: m.AdminAgentFinance })),
+);
 const AdminShippingCompanyObligations = lazy(() =>
   import('./AdminShippingCompanyObligations').then((m) => ({
     default: m.AdminShippingCompanyObligations,
@@ -97,7 +100,8 @@ type BillingTab =
   | 'SHIPPING_COMPANY_OBLIGATIONS'
   | 'PENALTIES'
   | 'REPORTS'
-  | 'ACCOUNTING';
+  | 'ACCOUNTING'
+  | 'AGENT_FINANCE';
 
 const BILLING_TABS: BillingTab[] = [
   'OVERVIEW',
@@ -112,6 +116,7 @@ const BILLING_TABS: BillingTab[] = [
   'PENALTIES',
   'REPORTS',
   'ACCOUNTING',
+  'AGENT_FINANCE',
 ];
 
 interface AdminBillingProps {
@@ -342,18 +347,19 @@ export const AdminBilling: React.FC<AdminBillingProps> = ({ onNavigate }) => {
     }, [feedFilters.search]);
 
     const allTabsConfig = useMemo(() => [
-        { id: 'OVERVIEW' as BillingTab, label: t.admin.billing.panels.overview, icon: Activity, permissionKey: 'OVERVIEW', group: 'platform' },
-        { id: 'CUSTOMER_ACCOUNTS' as BillingTab, label: t.admin.billing.panels.customerAccounts, icon: User, permissionKey: 'CUSTOMER_ACCOUNTS', group: 'customer' },
-        { id: 'SELLER_ACCOUNTS' as BillingTab, label: t.admin.billing.panels.sellerAccounts, icon: Store, permissionKey: 'SELLER_ACCOUNTS', group: 'merchant' },
-        { id: 'CUSTOMER_WITHDRAWALS' as BillingTab, label: t.admin.billing.panels.customerWithdrawals, icon: ArrowRightLeft, permissionKey: 'CUSTOMER_WITHDRAWALS', group: 'customer' },
-        { id: 'MERCHANT_WITHDRAWALS' as BillingTab, label: t.admin.billing.panels.merchantWithdrawals, icon: ArrowRightLeft, permissionKey: 'MERCHANT_WITHDRAWALS', group: 'merchant' },
-        { id: 'TRANSACTIONS' as BillingTab, label: t.admin.billing.panels.ledger, icon: ClipboardCheck, permissionKey: 'TRANSACTIONS', group: 'platform' },
-        { id: 'REFUNDS' as BillingTab, label: t.admin.billing.panels.refunds, icon: RotateCcw, permissionKey: 'REFUNDS', group: 'platform' },
-        { id: 'SETTLEMENT' as BillingTab, label: t.admin.billing.panels.settlement, icon: Scale, permissionKey: 'SETTLEMENT', group: 'platform' },
-        { id: 'SHIPPING_COMPANY_OBLIGATIONS' as BillingTab, label: t.admin.billing.panels.shippingCompanyObligations, icon: Truck, permissionKey: 'SHIPPING_COMPANY_OBLIGATIONS', group: 'platform' },
-        { id: 'PENALTIES' as BillingTab, label: t.admin.billing.panels.penalties, icon: AlertOctagon, permissionKey: 'PENALTIES', group: 'platform' },
-        { id: 'REPORTS' as BillingTab, label: t.admin.billing.panels.reports, icon: BarChart3, permissionKey: 'REPORTS', group: 'platform' },
-        { id: 'ACCOUNTING' as BillingTab, label: t.admin.billing.panels.accounting, icon: ScrollText, permissionKey: 'ACCOUNTING', group: 'platform' },
+        { id: 'OVERVIEW' as BillingTab, label: t.admin.billing.panels.overview, icon: Activity, permissionKey: 'OVERVIEW', group: 'platform' as const },
+        { id: 'CUSTOMER_ACCOUNTS' as BillingTab, label: t.admin.billing.panels.customerAccounts, icon: User, permissionKey: 'CUSTOMER_ACCOUNTS', group: 'customer' as const },
+        { id: 'SELLER_ACCOUNTS' as BillingTab, label: t.admin.billing.panels.sellerAccounts, icon: Store, permissionKey: 'SELLER_ACCOUNTS', group: 'merchant' as const },
+        { id: 'CUSTOMER_WITHDRAWALS' as BillingTab, label: t.admin.billing.panels.customerWithdrawals, icon: ArrowRightLeft, permissionKey: 'CUSTOMER_WITHDRAWALS', group: 'customer' as const },
+        { id: 'MERCHANT_WITHDRAWALS' as BillingTab, label: t.admin.billing.panels.merchantWithdrawals, icon: ArrowRightLeft, permissionKey: 'MERCHANT_WITHDRAWALS', group: 'merchant' as const },
+        { id: 'TRANSACTIONS' as BillingTab, label: t.admin.billing.panels.ledger, icon: ClipboardCheck, permissionKey: 'TRANSACTIONS', group: 'platform' as const },
+        { id: 'REFUNDS' as BillingTab, label: t.admin.billing.panels.refunds, icon: RotateCcw, permissionKey: 'REFUNDS', group: 'platform' as const },
+        { id: 'SETTLEMENT' as BillingTab, label: t.admin.billing.panels.settlement, icon: Scale, permissionKey: 'SETTLEMENT', group: 'platform' as const },
+        { id: 'SHIPPING_COMPANY_OBLIGATIONS' as BillingTab, label: t.admin.billing.panels.shippingCompanyObligations, icon: Truck, permissionKey: 'SHIPPING_COMPANY_OBLIGATIONS', group: 'platform' as const },
+        { id: 'PENALTIES' as BillingTab, label: t.admin.billing.panels.penalties, icon: AlertOctagon, permissionKey: 'PENALTIES', group: 'platform' as const },
+        { id: 'REPORTS' as BillingTab, label: t.admin.billing.panels.reports, icon: BarChart3, permissionKey: 'REPORTS', group: 'platform' as const },
+        { id: 'ACCOUNTING' as BillingTab, label: t.admin.billing.panels.accounting, icon: ScrollText, permissionKey: 'ACCOUNTING', group: 'platform' as const },
+        { id: 'AGENT_FINANCE' as BillingTab, label: t.admin.billing.panels.agentFinance, icon: Store, permissionKey: 'AGENT_FINANCE', group: 'platform' as const },
     ], [t]);
 
     const visibleTabs = useMemo(() => {
@@ -924,6 +930,7 @@ export const AdminBilling: React.FC<AdminBillingProps> = ({ onNavigate }) => {
                 {activeTab === 'PENALTIES' && <AdminFinancialPenalties />}
                 {activeTab === 'REPORTS' && <AdminFinancialReports />}
                 {activeTab === 'ACCOUNTING' && <AdminAccountingReports onNavigate={onNavigate} />}
+                {activeTab === 'AGENT_FINANCE' && canViewTab('BILLING', 'AGENT_FINANCE') && <AdminAgentFinance />}
             </Suspense>
 
             {/* 5. Manual Payout Modal (2026 Style Overlay) */}

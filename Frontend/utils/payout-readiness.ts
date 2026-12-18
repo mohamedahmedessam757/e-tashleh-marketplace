@@ -15,7 +15,10 @@ export function getPayoutReadiness(
   const hasBank = Boolean(bankDetails?.isLinked ?? bankDetails?.iban);
   // Treat linked Connect (account id present or onboarded flag) as Stripe available for wallet UI.
   const hasStripe = Boolean(
-    bankDetails?.stripeOnboarded || stripeOnboarded || bankDetails?.stripeAccountId,
+    bankDetails?.stripeLedgerWithdrawal ||
+      bankDetails?.stripeOnboarded ||
+      stripeOnboarded ||
+      bankDetails?.stripeAccountId,
   );
   return { hasBank, hasStripe, hasAny: hasBank || hasStripe };
 }

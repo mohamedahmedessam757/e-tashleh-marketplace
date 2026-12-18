@@ -790,7 +790,7 @@ export async function computeTopEarners(
   const storeIds = raw.map((e) => e.storeId).filter(Boolean);
   const earnerStores = await prisma.store.findMany({
     where: { id: { in: storeIds } },
-    select: { id: true, name: true, logo: true, rating: true },
+    select: { id: true, name: true, logo: true, rating: true, merchantKind: true },
   });
 
   return raw.map((e) => {
@@ -799,6 +799,7 @@ export async function computeTopEarners(
       id: e.storeId,
       name: store?.name || 'Unknown Store',
       logo: store?.logo || null,
+      merchantKind: store?.merchantKind || 'STORE',
       rating: store?.rating || 0,
       totalEarned: roundMoney(Number(e.totalAmount || 0)),
       ordersCount: Number(e.ordersCount || 0),

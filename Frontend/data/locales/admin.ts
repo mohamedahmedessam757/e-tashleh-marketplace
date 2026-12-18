@@ -187,6 +187,7 @@ export const admin = {
         stripe_pending: 'متجر بانتظار Stripe',
         stripe_restricted: 'تقييد حساب Stripe لمتجر',
         shipping_class_mismatch: 'اختلاف نوع الشحن',
+        pending_merchant_review: 'طلبات تجار جديدة',
       },
       legend: {
         completed: 'مكتمل',
@@ -1043,6 +1044,7 @@ export const admin = {
         penalties: 'الغرامات',
         reports: 'التقارير',
         accounting: 'الكشوف المحاسبية',
+        agentFinance: 'مالية الوكلاء',
         finAudit: 'سجل التدقيق المالي',
         pipeline: 'طلبات السحب',
         elitePerformance: 'أعلى 5 تجار أداءً',
@@ -1158,7 +1160,21 @@ export const admin = {
         runSuccess: 'تم تسجيل التسوية بنجاح',
         runFailed: 'فشل تشغيل التسوية',
         recentRuns: 'آخر التسويات',
-        deltaWarning: 'فرق المطابقة مرتفع — راجع قبل التشغيل'
+        deltaWarning: 'فرق المطابقة مرتفع — راجع قبل التشغيل',
+        agentHeld: 'نقد وكلاء محفوظ على Stripe المنصة',
+        agentHeldNote: 'هذا المبلغ التزام تاجر محفوظ على حساب Stripe الخاص بالمنصة، وليس ربحاً للمنصة.'
+      },
+      agentFinance: {
+        activeAgents: 'وكلاء مفعّلون',
+        sales: 'المبيعات',
+        available: 'الرصيد المتاح',
+        pending: 'الرصيد المعلّق',
+        frozen: 'الرصيد المجمّد',
+        pendingWithdrawals: 'سحوبات معلّقة',
+        completedWithdrawals: 'سحوبات مكتملة',
+        agent: 'الوكيل',
+        status: 'الحالة',
+        note: 'أرصدة الوكلاء التزامات تجار داخل محافظهم. لا تُضاف إلى أرباح المنصة أو عمولتها.'
       },
       penaltiesTab: {
         target: 'الجهة',
@@ -1944,6 +1960,7 @@ export const admin = {
         stripe_pending: 'Store awaiting Stripe',
         stripe_restricted: 'Store Stripe restricted',
         shipping_class_mismatch: 'Shipping class mismatch',
+        pending_merchant_review: 'New merchant applications',
       },
       legend: {
         completed: 'Completed',
@@ -2727,6 +2744,7 @@ export const admin = {
         penalties: 'Penalties',
         reports: 'Reports',
         accounting: 'Accounting statements',
+        agentFinance: 'Agent finance',
         finAudit: 'Financial Audit Log',
         pipeline: 'Withdrawal Pipeline',
         elitePerformance: 'Elite Performance Panel',
@@ -2842,7 +2860,21 @@ export const admin = {
         runSuccess: 'Settlement recorded successfully',
         runFailed: 'Settlement run failed',
         recentRuns: 'Recent settlement runs',
-        deltaWarning: 'Reconciliation delta is high — review before running'
+        deltaWarning: 'Reconciliation delta is high — review before running',
+        agentHeld: 'Agent cash held on platform Stripe',
+        agentHeldNote: 'This amount is a merchant liability held on the platform Stripe account, not platform profit.'
+      },
+      agentFinance: {
+        activeAgents: 'Active agents',
+        sales: 'Sales',
+        available: 'Available balance',
+        pending: 'Pending balance',
+        frozen: 'Frozen balance',
+        pendingWithdrawals: 'Pending withdrawals',
+        completedWithdrawals: 'Completed withdrawals',
+        agent: 'Agent',
+        status: 'Status',
+        note: 'Agent balances are merchant liabilities in their store wallets. They are not platform profit or commission.'
       },
       penaltiesTab: {
         target: 'Target',

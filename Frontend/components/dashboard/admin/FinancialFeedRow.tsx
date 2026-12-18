@@ -16,6 +16,7 @@ import {
     Truck,
 } from 'lucide-react';
 import { BlurredSection } from './BlurredSection';
+import { AdminAgentBadge } from './AdminAgentBadge';
 import type { UnifiedFinancialEvent } from '../../../stores/useAdminStore';
 
 export interface FinancialFeedRowProps {
@@ -133,6 +134,7 @@ export const FinancialFeedRow = React.memo(function FinancialFeedRow({
                                     <span className="flex items-center gap-1 text-gold-500/50 min-w-0">
                                         <Crown size={10} className="shrink-0" />
                                         <span className="truncate">{item.storeName}</span>
+                                        <AdminAgentBadge kind={item.merchantKind} />
                                     </span>
                                 </BlurredSection>
                             )}

@@ -36,6 +36,7 @@ interface BankDetails {
   verificationStatus?: 'NOT_LINKED' | 'PENDING_REVIEW' | 'VERIFIED';
   stripeOnboarded: boolean;
   stripeAccountId: string | null;
+  stripeLedgerWithdrawal?: boolean;
 }
 
 interface MerchantWalletState {

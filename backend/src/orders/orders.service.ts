@@ -710,6 +710,7 @@ export class OrdersService {
                                 logo: true,
                                 loyaltyTier: true,
                                 rating: true,
+                                merchantKind: true,
                                 _count: {
                                     select: {
                                         reviews: { where: { adminStatus: 'PUBLISHED' } },

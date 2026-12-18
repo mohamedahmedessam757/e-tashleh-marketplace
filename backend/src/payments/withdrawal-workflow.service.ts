@@ -14,6 +14,7 @@ import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import { FinancialConfigService } from '../common/financial-config.service';
 import { WITHDRAWAL_ACTIVE_STATUSES, WITHDRAWAL_STATUS } from './withdrawal-workflow.constants';
 import { isStripeConnectReadyForTransfer } from './payout-account.util';
+import { isPlatformAgent } from '../common/merchant-kind.util';
 import {
   allocateLiabilitySettlement,
   assertWithdrawalSettlesLiabilitiesOrThrow,
@@ -417,6 +418,10 @@ export class WithdrawalWorkflowService {
         payoutMethod === 'STRIPE'
           ? maskAccount(request.stripeAccountSnapshot || bankSource?.stripeAccountId || null)
           : null,
+      ledgerOnly:
+        payoutMethod === 'STRIPE' &&
+        request.role === 'VENDOR' &&
+        isPlatformAgent(request.store?.merchantKind),
     };
   }
 
@@ -456,14 +461,25 @@ export class WithdrawalWorkflowService {
       }
     }
 
+    const agentLedgerWithdrawal =
+      request.role === 'VENDOR' &&
+      methodToUse === 'STRIPE' &&
+      isPlatformAgent(request.store?.merchantKind);
+    const agentLedgerRef = `agent_wallet_withdrawal_${requestId}`;
+
     // Idempotent resume: if a prior attempt already created the Stripe transfer, reuse it.
     if (request.stripeTransferId?.startsWith('tr_') && methodToUse === 'STRIPE') {
       this.logger.warn(
         `Withdrawal ${requestId} already has Stripe transfer ${request.stripeTransferId}; completing ledger only`,
       );
     }
+    if (agentLedgerWithdrawal && request.stripeTransferId === agentLedgerRef) {
+      this.logger.warn(
+        `Withdrawal ${requestId} already has ledger reference ${agentLedgerRef}; completing ledger only`,
+      );
+    }
 
-    if (methodToUse === 'STRIPE') {
+    if (methodToUse === 'STRIPE' && !agentLedgerWithdrawal) {
       const config = await this.financialConfig.getConfig();
       if (!config.stripeConnectEnabled) {
         throw new ForbiddenException('Stripe Connect is disabled');
@@ -492,10 +508,26 @@ export class WithdrawalWorkflowService {
     }
 
     // Stripe Transfer outside the DB transaction (idempotent); ledger commit follows.
+    // Agent Stripe withdrawals never call Transfer: cash stays on the platform Stripe account,
+    // and only the agent store wallet is debited.
     let transferId: string | null = request.stripeTransferId?.startsWith('tr_')
       ? request.stripeTransferId
-      : null;
-    const needsStripeCall = methodToUse === 'STRIPE' && transferAmount > 0 && !transferId;
+      : agentLedgerWithdrawal && request.stripeTransferId === agentLedgerRef
+        ? agentLedgerRef
+        : null;
+    if (agentLedgerWithdrawal && !transferId) {
+      transferId = agentLedgerRef;
+      await this.prisma.withdrawalRequest.updateMany({
+        where: {
+          id: requestId,
+          status: WITHDRAWAL_STATUS.PROCESSING,
+          OR: [{ stripeTransferId: null }, { stripeTransferId: agentLedgerRef }],
+        },
+        data: { stripeTransferId: agentLedgerRef, stripeIdempotencyKey: stripeKey },
+      });
+    }
+    const needsStripeCall =
+      methodToUse === 'STRIPE' && !agentLedgerWithdrawal && transferAmount > 0 && !transferId;
     if (needsStripeCall) {
       const stripeId =
         request.role === 'CUSTOMER'

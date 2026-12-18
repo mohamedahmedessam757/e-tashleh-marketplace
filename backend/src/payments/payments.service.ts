@@ -4608,15 +4608,18 @@ export class PaymentsService {
         if (!store) throw new NotFoundException('Store not found');
 
         const s = store as any;
-        return buildPayoutBankDetailsResponse({
-            bankName: s.bankName,
-            bankAccountHolder: s.bankAccountHolder,
-            bankIban: s.bankIban,
-            bankSwift: s.bankSwift,
-            bankDetailsVerified: s.bankDetailsVerified,
-            stripeOnboarded: store.stripeOnboarded,
-            stripeAccountId: store.stripeAccountId,
-        });
+        return {
+            ...buildPayoutBankDetailsResponse({
+                bankName: s.bankName,
+                bankAccountHolder: s.bankAccountHolder,
+                bankIban: s.bankIban,
+                bankSwift: s.bankSwift,
+                bankDetailsVerified: s.bankDetailsVerified,
+                stripeOnboarded: store.stripeOnboarded,
+                stripeAccountId: store.stripeAccountId,
+            }),
+            stripeLedgerWithdrawal: store.merchantKind === 'PLATFORM_AGENT',
+        };
     }
 
     async adminVerifyBankDetails(adminId: string, targetId: string, role: 'CUSTOMER' | 'VENDOR') {
@@ -4664,7 +4667,10 @@ export class PaymentsService {
         }
         // ------------------------------------------------------
 
-        if (payoutMethod === 'STRIPE') {
+        const agentLedgerStripe =
+            store.merchantKind === 'PLATFORM_AGENT' && payoutMethod === 'STRIPE';
+
+        if (payoutMethod === 'STRIPE' && !agentLedgerStripe) {
             await this.withdrawalWorkflow.assertStripeConnectEnabled();
         }
 
@@ -4675,6 +4681,7 @@ export class PaymentsService {
             stripeAccountId: store.stripeAccountId,
             stripeChargesEnabled: store.stripeChargesEnabled,
             stripePayoutsEnabled: store.stripePayoutsEnabled,
+            stripeLedgerWithdrawal: store.merchantKind === 'PLATFORM_AGENT',
         });
         assertWithdrawalPayoutMethodReady(payoutMethod, payoutReadiness);
 
@@ -5098,6 +5105,7 @@ export class PaymentsService {
                         name: true,
                         id: true,
                         balance: true,
+                        merchantKind: true,
                         bankName: true,
                         bankIban: true,
                         bankAccountHolder: true,
@@ -5667,7 +5675,12 @@ export class PaymentsService {
             }
         }
 
-        if (method === PayoutMethod.STRIPE_CONNECT) {
+        const agentLedgerPayout =
+            role === 'VENDOR' &&
+            method === PayoutMethod.STRIPE_CONNECT &&
+            user.store?.merchantKind === 'PLATFORM_AGENT';
+
+        if (method === PayoutMethod.STRIPE_CONNECT && !agentLedgerPayout) {
             if (role === 'VENDOR' && user.store) {
                 if (
                     !isStripeConnectReadyForTransfer({
@@ -5773,7 +5786,13 @@ export class PaymentsService {
         // Phase B (after commit): run the Stripe transfer OUTSIDE the DB transaction, keyed by the
         // persisted walletTx id so retries never double-transfer. Compensate on failure.
         let transferId: string | null = null;
-        if (method === PayoutMethod.STRIPE_CONNECT && transferAmount > 0) {
+        if (agentLedgerPayout && transferAmount > 0) {
+            transferId = `agent_wallet_withdrawal_${walletTx.id}`;
+            await this.prisma.walletTransaction.update({
+                where: { id: walletTx.id },
+                data: { metadata: { stripeTransferId: transferId, settlementAmount, transferAmount, ledgerOnly: true } },
+            });
+        } else if (method === PayoutMethod.STRIPE_CONNECT && transferAmount > 0) {
             try {
                 const transfer = await this.stripeService.createTransfer(
                     transferAmount.toFixed(2),
@@ -5871,7 +5890,7 @@ export class PaymentsService {
                           offer: {
                               include: {
                                   store: {
-                                      select: { id: true, name: true, logo: true, storeCode: true },
+                                      select: { id: true, name: true, logo: true, storeCode: true, merchantKind: true },
                                   },
                               },
                           },
@@ -5888,7 +5907,7 @@ export class PaymentsService {
                                   name: true,
                                   avatar: true,
                                   store: {
-                                      select: { id: true, name: true, logo: true, storeCode: true },
+                                      select: { id: true, name: true, logo: true, storeCode: true, merchantKind: true },
                                   },
                               },
                           },
@@ -5911,7 +5930,7 @@ export class PaymentsService {
                                   orderNumber: true,
                                   customer: { select: { id: true, name: true, avatar: true } },
                                   store: {
-                                      select: { id: true, name: true, logo: true, storeCode: true },
+                                      select: { id: true, name: true, logo: true, storeCode: true, merchantKind: true },
                                   },
                               },
                           },
@@ -5923,7 +5942,7 @@ export class PaymentsService {
                       where: { id: { in: withdrawalIds } },
                       include: {
                           user: { select: { id: true, name: true, avatar: true } },
-                          store: { select: { id: true, name: true, logo: true, storeCode: true } },
+                          store: { select: { id: true, name: true, logo: true, storeCode: true, merchantKind: true } },
                           processor: { select: { id: true, name: true } },
                       },
                   })
@@ -6023,6 +6042,7 @@ export class PaymentsService {
             customerAvatar: p.customer?.avatar,
             storeId: p.offer?.store?.id,
             storeName: p.offer?.store?.name,
+            merchantKind: p.offer?.store?.merchantKind,
             storeLogo: p.offer?.store?.logo,
             storeCode: p.offer?.store?.storeCode,
             amount,
@@ -6102,6 +6122,7 @@ export class PaymentsService {
             customerAvatar: w.role === 'CUSTOMER' ? w.user?.avatar : undefined,
             storeId: w.role === 'VENDOR' ? w.user?.store?.id : undefined,
             storeName: w.role === 'VENDOR' ? w.user?.store?.name : undefined,
+            merchantKind: w.role === 'VENDOR' ? w.user?.store?.merchantKind : undefined,
             storeLogo: w.role === 'VENDOR' ? w.user?.store?.logo : undefined,
             storeCode: w.role === 'VENDOR' ? w.user?.store?.storeCode : undefined,
             amount,
@@ -6191,6 +6212,7 @@ export class PaymentsService {
             customerName: e.order?.customer?.name,
             storeId: e.order?.store?.id,
             storeName: e.order?.store?.name,
+            merchantKind: e.order?.store?.merchantKind,
             storeCode: e.order?.store?.storeCode,
             amount: Number(e.merchantAmount),
             merchantAmount: Number(e.merchantAmount),
@@ -6226,6 +6248,7 @@ export class PaymentsService {
             customerAvatar: wd.role === 'CUSTOMER' ? wd.user?.avatar : undefined,
             storeId: wd.role === 'VENDOR' ? wd.storeId : undefined,
             storeName: wd.role === 'VENDOR' ? wd.store?.name : undefined,
+            merchantKind: wd.role === 'VENDOR' ? wd.store?.merchantKind : undefined,
             storeLogo: wd.role === 'VENDOR' ? wd.store?.logo : undefined,
             storeCode: wd.role === 'VENDOR' ? wd.store?.storeCode : undefined,
             amount,

@@ -42,6 +42,13 @@ enum StoreStatus {
   @@map("store_status")
 }
 
+enum MerchantKind {
+  STORE
+  PLATFORM_AGENT
+
+  @@map("merchant_kind")
+}
+
 enum OrderStatus {
   COLLECTING_OFFERS
   AWAITING_SELECTION
@@ -401,6 +408,7 @@ model Store {
   category        String?
   logo            String?     @map("logo")
   status          StoreStatus @default(PENDING_DOCUMENTS)
+  merchantKind    MerchantKind @default(STORE) @map("merchant_kind")
   licenseExpiry   DateTime?   @map("license_expiry") @db.Date
   balance         Decimal     @default(0) @db.Decimal(14, 2)
   pendingBalance  Decimal     @default(0) @map("pending_balance") @db.Decimal(14, 2)
@@ -505,6 +513,7 @@ model Store {
   offerBiddingRestrictionReason  String?   @map("offer_bidding_restriction_reason") @db.Text
 
   @@index([status])
+  @@index([merchantKind])
   @@index([suspendedUntil])
   @@index([loyaltyTier, rating])
   @@index([offerBiddingRestrictedUntil])

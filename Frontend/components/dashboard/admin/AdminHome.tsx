@@ -12,6 +12,7 @@ import { useSystemAutomation } from '../../../stores/useSystemAutomation'; // Im
 import { useShipmentStore } from '../../../stores/useShipmentStore';
 import { LineChart, DonutChart, BarChart } from '../../ui/Charts';
 import { AdminAlerts } from './AdminAlerts';
+import { AdminAgentBadge } from './AdminAgentBadge';
 
 // SUB-COMPONENTS
 import { StoreManagement } from './StoreManagement';
@@ -762,6 +763,7 @@ export const AdminHome: React.FC<AdminHomeProps> = ({ subPath, viewId, onNavigat
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-2 mb-0.5">
                                         <span className="text-sm font-bold text-white truncate group-hover:text-gold-400 transition-colors">{store.name}</span>
+                                        <AdminAgentBadge kind={store.merchantKind} />
                                         {store.rating > 0 && (
                                             <div className="flex items-center gap-1 bg-black/20 px-1.5 py-0.5 rounded-full border border-white/5">
                                                 <span className="text-[10px] font-bold text-gold-400">{store.rating}</span>
@@ -917,6 +919,7 @@ export const AdminHome: React.FC<AdminHomeProps> = ({ subPath, viewId, onNavigat
                                                 <div className="flex items-center gap-1.5">
                                                     <span className="text-[8px] text-white/20 uppercase font-black">{isAr ? 'التاجر' : 'Vendor'}</span>
                                                     <span className="text-[10px] text-white/40 font-bold truncate max-w-[100px]">{displayOffer.store.name}</span>
+                                                    <AdminAgentBadge kind={displayOffer.store.merchantKind} />
                                                 </div>
                                             )}
                                             {!displayOffer && (

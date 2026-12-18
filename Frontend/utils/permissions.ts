@@ -103,6 +103,7 @@ export const GRANULAR_PERMISSIONS: Record<string, { fields: string[], actions: s
       'PENALTIES',
       'REPORTS',
       'ACCOUNTING',
+      'AGENT_FINANCE',
     ]
   },
   'invoices': {

@@ -198,6 +198,7 @@ export class AdminFinancialService {
           pendingBalance: true,
           frozenBalance: true,
           ownerId: true,
+          merchantKind: true,
         },
         orderBy: { name: 'asc' },
         skip,
@@ -260,6 +261,7 @@ export class AdminFinancialService {
         return {
           storeName: store.name,
           storeId: store.id,
+          merchantKind: store.merchantKind,
           pending: roundMoney(pending),
           available: roundMoney(available),
           frozen: roundMoney(frozen),
@@ -499,6 +501,7 @@ export class AdminFinancialService {
     const [
       escrowHeldAgg,
       storeBalancesAgg,
+      agentBalancesAgg,
       platformWallet,
       completedWithdrawalsAgg,
       lastSettlement,
@@ -508,6 +511,10 @@ export class AdminFinancialService {
         _sum: { merchantAmount: true },
       }),
       this.prisma.store.aggregate({
+        _sum: { balance: true, pendingBalance: true, frozenBalance: true },
+      }),
+      this.prisma.store.aggregate({
+        where: { merchantKind: 'PLATFORM_AGENT' },
         _sum: { balance: true, pendingBalance: true, frozenBalance: true },
       }),
       this.prisma.platformWallet.findFirst(),
@@ -533,12 +540,20 @@ export class AdminFinancialService {
         Number(platformWallet?.commissionBalance || 0),
     );
     const transferred = roundMoney(Number(completedWithdrawalsAgg._sum.amount || 0));
+    const agentHeldOnPlatformStripe = roundMoney(
+      Number(agentBalancesAgg._sum.balance || 0) +
+        Number(agentBalancesAgg._sum.pendingBalance || 0) +
+        Number(agentBalancesAgg._sum.frozenBalance || 0),
+    );
 
     return {
       stripeBalance,
       escrowHeld,
       transferable,
       transferred,
+      agentHeldOnPlatformStripe,
+      agentCashNote:
+        'Agent wallet cash stays on the platform Stripe account and remains a merchant liability, not platform profit.',
       reconciliationDelta: kpis.reconciliationDelta,
       platformCommissionBalance: kpis.platformCommissionBalance,
       pendingWithdrawals: kpis.pendingWithdrawals,
@@ -1291,6 +1306,7 @@ export class AdminFinancialService {
             escrowHeld: recon.escrowHeld,
             transferable: recon.transferable,
             transferred: recon.transferred,
+            agentHeldOnPlatformStripe: recon.agentHeldOnPlatformStripe,
             reconciliationDelta: recon.reconciliationDelta,
             platformCommissionBalance: recon.platformCommissionBalance,
             pendingWithdrawals: recon.pendingWithdrawals,
@@ -2106,5 +2122,77 @@ export class AdminFinancialService {
         },
       };
     });
+  }
+
+  async getAgentFinanceSummary() {
+    const agentWhere: Prisma.StoreWhereInput = { merchantKind: 'PLATFORM_AGENT' };
+    const [activeAgents, balances, sales, pendingWithdrawals, completedWithdrawals, agents] =
+      await Promise.all([
+        this.prisma.store.count({
+          where: { ...agentWhere, status: 'ACTIVE' },
+        }),
+        this.prisma.store.aggregate({
+          where: agentWhere,
+          _sum: { balance: true, pendingBalance: true, frozenBalance: true },
+        }),
+        this.prisma.paymentTransaction.aggregate({
+          where: {
+            status: 'SUCCESS',
+            offer: { store: { merchantKind: 'PLATFORM_AGENT' } },
+          },
+          _sum: { unitPrice: true },
+        }),
+        this.prisma.withdrawalRequest.aggregate({
+          where: {
+            status: { in: ['PENDING', 'PROCESSING'] },
+            store: { merchantKind: 'PLATFORM_AGENT' },
+          },
+          _sum: { amount: true },
+          _count: { id: true },
+        }),
+        this.prisma.withdrawalRequest.aggregate({
+          where: {
+            status: { in: ['TRANSFERRED', 'COMPLETED'] },
+            store: { merchantKind: 'PLATFORM_AGENT' },
+          },
+          _sum: { amount: true },
+          _count: { id: true },
+        }),
+        this.prisma.store.findMany({
+          where: agentWhere,
+          select: {
+            id: true,
+            name: true,
+            status: true,
+            balance: true,
+            pendingBalance: true,
+            frozenBalance: true,
+          },
+          orderBy: { name: 'asc' },
+          take: 100,
+        }),
+      ]);
+
+    return {
+      activeAgents,
+      sales: roundMoney(Number(sales._sum.unitPrice || 0)),
+      availableBalance: roundMoney(Number(balances._sum.balance || 0)),
+      pendingBalance: roundMoney(Number(balances._sum.pendingBalance || 0)),
+      frozenBalance: roundMoney(Number(balances._sum.frozenBalance || 0)),
+      pendingWithdrawalsAmount: roundMoney(Number(pendingWithdrawals._sum.amount || 0)),
+      pendingWithdrawalsCount: pendingWithdrawals._count.id,
+      completedWithdrawalsAmount: roundMoney(Number(completedWithdrawals._sum.amount || 0)),
+      completedWithdrawalsCount: completedWithdrawals._count.id,
+      agents: agents.map((agent) => ({
+        id: agent.id,
+        name: agent.name,
+        status: agent.status,
+        availableBalance: roundMoney(Number(agent.balance || 0)),
+        pendingBalance: roundMoney(Number(agent.pendingBalance || 0)),
+        frozenBalance: roundMoney(Number(agent.frozenBalance || 0)),
+      })),
+      accountingNote:
+        'Agent balances are merchant liabilities. They are not platform profit or platform commission.',
+    };
   }
 }

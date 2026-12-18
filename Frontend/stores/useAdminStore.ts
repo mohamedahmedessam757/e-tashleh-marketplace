@@ -280,6 +280,7 @@ export interface Vendor {
   stripeRequirementsDue?: string[] | null;
   stripeRequirementsPending?: string[] | null;
   adminApprovedAt?: string | null;
+  merchantKind?: 'STORE' | 'PLATFORM_AGENT';
 }
 export interface WithdrawalRequest {
   id: string;
@@ -331,6 +332,7 @@ export interface UnifiedFinancialEvent {
   customerAvatar?: string;
   storeId?: string;
   storeName?: string;
+  merchantKind?: string;
   storeLogo?: string;
   storeCode?: string;
   amount: number;

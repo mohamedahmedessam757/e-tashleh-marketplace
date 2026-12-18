@@ -76,6 +76,7 @@ export type StoreMinAggregateOutputType = {
   category: string | null
   logo: string | null
   status: $Enums.StoreStatus | null
+  merchantKind: $Enums.MerchantKind | null
   licenseExpiry: Date | null
   balance: runtime.Decimal | null
   pendingBalance: runtime.Decimal | null
@@ -142,6 +143,7 @@ export type StoreMaxAggregateOutputType = {
   category: string | null
   logo: string | null
   status: $Enums.StoreStatus | null
+  merchantKind: $Enums.MerchantKind | null
   licenseExpiry: Date | null
   balance: runtime.Decimal | null
   pendingBalance: runtime.Decimal | null
@@ -208,6 +210,7 @@ export type StoreCountAggregateOutputType = {
   category: number
   logo: number
   status: number
+  merchantKind: number
   licenseExpiry: number
   balance: number
   pendingBalance: number
@@ -320,6 +323,7 @@ export type StoreMinAggregateInputType = {
   category?: true
   logo?: true
   status?: true
+  merchantKind?: true
   licenseExpiry?: true
   balance?: true
   pendingBalance?: true
@@ -386,6 +390,7 @@ export type StoreMaxAggregateInputType = {
   category?: true
   logo?: true
   status?: true
+  merchantKind?: true
   licenseExpiry?: true
   balance?: true
   pendingBalance?: true
@@ -452,6 +457,7 @@ export type StoreCountAggregateInputType = {
   category?: true
   logo?: true
   status?: true
+  merchantKind?: true
   licenseExpiry?: true
   balance?: true
   pendingBalance?: true
@@ -609,6 +615,7 @@ export type StoreGroupByOutputType = {
   category: string | null
   logo: string | null
   status: $Enums.StoreStatus
+  merchantKind: $Enums.MerchantKind
   licenseExpiry: Date | null
   balance: runtime.Decimal
   pendingBalance: runtime.Decimal
@@ -702,6 +709,7 @@ export type StoreWhereInput = {
   category?: Prisma.StringNullableFilter<"Store"> | string | null
   logo?: Prisma.StringNullableFilter<"Store"> | string | null
   status?: Prisma.EnumStoreStatusFilter<"Store"> | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFilter<"Store"> | $Enums.MerchantKind
   licenseExpiry?: Prisma.DateTimeNullableFilter<"Store"> | Date | string | null
   balance?: Prisma.DecimalFilter<"Store"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFilter<"Store"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -788,6 +796,7 @@ export type StoreOrderByWithRelationInput = {
   category?: Prisma.SortOrderInput | Prisma.SortOrder
   logo?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  merchantKind?: Prisma.SortOrder
   licenseExpiry?: Prisma.SortOrderInput | Prisma.SortOrder
   balance?: Prisma.SortOrder
   pendingBalance?: Prisma.SortOrder
@@ -877,6 +886,7 @@ export type StoreWhereUniqueInput = Prisma.AtLeast<{
   category?: Prisma.StringNullableFilter<"Store"> | string | null
   logo?: Prisma.StringNullableFilter<"Store"> | string | null
   status?: Prisma.EnumStoreStatusFilter<"Store"> | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFilter<"Store"> | $Enums.MerchantKind
   licenseExpiry?: Prisma.DateTimeNullableFilter<"Store"> | Date | string | null
   balance?: Prisma.DecimalFilter<"Store"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFilter<"Store"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -963,6 +973,7 @@ export type StoreOrderByWithAggregationInput = {
   category?: Prisma.SortOrderInput | Prisma.SortOrder
   logo?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  merchantKind?: Prisma.SortOrder
   licenseExpiry?: Prisma.SortOrderInput | Prisma.SortOrder
   balance?: Prisma.SortOrder
   pendingBalance?: Prisma.SortOrder
@@ -1041,6 +1052,7 @@ export type StoreScalarWhereWithAggregatesInput = {
   category?: Prisma.StringNullableWithAggregatesFilter<"Store"> | string | null
   logo?: Prisma.StringNullableWithAggregatesFilter<"Store"> | string | null
   status?: Prisma.EnumStoreStatusWithAggregatesFilter<"Store"> | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindWithAggregatesFilter<"Store"> | $Enums.MerchantKind
   licenseExpiry?: Prisma.DateTimeNullableWithAggregatesFilter<"Store"> | Date | string | null
   balance?: Prisma.DecimalWithAggregatesFilter<"Store"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalWithAggregatesFilter<"Store"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1110,6 +1122,7 @@ export type StoreCreateInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1195,6 +1208,7 @@ export type StoreUncheckedCreateInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1278,6 +1292,7 @@ export type StoreUpdateInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1363,6 +1378,7 @@ export type StoreUncheckedUpdateInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1447,6 +1463,7 @@ export type StoreCreateManyInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1516,6 +1533,7 @@ export type StoreUpdateManyMutationInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1585,6 +1603,7 @@ export type StoreUncheckedUpdateManyInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1668,6 +1687,7 @@ export type StoreCountOrderByAggregateInput = {
   category?: Prisma.SortOrder
   logo?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  merchantKind?: Prisma.SortOrder
   licenseExpiry?: Prisma.SortOrder
   balance?: Prisma.SortOrder
   pendingBalance?: Prisma.SortOrder
@@ -1758,6 +1778,7 @@ export type StoreMaxOrderByAggregateInput = {
   category?: Prisma.SortOrder
   logo?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  merchantKind?: Prisma.SortOrder
   licenseExpiry?: Prisma.SortOrder
   balance?: Prisma.SortOrder
   pendingBalance?: Prisma.SortOrder
@@ -1824,6 +1845,7 @@ export type StoreMinOrderByAggregateInput = {
   category?: Prisma.SortOrder
   logo?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  merchantKind?: Prisma.SortOrder
   licenseExpiry?: Prisma.SortOrder
   balance?: Prisma.SortOrder
   pendingBalance?: Prisma.SortOrder
@@ -1957,6 +1979,10 @@ export type StoreCreateselectedModelsInput = {
 
 export type EnumStoreStatusFieldUpdateOperationsInput = {
   set?: $Enums.StoreStatus
+}
+
+export type EnumMerchantKindFieldUpdateOperationsInput = {
+  set?: $Enums.MerchantKind
 }
 
 export type EnumStoreLoyaltyTierFieldUpdateOperationsInput = {
@@ -2246,6 +2272,7 @@ export type StoreCreateWithoutOwnerInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2329,6 +2356,7 @@ export type StoreUncheckedCreateWithoutOwnerInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2428,6 +2456,7 @@ export type StoreUpdateWithoutOwnerInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2511,6 +2540,7 @@ export type StoreUncheckedUpdateWithoutOwnerInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2594,6 +2624,7 @@ export type StoreCreateWithoutDocumentsInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2678,6 +2709,7 @@ export type StoreUncheckedCreateWithoutDocumentsInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2776,6 +2808,7 @@ export type StoreUpdateWithoutDocumentsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2860,6 +2893,7 @@ export type StoreUncheckedUpdateWithoutDocumentsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2942,6 +2976,7 @@ export type StoreCreateWithoutOrdersInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3026,6 +3061,7 @@ export type StoreUncheckedCreateWithoutOrdersInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3124,6 +3160,7 @@ export type StoreUpdateWithoutOrdersInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3208,6 +3245,7 @@ export type StoreUncheckedUpdateWithoutOrdersInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3290,6 +3328,7 @@ export type StoreCreateWithoutVerificationDocumentsInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3374,6 +3413,7 @@ export type StoreUncheckedCreateWithoutVerificationDocumentsInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3472,6 +3512,7 @@ export type StoreUpdateWithoutVerificationDocumentsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3556,6 +3597,7 @@ export type StoreUncheckedUpdateWithoutVerificationDocumentsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3638,6 +3680,7 @@ export type StoreCreateWithoutOffersInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3722,6 +3765,7 @@ export type StoreUncheckedCreateWithoutOffersInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3820,6 +3864,7 @@ export type StoreUpdateWithoutOffersInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3904,6 +3949,7 @@ export type StoreUncheckedUpdateWithoutOffersInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3986,6 +4032,7 @@ export type StoreCreateWithoutReturnsInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4070,6 +4117,7 @@ export type StoreUncheckedCreateWithoutReturnsInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4168,6 +4216,7 @@ export type StoreUpdateWithoutReturnsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4252,6 +4301,7 @@ export type StoreUncheckedUpdateWithoutReturnsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4334,6 +4384,7 @@ export type StoreCreateWithoutDisputesInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4418,6 +4469,7 @@ export type StoreUncheckedCreateWithoutDisputesInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4516,6 +4568,7 @@ export type StoreUpdateWithoutDisputesInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4600,6 +4653,7 @@ export type StoreUncheckedUpdateWithoutDisputesInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4682,6 +4736,7 @@ export type StoreCreateWithoutOrderChatsInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4766,6 +4821,7 @@ export type StoreUncheckedCreateWithoutOrderChatsInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4864,6 +4920,7 @@ export type StoreUpdateWithoutOrderChatsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4948,6 +5005,7 @@ export type StoreUncheckedUpdateWithoutOrderChatsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -5030,6 +5088,7 @@ export type StoreCreateWithoutContractInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -5114,6 +5173,7 @@ export type StoreUncheckedCreateWithoutContractInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -5226,6 +5286,7 @@ export type StoreScalarWhereInput = {
   category?: Prisma.StringNullableFilter<"Store"> | string | null
   logo?: Prisma.StringNullableFilter<"Store"> | string | null
   status?: Prisma.EnumStoreStatusFilter<"Store"> | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFilter<"Store"> | $Enums.MerchantKind
   licenseExpiry?: Prisma.DateTimeNullableFilter<"Store"> | Date | string | null
   balance?: Prisma.DecimalFilter<"Store"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFilter<"Store"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -5295,6 +5356,7 @@ export type StoreCreateWithoutContractAcceptancesInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -5379,6 +5441,7 @@ export type StoreUncheckedCreateWithoutContractAcceptancesInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -5477,6 +5540,7 @@ export type StoreUpdateWithoutContractAcceptancesInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -5561,6 +5625,7 @@ export type StoreUncheckedUpdateWithoutContractAcceptancesInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -5643,6 +5708,7 @@ export type StoreCreateWithoutContractChangeRequestsInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -5727,6 +5793,7 @@ export type StoreUncheckedCreateWithoutContractChangeRequestsInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -5825,6 +5892,7 @@ export type StoreUpdateWithoutContractChangeRequestsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -5909,6 +5977,7 @@ export type StoreUncheckedUpdateWithoutContractChangeRequestsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -5991,6 +6060,7 @@ export type StoreCreateWithoutShippingWaybillsInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -6075,6 +6145,7 @@ export type StoreUncheckedCreateWithoutShippingWaybillsInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -6173,6 +6244,7 @@ export type StoreUpdateWithoutShippingWaybillsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -6257,6 +6329,7 @@ export type StoreUncheckedUpdateWithoutShippingWaybillsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -6339,6 +6412,7 @@ export type StoreCreateWithoutReviewsInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -6423,6 +6497,7 @@ export type StoreUncheckedCreateWithoutReviewsInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -6521,6 +6596,7 @@ export type StoreUpdateWithoutReviewsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -6605,6 +6681,7 @@ export type StoreUncheckedUpdateWithoutReviewsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -6687,6 +6764,7 @@ export type StoreCreateWithoutWithdrawalRequestsInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -6771,6 +6849,7 @@ export type StoreUncheckedCreateWithoutWithdrawalRequestsInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -6869,6 +6948,7 @@ export type StoreUpdateWithoutWithdrawalRequestsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -6953,6 +7033,7 @@ export type StoreUncheckedUpdateWithoutWithdrawalRequestsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -7035,6 +7116,7 @@ export type StoreCreateWithoutViolationsInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -7119,6 +7201,7 @@ export type StoreUncheckedCreateWithoutViolationsInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -7217,6 +7300,7 @@ export type StoreUpdateWithoutViolationsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -7301,6 +7385,7 @@ export type StoreUncheckedUpdateWithoutViolationsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -7383,6 +7468,7 @@ export type StoreCreateWithoutPenaltyActionsInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -7467,6 +7553,7 @@ export type StoreUncheckedCreateWithoutPenaltyActionsInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -7565,6 +7652,7 @@ export type StoreUpdateWithoutPenaltyActionsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -7649,6 +7737,7 @@ export type StoreUncheckedUpdateWithoutPenaltyActionsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -7732,6 +7821,7 @@ export type StoreCreateManyContractInput = {
   category?: string | null
   logo?: string | null
   status?: $Enums.StoreStatus
+  merchantKind?: $Enums.MerchantKind
   licenseExpiry?: Date | string | null
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -7800,6 +7890,7 @@ export type StoreUpdateWithoutContractInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -7884,6 +7975,7 @@ export type StoreUncheckedUpdateWithoutContractInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -7967,6 +8059,7 @@ export type StoreUncheckedUpdateManyWithoutContractInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  merchantKind?: Prisma.EnumMerchantKindFieldUpdateOperationsInput | $Enums.MerchantKind
   licenseExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   pendingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -8184,6 +8277,7 @@ export type StoreSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   category?: boolean
   logo?: boolean
   status?: boolean
+  merchantKind?: boolean
   licenseExpiry?: boolean
   balance?: boolean
   pendingBalance?: boolean
@@ -8271,6 +8365,7 @@ export type StoreSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   category?: boolean
   logo?: boolean
   status?: boolean
+  merchantKind?: boolean
   licenseExpiry?: boolean
   balance?: boolean
   pendingBalance?: boolean
@@ -8343,6 +8438,7 @@ export type StoreSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   category?: boolean
   logo?: boolean
   status?: boolean
+  merchantKind?: boolean
   licenseExpiry?: boolean
   balance?: boolean
   pendingBalance?: boolean
@@ -8415,6 +8511,7 @@ export type StoreSelectScalar = {
   category?: boolean
   logo?: boolean
   status?: boolean
+  merchantKind?: boolean
   licenseExpiry?: boolean
   balance?: boolean
   pendingBalance?: boolean
@@ -8475,7 +8572,7 @@ export type StoreSelectScalar = {
   offerBiddingRestrictionReason?: boolean
 }
 
-export type StoreOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ownerId" | "name" | "storeCode" | "slug" | "description" | "category" | "logo" | "status" | "licenseExpiry" | "balance" | "pendingBalance" | "frozenBalance" | "stripeAccountId" | "stripeOnboarded" | "payoutSchedule" | "adminApprovedAt" | "stripeActivationRequired" | "stripeChargesEnabled" | "stripePayoutsEnabled" | "stripeDetailsSubmitted" | "stripeDisabledReason" | "stripeRequirementsDue" | "stripeRequirementsPending" | "stripeStatusUpdatedAt" | "bankName" | "bankAccountHolder" | "bankIban" | "bankSwift" | "bankDetailsVerified" | "rating" | "rejectionReason" | "loyaltyTier" | "performanceScore" | "lifetimeEarnings" | "subscriptionTier" | "subscriptionActive" | "subscriptionExpiresAt" | "completedOrdersCount" | "avgResponseScore" | "selectedMakes" | "selectedModels" | "customMake" | "customModel" | "contractId" | "contractAcceptedAt" | "contractSignature" | "address" | "lat" | "lng" | "adminNotes" | "suspendedUntil" | "createdAt" | "updatedAt" | "offerLimit" | "dailyOfferCount" | "visibilityRestricted" | "visibilityNote" | "visibilitySignature" | "visibilityRate" | "totalOffersSent" | "editCount" | "withdrawalCount" | "monthlyOfferDeletionCount" | "monthlyOfferDeletionMonth" | "offerBiddingRestrictedUntil" | "offerBiddingRestrictionReason", ExtArgs["result"]["store"]>
+export type StoreOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ownerId" | "name" | "storeCode" | "slug" | "description" | "category" | "logo" | "status" | "merchantKind" | "licenseExpiry" | "balance" | "pendingBalance" | "frozenBalance" | "stripeAccountId" | "stripeOnboarded" | "payoutSchedule" | "adminApprovedAt" | "stripeActivationRequired" | "stripeChargesEnabled" | "stripePayoutsEnabled" | "stripeDetailsSubmitted" | "stripeDisabledReason" | "stripeRequirementsDue" | "stripeRequirementsPending" | "stripeStatusUpdatedAt" | "bankName" | "bankAccountHolder" | "bankIban" | "bankSwift" | "bankDetailsVerified" | "rating" | "rejectionReason" | "loyaltyTier" | "performanceScore" | "lifetimeEarnings" | "subscriptionTier" | "subscriptionActive" | "subscriptionExpiresAt" | "completedOrdersCount" | "avgResponseScore" | "selectedMakes" | "selectedModels" | "customMake" | "customModel" | "contractId" | "contractAcceptedAt" | "contractSignature" | "address" | "lat" | "lng" | "adminNotes" | "suspendedUntil" | "createdAt" | "updatedAt" | "offerLimit" | "dailyOfferCount" | "visibilityRestricted" | "visibilityNote" | "visibilitySignature" | "visibilityRate" | "totalOffersSent" | "editCount" | "withdrawalCount" | "monthlyOfferDeletionCount" | "monthlyOfferDeletionMonth" | "offerBiddingRestrictedUntil" | "offerBiddingRestrictionReason", ExtArgs["result"]["store"]>
 export type StoreInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   contract?: boolean | Prisma.Store$contractArgs<ExtArgs>
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -8534,6 +8631,7 @@ export type $StorePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     category: string | null
     logo: string | null
     status: $Enums.StoreStatus
+    merchantKind: $Enums.MerchantKind
     licenseExpiry: Date | null
     balance: runtime.Decimal
     pendingBalance: runtime.Decimal
@@ -9040,6 +9138,7 @@ export interface StoreFieldRefs {
   readonly category: Prisma.FieldRef<"Store", 'String'>
   readonly logo: Prisma.FieldRef<"Store", 'String'>
   readonly status: Prisma.FieldRef<"Store", 'StoreStatus'>
+  readonly merchantKind: Prisma.FieldRef<"Store", 'MerchantKind'>
   readonly licenseExpiry: Prisma.FieldRef<"Store", 'DateTime'>
   readonly balance: Prisma.FieldRef<"Store", 'Decimal'>
   readonly pendingBalance: Prisma.FieldRef<"Store", 'Decimal'>

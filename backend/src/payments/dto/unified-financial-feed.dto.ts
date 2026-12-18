@@ -40,6 +40,7 @@ export interface UnifiedFinancialEventDto {
 
   storeId?: string;
   storeName?: string;
+  merchantKind?: string;
   storeLogo?: string;
   storeCode?: string;
 

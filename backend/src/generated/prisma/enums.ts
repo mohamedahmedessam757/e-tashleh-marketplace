@@ -46,6 +46,14 @@ export const StoreStatus = {
 export type StoreStatus = (typeof StoreStatus)[keyof typeof StoreStatus]
 
 
+export const MerchantKind = {
+  STORE: 'STORE',
+  PLATFORM_AGENT: 'PLATFORM_AGENT'
+} as const
+
+export type MerchantKind = (typeof MerchantKind)[keyof typeof MerchantKind]
+
+
 export const OrderStatus = {
   COLLECTING_OFFERS: 'COLLECTING_OFFERS',
   AWAITING_SELECTION: 'AWAITING_SELECTION',

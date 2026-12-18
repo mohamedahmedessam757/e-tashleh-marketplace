@@ -47,6 +47,7 @@ export const AdminSettlement: React.FC = () => {
     { label: bt.transferable, value: summary.transferable ?? summary.totalTransferable ?? 0, color: '#10b981' },
     { label: bt.transferred, value: summary.transferred ?? summary.totalTransferred ?? 0, color: '#d4af37' },
     { label: bt.delta, value: summary.reconciliationDelta ?? summary.delta ?? 0, color: '#ef4444' },
+    { label: bt.agentHeld, value: summary.agentHeldOnPlatformStripe ?? 0, color: '#f59e0b' },
   ];
 
   const handleConfirmRun = async (payload: { reason: string; adminName: string; adminSignature: string }) => {
@@ -86,7 +87,7 @@ export const AdminSettlement: React.FC = () => {
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {panels.map((panel) => (
           <GlassCard key={panel.label} className="p-6 bg-[#151310] border-white/5">
             <p className="text-[10px] font-black text-white/30 uppercase mb-2">{panel.label}</p>
@@ -98,6 +99,9 @@ export const AdminSettlement: React.FC = () => {
           </GlassCard>
         ))}
       </div>
+      {Number(summary.agentHeldOnPlatformStripe || 0) > 0 && (
+        <p className="text-xs text-amber-200/80 leading-relaxed">{bt.agentHeldNote}</p>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <GlassCard className="p-8 bg-[#151310] border-white/5 lg:col-span-2">

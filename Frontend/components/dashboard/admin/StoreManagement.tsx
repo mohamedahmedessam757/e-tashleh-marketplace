@@ -9,6 +9,7 @@ import {
     consumeAdminStoreListFilter,
     type AdminStoreListFilter,
 } from '../../../utils/violationNavigation';
+import { AdminAgentBadge } from './AdminAgentBadge';
 
 interface StoreManagementProps {
     onNavigate?: (path: string, id: any) => void;
@@ -219,6 +220,7 @@ export const StoreManagement: React.FC<StoreManagementProps> = ({ onNavigate }) 
                                             <h2 className="text-lg font-black text-white group-hover:text-gold-500 transition-colors tracking-tight truncate">
                                                 {store.name}
                                             </h2>
+                                            <AdminAgentBadge kind={(store as any).merchantKind} />
                                             <div className="flex items-center gap-1 px-2 py-0.5 bg-white/5 rounded text-[8px] font-mono text-white/30 border border-white/5 shrink-0">
                                                 <Hash size={8} />
                                                 {store.id.slice(0, 8).toUpperCase()}

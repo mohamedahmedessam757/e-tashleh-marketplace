@@ -412,6 +412,13 @@ export type EnumStoreStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumStoreStatusFilter<$PrismaModel> | $Enums.StoreStatus
 }
 
+export type EnumMerchantKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.MerchantKind | Prisma.EnumMerchantKindFieldRefInput<$PrismaModel>
+  in?: $Enums.MerchantKind[] | Prisma.ListEnumMerchantKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MerchantKind[] | Prisma.ListEnumMerchantKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMerchantKindFilter<$PrismaModel> | $Enums.MerchantKind
+}
+
 export type JsonNullableFilter<$PrismaModel = never> =
 | Prisma.PatchUndefined<
     Prisma.Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
@@ -469,6 +476,16 @@ export type EnumStoreStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumStoreStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumStoreStatusFilter<$PrismaModel>
+}
+
+export type EnumMerchantKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MerchantKind | Prisma.EnumMerchantKindFieldRefInput<$PrismaModel>
+  in?: $Enums.MerchantKind[] | Prisma.ListEnumMerchantKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MerchantKind[] | Prisma.ListEnumMerchantKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMerchantKindWithAggregatesFilter<$PrismaModel> | $Enums.MerchantKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMerchantKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMerchantKindFilter<$PrismaModel>
 }
 
 export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
@@ -1264,6 +1281,13 @@ export type NestedEnumStoreStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumStoreStatusFilter<$PrismaModel> | $Enums.StoreStatus
 }
 
+export type NestedEnumMerchantKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.MerchantKind | Prisma.EnumMerchantKindFieldRefInput<$PrismaModel>
+  in?: $Enums.MerchantKind[] | Prisma.ListEnumMerchantKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MerchantKind[] | Prisma.ListEnumMerchantKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMerchantKindFilter<$PrismaModel> | $Enums.MerchantKind
+}
+
 export type NestedEnumStoreLoyaltyTierFilter<$PrismaModel = never> = {
   equals?: $Enums.StoreLoyaltyTier | Prisma.EnumStoreLoyaltyTierFieldRefInput<$PrismaModel>
   in?: $Enums.StoreLoyaltyTier[] | Prisma.ListEnumStoreLoyaltyTierFieldRefInput<$PrismaModel>
@@ -1297,6 +1321,16 @@ export type NestedEnumStoreStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumStoreStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumStoreStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumMerchantKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MerchantKind | Prisma.EnumMerchantKindFieldRefInput<$PrismaModel>
+  in?: $Enums.MerchantKind[] | Prisma.ListEnumMerchantKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MerchantKind[] | Prisma.ListEnumMerchantKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMerchantKindWithAggregatesFilter<$PrismaModel> | $Enums.MerchantKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMerchantKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMerchantKindFilter<$PrismaModel>
 }
 
 export type NestedJsonNullableFilter<$PrismaModel = never> =

@@ -1,7 +1,8 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException, Inject, forwardRef } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { UploadStoreDocumentDto } from './dto/upload-store-document.dto';
-import { Prisma, StoreStatus, OrderStatus, StoreSubscriptionTier, ActorType } from '@prisma/client';
+import { Prisma, StoreStatus, OrderStatus, StoreSubscriptionTier, ActorType, MerchantKind } from '@prisma/client';
+import { isPlatformAgent, parseMerchantKind } from '../common/merchant-kind.util';
 import { normalizeSearchQuery, resolveStoreIds } from '../common/search/admin-entity-search.util';
 import { NotificationsService } from '../notifications/notifications.service';
 import { AccountAccessNotifyService } from '../notifications/account-access-notify.service';
@@ -645,7 +646,14 @@ export class StoresService {
 
         return enrichedStore;
     }
-    async updateStatus(adminId: string, id: string, status: StoreStatus, reason?: string, suspendedUntil?: Date) {
+    async updateStatus(
+        adminId: string,
+        id: string,
+        status: StoreStatus,
+        reason?: string,
+        suspendedUntil?: Date,
+        merchantKindInput?: string,
+    ) {
         const existing = await this.prisma.store.findUnique({
             where: { id },
             select: {
@@ -653,6 +661,7 @@ export class StoresService {
                 name: true,
                 status: true,
                 ownerId: true,
+                merchantKind: true,
                 stripeAccountId: true,
                 stripeActivationRequired: true,
                 stripeChargesEnabled: true,
@@ -671,9 +680,24 @@ export class StoresService {
          * Admin "ACTIVE" from review = preliminary approval → PENDING_STRIPE (new path).
          * Full ACTIVE is granted by Stripe webhook when Connect is ready.
          * Do not force ACTIVE over STRIPE_RESTRICTED without Stripe readiness.
+         * A platform agent is activated immediately and never enters the Stripe path.
          */
         let effectiveStatus = status;
         let preliminaryStripeApproval = false;
+        let agentApproval = false;
+        let chosenKind: MerchantKind | null = null;
+
+        const isNewReviewApproval =
+            status === StoreStatus.ACTIVE &&
+            (existing.status === StoreStatus.PENDING_REVIEW ||
+                existing.status === StoreStatus.PENDING_DOCUMENTS);
+
+        if (isNewReviewApproval) {
+            chosenKind = parseMerchantKind(merchantKindInput);
+            if (!chosenKind) {
+                throw new BadRequestException('Choose merchant type before approval');
+            }
+        }
 
         if (status === StoreStatus.ACTIVE) {
             const fromReview =
@@ -681,13 +705,16 @@ export class StoresService {
                 existing.status === StoreStatus.PENDING_DOCUMENTS ||
                 existing.status === StoreStatus.PENDING_STRIPE;
 
-            if (existing.status === StoreStatus.STRIPE_RESTRICTED) {
+            if (existing.status === StoreStatus.STRIPE_RESTRICTED && !isPlatformAgent(existing.merchantKind)) {
                 throw new BadRequestException(
                     'Store is Stripe-restricted. Full activation requires Stripe Connect readiness (charges + payouts), not a manual ACTIVE override.',
                 );
             }
 
-            if (fromReview) {
+            if (isNewReviewApproval && chosenKind === MerchantKind.PLATFORM_AGENT) {
+                effectiveStatus = StoreStatus.ACTIVE;
+                agentApproval = true;
+            } else if (fromReview && !isPlatformAgent(existing.merchantKind)) {
                 effectiveStatus = StoreStatus.PENDING_STRIPE;
                 preliminaryStripeApproval = true;
             } else if (
@@ -716,6 +743,13 @@ export class StoresService {
         if (preliminaryStripeApproval) {
             updateData.adminApprovedAt = existing.adminApprovedAt || new Date();
             updateData.stripeActivationRequired = true;
+            updateData.merchantKind = MerchantKind.STORE;
+        }
+
+        if (agentApproval) {
+            updateData.adminApprovedAt = existing.adminApprovedAt || new Date();
+            updateData.stripeActivationRequired = false;
+            updateData.merchantKind = MerchantKind.PLATFORM_AGENT;
         }
 
         // 1) Persist status first — this is the source of truth for the HTTP response.
@@ -732,13 +766,14 @@ export class StoresService {
                 stripeAccountId: true,
                 stripeActivationRequired: true,
                 adminApprovedAt: true,
+                merchantKind: true,
             },
         });
 
         // 2) Side-effects must never turn a successful activation into a client "Failed to update status".
         //    WhatsApp / sockets / audit failures are logged and continue.
         try {
-            if (preliminaryStripeApproval || effectiveStatus === StoreStatus.ACTIVE) {
+            if (preliminaryStripeApproval || agentApproval || effectiveStatus === StoreStatus.ACTIVE) {
                 const pendingDocs = await this.prisma.storeDocument.findMany({
                     where: { storeId: id, status: 'pending' },
                     select: { id: true, docType: true, expiresAt: true },
@@ -842,7 +877,7 @@ export class StoresService {
                         .catch((e) => console.error('Failed to notify admins of preliminary approval', e));
                 }
             } else if (effectiveStatus === StoreStatus.ACTIVE && result.ownerId) {
-                // Direct ACTIVE only for paths that do not require the new Stripe gate (e.g. grandfather unsuspend).
+                // Direct ACTIVE for platform-agent approval, or paths that do not require the Stripe gate.
                 void this.notificationsService
                     .create({
                         recipientId: result.ownerId,
@@ -942,13 +977,20 @@ export class StoresService {
                 entity: 'STORE',
                 actorType: ActorType.ADMIN,
                 actorId: adminId,
-                reason: reason || (preliminaryStripeApproval ? 'Preliminary admin approval → PENDING_STRIPE' : 'Manual Admin Update'),
+                reason: reason || (agentApproval
+                    ? 'Admin approval as platform agent → ACTIVE'
+                    : preliminaryStripeApproval
+                      ? 'Preliminary admin approval → PENDING_STRIPE'
+                      : 'Manual Admin Update'),
                 metadata: {
                     storeId: id,
                     storeName: result.name,
                     requestedStatus: status,
                     newStatus: effectiveStatus,
                     preliminaryStripeApproval,
+                    agentApproval,
+                    merchantKind: chosenKind || result.merchantKind,
+                    approvedBy: adminId,
                     suspendedUntil: suspendedUntil,
                 },
             });
@@ -977,6 +1019,106 @@ export class StoresService {
             rejectionReason: result.rejectionReason,
             message: 'Status updated successfully',
         };
+    }
+
+    async reclassifyMerchantKind(
+        adminId: string,
+        id: string,
+        body: { merchantKind?: string; reason?: string; adminName?: string },
+    ) {
+        const nextKind = parseMerchantKind(body.merchantKind);
+        const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
+        const adminName = typeof body.adminName === 'string' ? body.adminName.trim() : '';
+        if (!nextKind) {
+            throw new BadRequestException('Choose merchant type');
+        }
+        if (reason.length < 5) {
+            throw new BadRequestException('A documented reason is required');
+        }
+        if (!adminName) {
+            throw new BadRequestException('Admin name is required');
+        }
+
+        const store = await this.prisma.store.findUnique({
+            where: { id },
+            select: {
+                id: true,
+                name: true,
+                status: true,
+                merchantKind: true,
+                adminApprovedAt: true,
+                stripeAccountId: true,
+                stripeActivationRequired: true,
+                stripeChargesEnabled: true,
+                stripePayoutsEnabled: true,
+                stripeDisabledReason: true,
+                stripeRequirementsDue: true,
+                stripeOnboarded: true,
+            },
+        });
+        if (!store) throw new NotFoundException('Store not found');
+        if (!store.adminApprovedAt) {
+            throw new BadRequestException('Classification can change only after activation approval');
+        }
+        if (store.merchantKind === nextKind) {
+            throw new BadRequestException('Store already has this classification');
+        }
+
+        const activeWithdrawal = await this.prisma.withdrawalRequest.findFirst({
+            where: { storeId: id, status: { in: ['PENDING', 'PROCESSING'] } },
+            select: { id: true },
+        });
+        if (activeWithdrawal) {
+            throw new BadRequestException('Cannot change classification while a withdrawal is pending');
+        }
+
+        const data: Prisma.StoreUpdateInput = {
+            merchantKind: nextKind,
+            updatedAt: new Date(),
+        };
+
+        if (nextKind === MerchantKind.PLATFORM_AGENT) {
+            data.stripeActivationRequired = false;
+            // Stripe waiting states are not an operating state for a platform agent.
+            if (
+                store.status === StoreStatus.PENDING_STRIPE ||
+                store.status === StoreStatus.STRIPE_RESTRICTED
+            ) {
+                data.status = StoreStatus.ACTIVE;
+            }
+        } else {
+            data.stripeActivationRequired = true;
+            const ready = isStripeFullyReady(store);
+            if (!ready && (store.status === StoreStatus.ACTIVE || store.status === StoreStatus.STRIPE_RESTRICTED)) {
+                data.status = StoreStatus.PENDING_STRIPE;
+            }
+        }
+
+        const updated = await this.prisma.store.update({
+            where: { id },
+            data,
+            select: { id: true, name: true, status: true, merchantKind: true, stripeActivationRequired: true },
+        });
+
+        await this.auditLogs.logAction({
+            action: 'STORE_MERCHANT_KIND_CHANGE',
+            entity: 'STORE',
+            actorType: ActorType.ADMIN,
+            actorId: adminId,
+            actorName: adminName,
+            reason,
+            metadata: {
+                storeId: id,
+                storeName: store.name,
+                previousKind: store.merchantKind,
+                merchantKind: updated.merchantKind,
+                previousStatus: store.status,
+                newStatus: updated.status,
+                adminName,
+            },
+        });
+
+        return updated;
     }
 
     async updateAdminNotes(adminId: string, id: string, notes: string) {

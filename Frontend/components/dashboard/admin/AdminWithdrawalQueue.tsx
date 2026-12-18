@@ -23,6 +23,7 @@ import { useAdminStore } from '../../../stores/useAdminStore';
 import { useAdminPermissionsStore } from '../../../stores/useAdminPermissionsStore';
 import { paymentsApi } from '../../../services/api/payments';
 import { useFinancialTableRealtime } from '../../../hooks/useFinancialTableRealtime';
+import { AdminAgentBadge } from './AdminAgentBadge';
 
 const STATUS_FILTERS = ['PENDING', 'PROCESSING', 'COMPLETED', 'REJECTED', 'CANCELLED', 'ALL'] as const;
 
@@ -216,7 +217,10 @@ export const AdminWithdrawalQueue: React.FC<AdminWithdrawalQueueProps> = ({ role
                     <tr key={req.id} className="hover:bg-white/[0.02] transition-colors">
                       <td className="px-6 py-5">
                         <BlurredSection isBlurred={isSectionBlurred('customer_name')}>
-                          <div className="font-black text-white text-sm">{req.store?.name || req.user?.name}</div>
+                          <div className="font-black text-white text-sm flex items-center gap-2">
+                            <span>{req.store?.name || req.user?.name}</span>
+                            <AdminAgentBadge kind={req.store?.merchantKind} />
+                          </div>
                         </BlurredSection>
                       </td>
                       <td className="px-6 py-5 font-mono font-black text-gold-500">

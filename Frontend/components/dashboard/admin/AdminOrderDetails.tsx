@@ -17,6 +17,7 @@ import { useOrderStore } from '../../../stores/useOrderStore';
 import { useOrderById } from '../../../hooks/useOrderById';
 import { useOrderRealtimeSync } from '../../../hooks/useOrderRealtimeSync';
 import { useEnforceExpiredOrderSla } from '../../../hooks/useEnforceExpiredOrderSla';
+import { AdminAgentBadge } from './AdminAgentBadge';
 import { getDisplayOrderStatus } from '../../../utils/orderExpiryHelpers';
 import { getOrderPaymentDisplay, getOrderPaymentDisplayClasses } from '../../../utils/orderPaymentDisplay';
 import { useAdminStore } from '../../../stores/useAdminStore';
@@ -1530,7 +1531,10 @@ export const AdminOrderDetails: React.FC<AdminOrderDetailsProps> = ({ orderId, o
                                         <div className="p-2 rounded-full bg-gold-500/10 text-gold-400 shrink-0"><Store size={16} /></div>
                                         <div className="min-w-0">
                                             <div className="text-[10px] text-white/40">{t.admin.orderDetails.merchantInfo || 'Merchant Info'}</div>
-                                            <div className="text-sm font-bold text-white truncate">{offer.merchantName || offer.store?.name || offer.dealerName || (isAr ? 'تاجر غير معروف' : 'Unknown Merchant')}</div>
+                                            <div className="text-sm font-bold text-white truncate flex items-center gap-2">
+                                                <span className="truncate">{offer.merchantName || offer.store?.name || offer.dealerName || (isAr ? 'تاجر غير معروف' : 'Unknown Merchant')}</span>
+                                                <AdminAgentBadge kind={offer.store?.merchantKind || offer.merchantKind} />
+                                            </div>
                                         </div>
                                     </div>
                                     <button onClick={() => {

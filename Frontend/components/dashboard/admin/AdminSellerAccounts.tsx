@@ -8,6 +8,7 @@ import { BlurredSection } from './BlurredSection';
 import { useAdminPermissionsStore } from '../../../stores/useAdminPermissionsStore';
 import { useFinancialTableRealtime } from '../../../hooks/useFinancialTableRealtime';
 import { AdminFinancialDataTable } from './AdminFinancialDataTable';
+import { AdminAgentBadge } from './AdminAgentBadge';
 
 interface AdminSellerAccountsProps {
   onNavigate?: (path: string, id: string) => void;
@@ -42,7 +43,10 @@ export const AdminSellerAccounts: React.FC<AdminSellerAccountsProps> = ({ onNavi
           </div>
           <BlurredSection isBlurred={isSectionBlurred('customer_name')}>
             <button type="button" className="text-sm font-black text-white hover:text-gold-400" onClick={() => onNavigate?.('store-profile', row.storeId || row.id)}>
-              {row.storeName || row.name}
+              <span className="inline-flex items-center gap-2">
+                {row.storeName || row.name}
+                <AdminAgentBadge kind={row.merchantKind} />
+              </span>
             </button>
           </BlurredSection>
         </div>

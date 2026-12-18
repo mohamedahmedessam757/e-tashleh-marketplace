@@ -56,9 +56,27 @@ export class StoresController {
     updateStatus(
         @Request() req,
         @Param('id') id: string, 
-        @Body() body: { status: StoreStatus, reason?: string, suspendedUntil?: Date }
+        @Body() body: { status: StoreStatus, reason?: string, suspendedUntil?: Date, merchantKind?: string }
     ) {
-        return this.storesService.updateStatus(req.user.id, id, body.status, body.reason, body.suspendedUntil);
+        return this.storesService.updateStatus(
+            req.user.id,
+            id,
+            body.status,
+            body.reason,
+            body.suspendedUntil,
+            body.merchantKind,
+        );
+    }
+
+    @Patch(':id/merchant-kind')
+    @UseGuards(PermissionsGuard)
+    @Permissions('users', 'edit')
+    reclassifyMerchant(
+        @Request() req,
+        @Param('id') id: string,
+        @Body() body: { merchantKind?: string; reason?: string; adminName?: string },
+    ) {
+        return this.storesService.reclassifyMerchantKind(req.user.id, id, body);
     }
 
     @Patch(':id/notes')

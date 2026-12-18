@@ -1216,7 +1216,7 @@ export const MerchantWallet: React.FC<MerchantWalletProps> = ({ onNavigate }) =>
                                     >
                                         {isAr ? 'تحويل بنكي' : 'Bank Transfer'}
                                     </button>
-                                    {stripeConnectEnabled && (
+                                    {(stripeConnectEnabled || bankDetails?.stripeLedgerWithdrawal) && (
                                     <button
                                         onClick={() => setPayoutMethod('STRIPE')}
                                         className={`px-4 py-2 text-[10px] font-black uppercase rounded-lg transition-all ${payoutMethod === 'STRIPE' ? 'bg-[#635BFF] text-white' : 'text-white/40'}`}
@@ -1329,8 +1329,9 @@ export const MerchantWallet: React.FC<MerchantWalletProps> = ({ onNavigate }) =>
                                         mode={payoutMethod}
                                         isAr={isAr}
                                         bankDetails={bankDetails}
+                                        hideStripeConnect={Boolean(bankDetails?.stripeLedgerWithdrawal)}
                                         stripeOnboarded={Boolean(
-                                            stats.stripeOnboarded || bankDetails?.stripeOnboarded,
+                                            stats.stripeOnboarded || bankDetails?.stripeOnboarded || bankDetails?.stripeLedgerWithdrawal,
                                         )}
                                         stripeDisplay={stripeConnectInfo}
                                         stripePhase={(stats as { stripePhase?: string | null }).stripePhase}

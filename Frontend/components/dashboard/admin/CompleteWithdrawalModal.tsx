@@ -30,6 +30,7 @@ interface WithdrawalPreview {
     swift: string | null;
   } | null;
   stripeAccountHint: string | null;
+  ledgerOnly?: boolean;
 }
 
 const apiUrl = import.meta.env.VITE_API_URL || 'https://api.e-tashleh.net';
@@ -38,7 +39,8 @@ const money = (value: number, currency: string) =>
   `${Number(value || 0).toFixed(2)} ${currency || 'AED'}`;
 
 export const CompleteWithdrawalModal: React.FC<CompleteWithdrawalModalProps> = ({ isOpen, onClose, request }) => {
-  const { t, isAr } = useLanguage();
+  const { t, language } = useLanguage();
+  const isAr = language === 'ar';
   const completeWithdrawal = useAdminStore((s) => s.completeWithdrawal);
   const currentAdmin = useAdminStore((s) => s.currentAdmin);
   const copy = t.admin.billing.withdrawals.modals;
@@ -185,7 +187,15 @@ export const CompleteWithdrawalModal: React.FC<CompleteWithdrawalModalProps> = (
             </div>
           )}
 
-          {isStripe && preview?.stripeAccountHint && (
+          {preview?.ledgerOnly && (
+            <p className="mb-4 text-xs text-amber-200/90 leading-relaxed">
+              {isAr
+                ? 'سيُخصم المبلغ من محفظة التاجر فقط. لن يحوّل Stripe المبلغ إلى حساب تاجر، والنقد يبقى في حساب المنصة.'
+                : 'The amount is debited from the merchant wallet only. Stripe will not transfer it to a merchant account, and the cash stays on the platform account.'}
+            </p>
+          )}
+
+          {isStripe && preview?.stripeAccountHint && !preview?.ledgerOnly && (
             <div className="mb-6 flex justify-between text-sm gap-3 px-1">
               <span className="text-white/40">{copy.stripeAccount}:</span>
               <span className="font-mono text-white">{preview.stripeAccountHint}</span>

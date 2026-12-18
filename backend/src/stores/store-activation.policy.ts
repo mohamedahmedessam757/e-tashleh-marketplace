@@ -3,6 +3,7 @@ import { StoreStatus } from '@prisma/client';
 /** Minimal store fields needed for offer / Stripe readiness checks. */
 export type StoreActivationFields = {
   status: StoreStatus | string;
+  merchantKind?: string | null;
   stripeAccountId?: string | null;
   stripeActivationRequired?: boolean | null;
   stripeChargesEnabled?: boolean | null;
@@ -158,6 +159,10 @@ export function canSubmitOffers(store: StoreActivationFields): boolean {
   const status = String(store.status || '');
   if (BLOCKED_OFFER_STATUSES.has(status)) return false;
   if (status !== StoreStatus.ACTIVE && status !== 'ACTIVE') return false;
+
+  // Platform agents activate without Stripe Connect. stripeActivationRequired is false,
+  // and a later webhook must not be able to put them back behind the Stripe gate.
+  if (store.merchantKind === 'PLATFORM_AGENT') return true;
 
   if (!store.stripeActivationRequired) return true;
   return isStripeFullyReady(store);

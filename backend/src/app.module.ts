@@ -34,6 +34,7 @@ import { VerificationTasksModule } from './verification-tasks/verification-tasks
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { MaintenanceGuard } from './platform-settings/maintenance.guard';
 import { AccountWriteInterceptor } from './auth/interceptors/account-write.interceptor';
+import { StripMerchantKindInterceptor } from './auth/interceptors/strip-merchant-kind.interceptor';
 import { AuthorizationModule } from './common/authorization/authorization.module';
 import { WidersModule } from './widers/widers.module';
 import { EmailModule } from './email/email.module';
@@ -98,6 +99,7 @@ import { ContractChangesModule } from './contract-changes/contract-changes.modul
         { provide: APP_GUARD, useClass: ThrottlerGuard },
         { provide: APP_GUARD, useClass: MaintenanceGuard },
         { provide: APP_INTERCEPTOR, useClass: AccountWriteInterceptor },
+        { provide: APP_INTERCEPTOR, useClass: StripMerchantKindInterceptor },
     ],
 })
 export class AppModule { }

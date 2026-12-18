@@ -528,6 +528,13 @@ export class PaymentsController {
         return this.adminFinancialService.getSellerAccounts(filters);
     }
 
+    @Get('admin/agent-finance')
+    @UseGuards(PermissionsGuard)
+    @Permissions('billing', 'view')
+    getAgentFinance() {
+        return this.adminFinancialService.getAgentFinanceSummary();
+    }
+
     @Get('admin/customer-accounts')
     @UseGuards(PermissionsGuard)
     @Permissions('billing', 'view')

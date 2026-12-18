@@ -57,6 +57,13 @@ export const AdminAlerts: React.FC = () => {
                     title = t.admin.alerts.types.contract_changes;
                     msg = isAr ? `يوجد ${a.count} طلبات تعديل بيانات عقد بانتظار المراجعة` : `${a.count} contract amendment requests pending review`;
                     break;
+                case 'PENDING_MERCHANT_REVIEW':
+                    title = (t.admin.alerts.types as any).pending_merchant_review
+                        || (isAr ? 'طلبات تجار جديدة' : 'New merchant applications');
+                    msg = isAr
+                        ? `يوجد ${a.count} طلب تاجر بانتظار المراجعة`
+                        : `${a.count} merchant application(s) awaiting review`;
+                    break;
                 case 'SHIPPING_CLASS_MISMATCH':
                     title = (t.admin.alerts.types as any).shipping_class_mismatch
                         || (isAr ? 'اختلاف نوع الشحن' : 'Shipping class mismatch');
@@ -89,6 +96,10 @@ export const AdminAlerts: React.FC = () => {
                 break;
             case 'CONTRACT_CHANGES_PENDING':
                 navigate('security-audit');
+                break;
+            case 'PENDING_MERCHANT_REVIEW':
+                setAdminStoreListFilter('pending_approval');
+                navigate('users');
                 break;
             case 'LICENSE_EXPIRED':
             case 'LICENSE_EXPIRING':

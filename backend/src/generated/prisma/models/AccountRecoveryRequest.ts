@@ -1054,7 +1054,7 @@ export type $AccountRecoveryRequestPayload<ExtArgs extends runtime.Types.Extensi
     oldEmail: string | null
     newEmail: string | null
     /**
-     * PENDING_REVIEW | APPROVED_AWAITING_CONTACTS | APPROVED | REJECTED
+     * PENDING_REVIEW | APPROVED_AWAITING_CONTACTS | APPROVED | REJECTED | CLOSED
      */
     status: string
     balanceSnapshot: runtime.Decimal
