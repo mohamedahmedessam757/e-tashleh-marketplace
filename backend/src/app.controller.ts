@@ -70,7 +70,7 @@ export class AppController {
         const [branding, orderDurations, logistics, statusSetting, configRow, preferencesEnabled] = await Promise.all([
             this.platformBranding.getConfig(),
             this.orderDurationConfig.getConfig(),
-            this.logisticsConfig.getRootConfig(),
+            this.logisticsConfig.getRootConfig({ fresh: true }),
             this.prisma.platformSettings.findUnique({ where: { settingKey: 'system_status' } }),
             this.prisma.platformSettings.findUnique({ where: { settingKey: 'system_config' } }),
             this.platformSettings.isPreferencesStepEnabled(),
@@ -110,6 +110,7 @@ export class AppController {
 
     /** @deprecated Use GET /system/public-config — returns sanitized subset only */
     @Get('system/config')
+    @Header('Cache-Control', 'no-store')
     async getSystemConfig() {
         const pub = await this.getPublicConfig();
         return pub;

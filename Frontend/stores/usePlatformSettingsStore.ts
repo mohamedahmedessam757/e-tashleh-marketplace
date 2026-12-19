@@ -87,10 +87,24 @@ export const usePlatformSettingsStore = create<PlatformSettingsState>((set) => (
                         table: 'platform_settings',
                     },
                     (payload) => {
-                        const data = payload.new as any;
-                        if (!data || !data.setting_key) return;
+                        const data = (payload.new ?? payload.old) as { setting_key?: string; setting_value?: unknown } | null;
+                        const setting_key = data?.setting_key;
+                        const setting_value = data?.setting_value;
+                        const refreshPublicConfig = () => {
+                            void import('../stores/useAdminStore').then(({ useAdminStore }) => {
+                                useAdminStore.getState().fetchPublicConfig();
+                            });
+                        };
 
-                        const { setting_key, setting_value } = data;
+                        // UPDATE payloads can omit setting_key unless replica identity is FULL.
+                        // Always refresh logistics so a customer already on the order form sees country changes.
+                        if (!setting_key || setting_key === 'system_config') {
+                            refreshPublicConfig();
+                        }
+                        if (!setting_key) {
+                            void usePlatformSettingsStore.getState().fetchSettings();
+                            return;
+                        }
 
                         if (setting_key === 'CHAT_ATTACHMENTS_ENABLED') {
                             set({ isAttachmentsEnabled: parseBool(setting_value, true) });
@@ -100,10 +114,6 @@ export const usePlatformSettingsStore = create<PlatformSettingsState>((set) => (
                             set({ isPreferencesStepEnabled: parseBool(setting_value, true) });
                         } else if (setting_key === 'HELP_VIDEOS_ENABLED') {
                             set({ isHelpVideosEnabled: parseBool(setting_value, false) });
-                        } else if (setting_key === 'system_config') {
-                            void import('../stores/useAdminStore').then(({ useAdminStore }) => {
-                                useAdminStore.getState().fetchPublicConfig();
-                            });
                         }
                     }
                 )

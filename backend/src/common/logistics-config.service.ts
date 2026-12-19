@@ -85,8 +85,8 @@ export class LogisticsConfigService {
     return match;
   }
 
-  async getRootConfig(): Promise<LogisticsRootConfig> {
-    if (this.cache && Date.now() < this.cache.expiresAt) {
+  async getRootConfig(options?: { fresh?: boolean }): Promise<LogisticsRootConfig> {
+    if (!options?.fresh && this.cache && Date.now() < this.cache.expiresAt) {
       return this.cache.config;
     }
 

@@ -916,7 +916,7 @@ export const useAdminStore = create<AdminState>()(
 
       fetchPublicConfig: async () => {
         try {
-          const res = await fetch(`${API_URL}/system/config`);
+          const res = await fetch(`${API_URL}/system/public-config`, { cache: 'no-store' });
           if (res.ok) {
             const config = mergeSystemConfig(await res.json());
 
@@ -1025,15 +1025,25 @@ export const useAdminStore = create<AdminState>()(
             'postgres_changes',
             { event: '*', schema: 'public', table: 'platform_settings' },
             (payload) => {
-              const { setting_key, setting_value } = payload.new as any;
+              const row = (payload.new ?? payload.old) as { setting_key?: string; setting_value?: any } | null;
+              const setting_key = row?.setting_key;
+              const setting_value = row?.setting_value;
+
+              if (!setting_key) {
+                void get().fetchPublicConfig();
+                return;
+              }
               
               if (setting_key === 'system_config') {
-                const config = mergeSystemConfig(setting_value);
-                if (config.financial && (config.financial as any).vatRate !== undefined && config.financial.minCommission === undefined) {
-                  config.financial.minCommission = (config.financial as any).vatRate;
+                if (setting_value) {
+                  const config = mergeSystemConfig(setting_value);
+                  if (config.financial && (config.financial as any).vatRate !== undefined && config.financial.minCommission === undefined) {
+                    config.financial.minCommission = (config.financial as any).vatRate;
+                  }
+                  set({ systemConfig: config });
+                  if (config.financial?.commissionRate) set({ commissionRate: config.financial.commissionRate });
                 }
-                set({ systemConfig: config });
-                if (config.financial?.commissionRate) set({ commissionRate: config.financial.commissionRate });
+                void get().fetchPublicConfig();
               } else if (setting_key === 'system_status') {
                 set({ systemStatus: setting_value });
               } else if (setting_key === 'withdrawal_limits') {

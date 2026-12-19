@@ -190,8 +190,8 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({ onNavigate }) => {
                         className="group relative w-full md:w-auto min-h-[48px] px-8 py-4 bg-white text-gold-600 rounded-xl font-bold shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300 flex items-center justify-center gap-3"
                     >
                         <span>{t.dashboard.menu.create}</span>
-                        <div className="w-8 h-8 rounded-full bg-gold-50 flex items-center justify-center group-hover:bg-gold-600 group-hover:text-white transition-colors shrink-0">
-                            <Plus size={20} />
+                        <div className="w-8 h-8 rounded-full bg-gold-500 text-white flex items-center justify-center shrink-0">
+                            <Plus size={20} aria-hidden />
                         </div>
                     </button>
                 </div>

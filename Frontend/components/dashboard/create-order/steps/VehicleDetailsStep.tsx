@@ -8,6 +8,7 @@ import { GlassCard } from '../../../ui/GlassCard';
 import { SearchableSelect, type SearchableSelectOption } from '../../../ui/SearchableSelect';
 import { useEffect } from 'react';
 import { useAdminStore } from '../../../../stores/useAdminStore';
+import { usePlatformSettingsStore } from '../../../../stores/usePlatformSettingsStore';
 import { useProfileStore } from '../../../../stores/useProfileStore';
 import {
   defaultDestinationFromPhone,
@@ -19,6 +20,7 @@ export const VehicleDetailsStep: React.FC = () => {
   const { vehicle, updateVehicle, showErrors, destinationCountry, setDestinationCountry } = useCreateOrderStore();
   const logistics = useAdminStore((s) => s.systemConfig.logistics);
   const fetchPublicConfig = useAdminStore((s) => s.fetchPublicConfig);
+  const subscribeToSettings = usePlatformSettingsStore((s) => s.subscribeToSettings);
   const profilePhone = useProfileStore((s) => s.user?.phone);
   const enabledCountries = enabledShippingCountries(logistics);
   const { makes, fetchCatalog, isLoading, subscribeToCatalog, unsubscribeFromCatalog } = useCatalogStore();
@@ -32,8 +34,17 @@ export const VehicleDetailsStep: React.FC = () => {
     }
     subscribeToCatalog();
     void fetchPublicConfig();
-    return () => unsubscribeFromCatalog();
-  }, []);
+    const unsubscribeSettings = subscribeToSettings();
+    const refreshCountries = () => {
+      if (document.visibilityState === 'visible') void fetchPublicConfig();
+    };
+    document.addEventListener('visibilitychange', refreshCountries);
+    return () => {
+      unsubscribeFromCatalog();
+      unsubscribeSettings();
+      document.removeEventListener('visibilitychange', refreshCountries);
+    };
+  }, [fetchPublicConfig, subscribeToSettings]);
 
   useEffect(() => {
     const preferred = defaultDestinationFromPhone(profilePhone);
