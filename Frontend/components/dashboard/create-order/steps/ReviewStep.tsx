@@ -6,6 +6,7 @@ import { usePlatformSettingsStore } from '../../../../stores/usePlatformSettings
 import { useLanguage } from '../../../../contexts/LanguageContext';
 import { useObjectUrl } from '../../../../utils/objectUrl';
 import { shippingClassShortLabel } from '../../../../utils/shippingClass';
+import { shippingCountryLabel } from '../../../../utils/shippingCountries';
 
 interface ReviewStepProps {
     onConfirm: () => void;
@@ -38,7 +39,7 @@ const ReviewThumb: React.FC<{
 };
 
 export const ReviewStep: React.FC<ReviewStepProps> = ({ onConfirm }) => {
-    const { vehicle, parts, requestType, shippingType, preferences, isSubmitting } = useCreateOrderStore();
+    const { vehicle, parts, requestType, shippingType, preferences, isSubmitting, destinationCountry } = useCreateOrderStore();
     const { isPreferencesStepEnabled } = usePlatformSettingsStore();
     const { t, language } = useLanguage();
     const isRTL = language === 'ar';
@@ -145,6 +146,11 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ onConfirm }) => {
                             icon={Package}
                             label={isRTL ? "نوع الطلب" : "Request Type"}
                             value={requestType === 'single' ? (isRTL ? "قطعة واحدة" : "Single Part") : (isRTL ? `عدة قطع (${parts.length})` : `Multiple Parts (${parts.length})`)}
+                        />
+                        <SummaryItem
+                            icon={Truck}
+                            label={t.dashboard.createOrder.review.destinationCountry}
+                            value={shippingCountryLabel(destinationCountry, isRTL)}
                         />
                         <SummaryItem
                             icon={Truck}

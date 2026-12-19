@@ -7,6 +7,7 @@ import {
   type ShippingClass,
 } from '../../../utils/shippingClass';
 import { useAdminStore } from '../../../stores/useAdminStore';
+import { logisticsForCountry, shippingCountryLabel } from '../../../utils/shippingCountries';
 import { ordersApi } from '../../../services/api/orders';
 
 export type ShippingResolveOffer = {
@@ -41,6 +42,7 @@ interface ShippingClassResolveModalProps {
   isAr: boolean;
   isMultiPart?: boolean;
   shippingType?: string | null;
+  destinationCountry?: string | null;
   onClose: () => void;
   onResolved: () => void | Promise<void>;
 }
@@ -96,10 +98,12 @@ export const ShippingClassResolveModal: React.FC<ShippingClassResolveModalProps>
   isAr,
   isMultiPart = false,
   shippingType,
+  destinationCountry,
   onClose,
   onResolved,
 }) => {
-  const shipmentTypes = useAdminStore((s) => s.systemConfig.logistics?.shipmentTypes) ?? [];
+  const logistics = useAdminStore((s) => s.systemConfig.logistics);
+  const shipmentTypes = logisticsForCountry(logistics, destinationCountry).shipmentTypes ?? [];
   const financial = useAdminStore((s) => s.systemConfig?.financial);
 
   const [activeOfferId, setActiveOfferId] = useState(initialOfferId);
@@ -214,6 +218,7 @@ export const ShippingClassResolveModal: React.FC<ShippingClassResolveModalProps>
                     : `Part ${activeItem.partIndex} · ${part?.name || 'Part'}`
                   : part?.name || (isAr ? 'قطعة' : 'Part')}
                 {offer.storeName ? ` · ${offer.storeName}` : ''}
+                {` · ${shippingCountryLabel(destinationCountry, isAr)}`}
               </p>
             </div>
           </div>

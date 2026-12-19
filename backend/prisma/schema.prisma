@@ -568,6 +568,8 @@ model Order {
   warrantyPreferred Boolean? @default(false) @map("warranty_preferred")
   requestType       String?  @map("request_type")
   shippingType      String?  @map("shipping_type")
+  /// ISO destination country locked at order creation (SA, AE, BH, QA, KW, OM). Legacy rows are SA.
+  destinationCountry String  @default("SA") @map("destination_country") @db.VarChar(2)
 
   /// Client-generated UUID for create idempotency (null for legacy rows)
   clientRequestId String? @map("client_request_id")

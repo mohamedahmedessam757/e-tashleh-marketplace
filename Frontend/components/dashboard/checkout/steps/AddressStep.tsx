@@ -4,6 +4,7 @@ import { useProfileStore } from '../../../../stores/useProfileStore';
 import { useLanguage } from '../../../../contexts/LanguageContext';
 import { LegalModal } from '../../../../components/modals/LegalModal';
 import { MapPin, User, Phone, Globe, Mail, AlertTriangle, Edit2, CheckSquare, Square, Package, ChevronDown, ChevronUp, Lock } from 'lucide-react';
+import { DEFAULT_DESTINATION_COUNTRY, shippingCountryLabel } from '../../../../utils/shippingCountries';
 
 const InputField = ({
     icon: Icon,
@@ -72,11 +73,23 @@ export const AddressStep: React.FC<{ showValidationErrors?: boolean; order?: any
     }, [user?.id, user?.phone, user?.email]);
 
     const lockedUpdateAddress = (field: string, value: string) => {
-        if (field === 'phone' || field === 'email') return;
+        if (field === 'phone' || field === 'email' || field === 'country') return;
         updateAddress(field, value);
     };
 
     const tC = (t as any).dashboard.checkout;
+    const lockedCountry = String(order?.destinationCountry || DEFAULT_DESTINATION_COUNTRY).toUpperCase();
+    const lockedCountryLabel = shippingCountryLabel(lockedCountry, isAr);
+
+    useEffect(() => {
+        if (address.country !== lockedCountry) updateAddress('country', lockedCountry);
+        Object.entries(partAddresses).forEach(([partId, partAddr]) => {
+            if (partAddr.country !== lockedCountry) {
+                setPartAddress(partId, { ...partAddr, country: lockedCountry });
+            }
+        });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [lockedCountry, address.country]);
 
     const isAddressInvalid = !address.fullName || !address.phone || !address.email || !address.country || !address.city || !address.details;
     const canHaveMultiShipping = order?.parts?.length > 1 && order?.shippingType === 'separate';
@@ -125,7 +138,7 @@ export const AddressStep: React.FC<{ showValidationErrors?: boolean; order?: any
                             <InputField icon={User} label={tC.address.name} value={address.fullName} field="fullName" updateAddress={lockedUpdateAddress} isError={showValidationErrors && !address.fullName} />
                             <InputField icon={Phone} label={tC.address.phone} value={address.phone} field="phone" updateAddress={lockedUpdateAddress} isError={showValidationErrors && !address.phone} readOnly />
                             <InputField icon={Mail} label={tC.address.email || 'Email'} value={address.email} field="email" updateAddress={lockedUpdateAddress} isError={showValidationErrors && !address.email} readOnly />
-                            <InputField icon={Globe} label={tC.address.country || 'Country'} value={address.country} field="country" updateAddress={lockedUpdateAddress} isError={showValidationErrors && !address.country} />
+                            <InputField icon={Globe} label={tC.address.country || 'Country'} value={lockedCountryLabel} field="country" updateAddress={lockedUpdateAddress} isError={showValidationErrors && !address.country} readOnly />
                             <InputField icon={MapPin} label={tC.address.city} value={address.city} field="city" updateAddress={lockedUpdateAddress} isError={showValidationErrors && !address.city} />
                             <div className="md:col-span-2">
                                 <InputField icon={MapPin} label={tC.address.address} value={address.details} field="details" updateAddress={lockedUpdateAddress} isError={showValidationErrors && !address.details} />
@@ -140,7 +153,7 @@ export const AddressStep: React.FC<{ showValidationErrors?: boolean; order?: any
                             <div><span className="text-white/40 text-sm block mb-1">{tC.address.email || 'Email'}:</span> <span className="font-mono text-white/80">{address.email || '-'}</span></div>
                         </div>
                         <div className="space-y-4 text-right ltr:text-left">
-                            <div><span className="text-white/40 text-sm block mb-1">{tC.address.country || 'الدولة'}:</span> <span className="font-bold">{address.country || '-'}</span></div>
+                            <div><span className="text-white/40 text-sm block mb-1">{tC.address.country || 'الدولة'}:</span> <span className="font-bold">{lockedCountryLabel}</span></div>
                             <div><span className="text-white/40 text-sm block mb-1">{tC.address.city}:</span> <span className="font-bold">{address.city || '-'}</span></div>
                             <div><span className="text-white/40 text-sm block mb-1">{tC.address.address}:</span> <span className="text-white/80 leading-relaxed">{address.details || '-'}</span></div>
                         </div>
@@ -220,12 +233,12 @@ export const AddressStep: React.FC<{ showValidationErrors?: boolean; order?: any
                                     fullName: '',
                                     phone: user?.phone || '',
                                     email: user?.email || '',
-                                    country: '',
+                                    country: lockedCountry,
                                     city: '',
                                     details: '',
                                 };
                                 const updatePAddr = (field: any, val: any) => {
-                                    if (field === 'phone' || field === 'email') return;
+                                    if (field === 'phone' || field === 'email' || field === 'country') return;
                                     setPartAddress(p.id, {
                                         ...pAddr,
                                         phone: user?.phone || pAddr.phone,
@@ -241,7 +254,7 @@ export const AddressStep: React.FC<{ showValidationErrors?: boolean; order?: any
                                             <InputField icon={User} label={tC.address.name} value={pAddr.fullName} field="fullName" updateAddress={updatePAddr} />
                                             <InputField icon={Phone} label={tC.address.phone} value={user?.phone || pAddr.phone} field="phone" updateAddress={updatePAddr} readOnly />
                                             <InputField icon={Mail} label={tC.address.email || 'Email'} value={user?.email || pAddr.email} field="email" updateAddress={updatePAddr} readOnly />
-                                            <InputField icon={Globe} label={tC.address.country || 'Country'} value={pAddr.country} field="country" updateAddress={updatePAddr} />
+                                            <InputField icon={Globe} label={tC.address.country || 'Country'} value={lockedCountryLabel} field="country" updateAddress={updatePAddr} readOnly />
                                             <InputField icon={MapPin} label={tC.address.city} value={pAddr.city} field="city" updateAddress={updatePAddr} />
                                             <div className="md:col-span-2">
                                                 <InputField icon={MapPin} label={tC.address.address} value={pAddr.details} field="details" updateAddress={updatePAddr} />

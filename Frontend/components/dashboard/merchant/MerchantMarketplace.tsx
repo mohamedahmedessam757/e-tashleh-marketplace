@@ -13,6 +13,7 @@ import { CountdownTimer } from '../OrderDetails';
 import { isVisibleOnMerchantIncomingPage } from '../../../utils/merchantOrderBuckets';
 import { getActiveOffersForStore } from '../../../utils/merchantOffers';
 import { getDynamicOrderDeadline, isOrderExpired } from '../../../utils/dateUtils';
+import { shippingCountryLabel } from '../../../utils/shippingCountries';
 
 interface MerchantMarketplaceProps {
     onNavigate?: (path: string, id?: any) => void;
@@ -321,6 +322,13 @@ export const MerchantMarketplace: React.FC<MerchantMarketplaceProps> = ({ onNavi
                                                     {req.shippingType === 'combined'
                                                         ? (isAr ? 'تجميع الطلبات' : 'Combined Delivery')
                                                         : (isAr ? 'شحن منفصل' : 'Separate Delivery')}
+                                                </span>
+                                            </div>
+                                            <div className="flex items-center gap-2 text-xs text-white/40 bg-white/5 p-2 rounded-lg">
+                                                <MapPin size={12} />
+                                                <span className="truncate">
+                                                    {isAr ? 'دولة التوصيل: ' : 'Delivery: '}
+                                                    {shippingCountryLabel(req.destinationCountry, isAr)}
                                                 </span>
                                             </div>
                                             <div className="flex items-center gap-2 justify-between">

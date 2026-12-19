@@ -9,8 +9,15 @@ import {
   Globe, Plus, Trash2, ShieldCheck, Activity, RefreshCw,
   Mail, Phone, Percent, Box, Lock, Unlock, MessageSquare,
   Coins, Languages, Clock, Monitor, MapPin, Hash, User, Calendar,
-  CreditCard, Zap, AlertCircle, Building2, Sparkles, Play,
+  CreditCard, Zap, AlertCircle, Building2, Sparkles, Play, Copy,
 } from 'lucide-react';
+import {
+  DEFAULT_DESTINATION_COUNTRY,
+  SHIPPING_COUNTRY_CATALOG,
+  logisticsForCountry,
+  persistLogisticsCountries,
+  shippingCountryLabel,
+} from '../../../utils/shippingCountries';
 import { motion, AnimatePresence } from 'framer-motion';
 import { VehicleCatalogManager } from './VehicleCatalogManager';
 import { usePlatformSettingsStore } from '../../../stores/usePlatformSettingsStore';
@@ -65,6 +72,9 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
     mode: 'stripe' | 'general';
   }>({ title: '', subtitle: '', mode: 'general' });
   const [activeShipmentTypeId, setActiveShipmentTypeId] = useState<string>('standard');
+  const [activeLogisticsCountry, setActiveLogisticsCountry] = useState<string>(DEFAULT_DESTINATION_COUNTRY);
+  const [addCountryCode, setAddCountryCode] = useState('');
+  const [copyFromCountry, setCopyFromCountry] = useState(DEFAULT_DESTINATION_COUNTRY);
   const [showSuccess, setShowSuccess] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [togglingFlag, setTogglingFlag] = useState<string | null>(null);
@@ -143,7 +153,9 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
 
   // Sync formData when systemConfig or systemStatus updates from backend
   useEffect(() => {
-    setFormData(JSON.parse(JSON.stringify(systemConfig)));
+    const cloned = JSON.parse(JSON.stringify(systemConfig));
+    cloned.logistics = persistLogisticsCountries(cloned.logistics);
+    setFormData(cloned);
     setStatusDraft(systemStatus);
     setContractDraft(activeContract);
   }, [systemConfig, systemStatus, activeContract]);
@@ -235,7 +247,10 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
         success = await saveVendorContract(contractDraft);
       } else {
         // Feature flags persist immediately on toggle — only save system_config here
-        success = await saveSystemSetting('system_config', formData, audit);
+        success = await saveSystemSetting('system_config', {
+          ...formData,
+          logistics: persistLogisticsCountries(formData.logistics),
+        }, audit);
       }
 
       if (success) {
@@ -476,19 +491,30 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
     }));
   };
 
+  const patchActiveCountry = (patch: Record<string, unknown>) => {
+    setFormData((prev: any) => {
+      const root = persistLogisticsCountries(prev.logistics);
+      const countries = (root.countries || []).map((country) =>
+        String(country.code).toUpperCase() === activeLogisticsCountry
+          ? { ...country, ...patch }
+          : country,
+      );
+      return { ...prev, logistics: persistLogisticsCountries({ ...root, countries }) };
+    });
+  };
+
   const updateShipmentType = (typeId: string, field: string, value: any) => {
     setFormData((prev: any) => {
-      const types = prev.logistics?.shipmentTypes || [];
-      const updatedTypes = types.map((t: any) =>
-        t.id === typeId ? { ...t, [field]: value } : t
-      );
-      return {
-        ...prev,
-        logistics: {
-          ...prev.logistics,
-          shipmentTypes: updatedTypes
-        }
-      };
+      const root = persistLogisticsCountries(prev.logistics);
+      const countries = (root.countries || []).map((country) => {
+        if (String(country.code).toUpperCase() !== activeLogisticsCountry) return country;
+        const types = country.shipmentTypes || [];
+        return {
+          ...country,
+          shipmentTypes: types.map((t: any) => (t.id === typeId ? { ...t, [field]: value } : t)),
+        };
+      });
+      return { ...prev, logistics: persistLogisticsCountries({ ...root, countries }) };
     });
   };
 
@@ -503,13 +529,15 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
       weightBrackets: []
     };
 
-    setFormData((prev: any) => ({
-      ...prev,
-      logistics: {
-        ...prev.logistics,
-        shipmentTypes: [...(prev.logistics?.shipmentTypes || []), newType]
-      }
-    }));
+    setFormData((prev: any) => {
+      const root = persistLogisticsCountries(prev.logistics);
+      const countries = (root.countries || []).map((country) =>
+        String(country.code).toUpperCase() === activeLogisticsCountry
+          ? { ...country, shipmentTypes: [...(country.shipmentTypes || []), newType] }
+          : country,
+      );
+      return { ...prev, logistics: persistLogisticsCountries({ ...root, countries }) };
+    });
     setActiveShipmentTypeId(newId);
   };
 
@@ -518,19 +546,90 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
     if (['standard', 'engine', 'gearbox'].includes(typeId)) return;
 
     setFormData((prev: any) => {
-      const remainingTypes = (prev.logistics?.shipmentTypes || []).filter((t: any) => t.id !== typeId);
-      return {
-        ...prev,
-        logistics: {
-          ...prev.logistics,
-          shipmentTypes: remainingTypes
-        }
-      };
+      const root = persistLogisticsCountries(prev.logistics);
+      const countries = (root.countries || []).map((country) =>
+        String(country.code).toUpperCase() === activeLogisticsCountry
+          ? { ...country, shipmentTypes: (country.shipmentTypes || []).filter((t: any) => t.id !== typeId) }
+          : country,
+      );
+      return { ...prev, logistics: persistLogisticsCountries({ ...root, countries }) };
     });
     setActiveShipmentTypeId('standard');
   };
 
+  const handleAddLogisticsCountry = () => {
+    const catalog = SHIPPING_COUNTRY_CATALOG.find((c) => c.code === addCountryCode);
+    if (!catalog) return;
+    setFormData((prev: any) => {
+      const root = persistLogisticsCountries(prev.logistics);
+      if ((root.countries || []).some((c) => String(c.code).toUpperCase() === catalog.code)) return prev;
+      const source = logisticsForCountry(root, copyFromCountry || activeLogisticsCountry);
+      const nextCountry = {
+        code: catalog.code,
+        dialCode: catalog.dialCode,
+        nameAr: catalog.nameAr,
+        nameEn: catalog.nameEn,
+        enabled: true,
+        globalMinWeightKg: source.globalMinWeightKg ?? 0,
+        globalMaxWeightKg: source.globalMaxWeightKg ?? 10000,
+        shipmentTypes: JSON.parse(JSON.stringify(source.shipmentTypes || [])),
+      };
+      return {
+        ...prev,
+        logistics: persistLogisticsCountries({
+          ...root,
+          countries: [...(root.countries || []), nextCountry],
+        }),
+      };
+    });
+    setActiveLogisticsCountry(catalog.code);
+    setAddCountryCode('');
+  };
+
+  const handleCopyLogisticsCountry = () => {
+    if (!copyFromCountry || copyFromCountry === activeLogisticsCountry) return;
+    setFormData((prev: any) => {
+      const root = persistLogisticsCountries(prev.logistics);
+      const source = logisticsForCountry(root, copyFromCountry);
+      const countries = (root.countries || []).map((country) =>
+        String(country.code).toUpperCase() === activeLogisticsCountry
+          ? {
+              ...country,
+              globalMinWeightKg: source.globalMinWeightKg ?? 0,
+              globalMaxWeightKg: source.globalMaxWeightKg ?? 10000,
+              shipmentTypes: JSON.parse(JSON.stringify(source.shipmentTypes || [])),
+            }
+          : country,
+      );
+      return { ...prev, logistics: persistLogisticsCountries({ ...root, countries }) };
+    });
+  };
+
+  const handleToggleLogisticsCountry = () => {
+    if (activeLogisticsCountry === DEFAULT_DESTINATION_COUNTRY) return;
+    const current = logisticsForCountry(persistLogisticsCountries(formData.logistics), activeLogisticsCountry);
+    patchActiveCountry({ enabled: current.enabled === false });
+  };
+
+  const handleDeleteLogisticsCountry = () => {
+    if (activeLogisticsCountry === DEFAULT_DESTINATION_COUNTRY) return;
+    setFormData((prev: any) => {
+      const root = persistLogisticsCountries(prev.logistics);
+      const countries = (root.countries || []).filter(
+        (country) => String(country.code).toUpperCase() !== activeLogisticsCountry,
+      );
+      return { ...prev, logistics: persistLogisticsCountries({ ...root, countries }) };
+    });
+    setActiveLogisticsCountry(DEFAULT_DESTINATION_COUNTRY);
+  };
+
   const isSuperAdmin = currentAdmin?.role === 'SUPER_ADMIN';
+  const logisticsRoot = persistLogisticsCountries(formData.logistics);
+  const logisticsCountries = logisticsRoot.countries || [];
+  const activeCountryRates = logisticsForCountry(logisticsRoot, activeLogisticsCountry);
+  const unusedShippingCountries = SHIPPING_COUNTRY_CATALOG.filter(
+    (country) => !logisticsCountries.some((item) => String(item.code).toUpperCase() === country.code),
+  );
 
 
   return (
@@ -1273,9 +1372,93 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
                 {/* 3. LOGISTICS (2026 Enhanced) */}
                 {activeTab === 'logistics' && (
                   <div className="space-y-8 animate-in fade-in duration-500">
+                    <div className="bg-white/[0.02] border border-white/5 rounded-[2rem] p-4 sm:p-6 space-y-4">
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                        <div>
+                          <h3 className="text-sm font-black text-white uppercase tracking-tight">{isAr ? 'دول التوصيل' : 'Destination countries'}</h3>
+                          <p className="text-[11px] text-white/40 mt-1">{isAr ? 'سعر الشحن يتبع دولة التوصيل. الأسعار الحالية محفوظة تحت السعودية.' : 'Shipping prices follow the delivery country. Current rates stay under Saudi Arabia.'}</p>
+                        </div>
+                        <span className={`text-[10px] font-black uppercase px-3 py-1 rounded-full border ${activeCountryRates.enabled === false ? 'text-red-300 border-red-500/30 bg-red-500/10' : 'text-green-300 border-green-500/30 bg-green-500/10'}`}>
+                          {activeCountryRates.enabled === false ? (isAr ? 'الشحن متوقف' : 'Shipping disabled') : (isAr ? 'الشحن مفعّل' : 'Shipping enabled')}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {logisticsCountries.map((country) => {
+                          const code = String(country.code).toUpperCase();
+                          const selected = code === activeLogisticsCountry;
+                          return (
+                            <button
+                              key={code}
+                              type="button"
+                              onClick={() => setActiveLogisticsCountry(code)}
+                              className={`px-4 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border ${selected ? 'bg-gold-500 text-black border-gold-500' : 'text-white/50 border-white/10 hover:text-white hover:bg-white/5'} ${country.enabled === false ? 'opacity-60' : ''}`}
+                            >
+                              {shippingCountryLabel(code, isAr)}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+                        <select
+                          value={addCountryCode}
+                          onChange={(e) => setAddCountryCode(e.target.value)}
+                          className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-3 text-xs text-white outline-none focus:border-gold-500/50"
+                        >
+                          <option value="">{isAr ? 'اختر دولة للإضافة' : 'Choose a country to add'}</option>
+                          {unusedShippingCountries.map((country) => (
+                            <option key={country.code} value={country.code}>{isAr ? country.nameAr : country.nameEn}</option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          disabled={!addCountryCode}
+                          onClick={handleAddLogisticsCountry}
+                          className="px-4 py-3 rounded-xl bg-gold-500 text-black text-[10px] font-black uppercase disabled:opacity-40"
+                        >
+                          {isAr ? 'إضافة دولة' : 'Add country'}
+                        </button>
+                        <select
+                          value={copyFromCountry}
+                          onChange={(e) => setCopyFromCountry(e.target.value)}
+                          className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-3 text-xs text-white outline-none focus:border-gold-500/50"
+                        >
+                          {logisticsCountries.map((country) => (
+                            <option key={country.code} value={String(country.code).toUpperCase()}>
+                              {isAr ? `نسخ من ${shippingCountryLabel(country.code, true)}` : `Copy from ${shippingCountryLabel(country.code, false)}`}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={handleCopyLogisticsCountry}
+                          className="px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white text-[10px] font-black uppercase flex items-center justify-center gap-2"
+                        >
+                          <Copy size={14} />
+                          {isAr ? 'نسخ الإعدادات' : 'Copy settings'}
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          disabled={activeLogisticsCountry === DEFAULT_DESTINATION_COUNTRY}
+                          onClick={handleToggleLogisticsCountry}
+                          className="px-4 py-2.5 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-300 text-[10px] font-black uppercase disabled:opacity-40"
+                        >
+                          {activeCountryRates.enabled === false ? (isAr ? 'تفعيل الدولة' : 'Enable country') : (isAr ? 'إيقاف الدولة' : 'Disable country')}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={activeLogisticsCountry === DEFAULT_DESTINATION_COUNTRY}
+                          onClick={handleDeleteLogisticsCountry}
+                          className="px-4 py-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300 text-[10px] font-black uppercase disabled:opacity-40"
+                        >
+                          {isAr ? 'حذف الدولة' : 'Delete country'}
+                        </button>
+                      </div>
+                    </div>
                     {/* Shipment Type Selector */}
                     <div className="flex flex-wrap gap-2 p-1.5 bg-black/20 rounded-2xl border border-white/5 w-fit">
-                      {(formData.logistics?.shipmentTypes || []).map((type: any) => (
+                      {(activeCountryRates.shipmentTypes || []).map((type: any) => (
                         <button
                           key={type.id}
                           onClick={() => setActiveShipmentTypeId(type.id)}
@@ -1299,7 +1482,7 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
                       {/* Left: Base Configuration */}
                       <div className="space-y-6">
                         {(() => {
-                          const activeType = (formData.logistics?.shipmentTypes || []).find((t: any) => t.id === activeShipmentTypeId);
+                          const activeType = (activeCountryRates.shipmentTypes || []).find((t: any) => t.id === activeShipmentTypeId);
                           if (!activeType) return null;
                           return (
                             <GlassCard className="p-8 bg-white/[0.02]" enableHover={false}>
@@ -1394,14 +1577,14 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
                                     <div>
                                       <label className="text-[10px] font-black text-white/40 uppercase">{isAr ? 'الحد الأدنى للوزن (كجم)' : 'Min weight (kg)'}</label>
                                       <input type="number" className="w-full mt-2 bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white text-sm"
-                                        value={formData.logistics?.globalMinWeightKg ?? 0}
-                                        onChange={(e) => updateField('logistics', 'globalMinWeightKg', Number(e.target.value))} />
+                                        value={activeCountryRates.globalMinWeightKg ?? 0}
+                                        onChange={(e) => patchActiveCountry({ globalMinWeightKg: Number(e.target.value) })} />
                                     </div>
                                     <div>
                                       <label className="text-[10px] font-black text-white/40 uppercase">{isAr ? 'الحد الأقصى للوزن (كجم)' : 'Max weight (kg)'}</label>
                                       <input type="number" className="w-full mt-2 bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white text-sm"
-                                        value={formData.logistics?.globalMaxWeightKg ?? 50}
-                                        onChange={(e) => updateField('logistics', 'globalMaxWeightKg', Number(e.target.value))} />
+                                        value={activeCountryRates.globalMaxWeightKg ?? 50}
+                                        onChange={(e) => patchActiveCountry({ globalMaxWeightKg: Number(e.target.value) })} />
                                     </div>
                                     <p className="col-span-2 text-[10px] text-white/40">{isAr ? 'يُطبَّق عند تفعيل الاعتماد على الوزن لهذا النوع' : 'Applied when weight-based shipping is enabled for this type'}</p>
                                   </div>
@@ -1485,7 +1668,7 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
                       {/* Right: Weight Brackets List */}
                       <div className="lg:col-span-2 space-y-6">
                         {(() => {
-                          const activeType = (formData.logistics?.shipmentTypes || []).find((t: any) => t.id === activeShipmentTypeId);
+                          const activeType = (activeCountryRates.shipmentTypes || []).find((t: any) => t.id === activeShipmentTypeId);
                           if (!activeType || !activeType.isWeightBound) {
                             return (
                               <div className="h-full flex flex-col items-center justify-center p-12 bg-white/[0.01] border border-dashed border-white/10 rounded-[2.5rem] text-center">

@@ -217,6 +217,16 @@ export interface SystemConfig {
     globalMinWeightKg?: number;
     globalMaxWeightKg?: number;
     shipmentTypes: ShipmentType[];
+    countries?: Array<{
+      code: string;
+      dialCode?: string;
+      nameAr?: string;
+      nameEn?: string;
+      enabled?: boolean;
+      globalMinWeightKg?: number;
+      globalMaxWeightKg?: number;
+      shipmentTypes?: ShipmentType[];
+    }>;
   };
   content: {
     vendorContract: {
@@ -917,8 +927,8 @@ export const useAdminStore = create<AdminState>()(
 
             const prev = get().systemConfig;
             const sameLogistics =
-              JSON.stringify(prev?.logistics?.shipmentTypes ?? null) ===
-              JSON.stringify(config?.logistics?.shipmentTypes ?? null);
+              JSON.stringify(prev?.logistics ?? null) ===
+              JSON.stringify(config?.logistics ?? null);
             const sameFinancial =
               JSON.stringify(prev?.financial ?? null) ===
               JSON.stringify(config?.financial ?? null);

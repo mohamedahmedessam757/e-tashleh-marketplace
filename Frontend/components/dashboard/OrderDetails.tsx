@@ -67,6 +67,7 @@ import {
 } from '../../utils/reviewHelpers';
 import { parseImageList, resolveMediaSrc, resolvePartPrimaryImage } from '../../utils/partMedia';
 import { shippingClassShortLabel } from '../../utils/shippingClass';
+import { shippingCountryLabel } from '../../utils/shippingCountries';
 import { ordersApi } from '../../services/api/orders';
 import {
     getFulfillmentLabel,
@@ -2464,6 +2465,10 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderId, onBack, onN
                                                 )
                                             }
                                         </span>
+                                    </div>
+                                    <div className="text-white/60 text-xs mb-2">
+                                        {language === 'ar' ? 'دولة التوصيل: ' : 'Delivery country: '}
+                                        <span className="text-gold-400 font-bold">{shippingCountryLabel(order.destinationCountry, language === 'ar')}</span>
                                     </div>
                                     <div className="pt-2 border-t border-white/10 flex items-center gap-2">
                                         {(() => {

@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, DollarSign, Car, Loader2, Calculator, ShieldCheck, PlayCircle, AlertCircle, Check, Package, CheckCircle2, ChevronDown, ChevronsUpDown } from 'lucide-react';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { useAdminStore } from '../../../stores/useAdminStore';
+import { logisticsForCountry, shippingCountryLabel } from '../../../utils/shippingCountries';
 import { useOrderStore } from '../../../stores/useOrderStore';
 import { useVendorStore } from '../../../stores/useVendorStore';
 import { offersApi } from '../../../services/api/offers';
@@ -33,6 +34,7 @@ interface SubmitOfferModalProps {
         date: string;
         createdAt?: string;
         offers?: any[];
+        destinationCountry?: string;
     } | null;
     existingOffers?: any[];  // Merchant's existing offers for this order (from API)
     onSubmit: (offerData: any) => void;
@@ -171,7 +173,12 @@ const SubmitOfferModalInner: React.FC<SubmitOfferModalProps> = ({
     blockedPartIds = [],
 }) => {
     const { t, language } = useLanguage();
-    const shipmentTypes = useAdminStore((s) => s.systemConfig.logistics?.shipmentTypes) ?? [];
+    const logistics = useAdminStore((s) => s.systemConfig.logistics);
+    const countryLogistics = useMemo(
+        () => logisticsForCountry(logistics, requestDetails?.destinationCountry),
+        [logistics, requestDetails?.destinationCountry],
+    );
+    const shipmentTypes = countryLogistics.shipmentTypes ?? [];
     const financialConfig = useAdminStore((s) => s.systemConfig.financial);
     const fetchPublicConfig = useAdminStore((s) => s.fetchPublicConfig);
     const addOfferToOrder = useOrderStore((s) => s.addOfferToOrder);
@@ -1005,6 +1012,10 @@ const SubmitOfferModalInner: React.FC<SubmitOfferModalProps> = ({
                                     <p className="text-white/60 text-sm flex items-center gap-2 mt-3">
                                         <Car size={14} />
                                         {requestDetails.vehicle ? `${requestDetails.vehicle.make} ${requestDetails.vehicle.model} ${requestDetails.vehicle.year}` : requestDetails.car}
+                                    </p>
+                                    <p className="text-gold-400 text-xs font-bold mt-1">
+                                        {isAr ? 'دولة التوصيل: ' : 'Delivery country: '}
+                                        {shippingCountryLabel(requestDetails.destinationCountry, isAr)}
                                     </p>
                                 </div>
 

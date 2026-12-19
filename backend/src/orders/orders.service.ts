@@ -13,6 +13,11 @@ import { LoyaltyService } from '../loyalty/loyalty.service';
 import { UsersService } from '../users/users.service';
 import { OrderDurationConfigService } from '../common/order-duration-config.service';
 import { LogisticsConfigService } from '../common/logistics-config.service';
+import {
+    DEFAULT_DESTINATION_COUNTRY,
+    countryCodeFromDial,
+    resolveShippingCountryCode,
+} from '../common/shipping-countries';
 import { WaybillsService } from '../waybills/waybills.service';
 import { OfferFulfillmentService } from './offer-fulfillment.service';
 import { computeAssemblyCartExpiresAt } from './offer-resolution.helpers';
@@ -147,12 +152,26 @@ export class OrdersService {
         // --- 2026 Governance Enforcement: Order Limit ---
         const customer = await this.prisma.user.findUnique({
             where: { id: customerId },
-            select: { orderLimit: true, dailyOrderCount: true, restrictionAlertMessage: true }
+            select: { orderLimit: true, dailyOrderCount: true, restrictionAlertMessage: true, countryCode: true }
         });
 
         if (customer && customer.orderLimit !== -1 && customer.dailyOrderCount >= customer.orderLimit) {
             throw new ForbiddenException(customer.restrictionAlertMessage || `You have reached your daily limit of ${customer.orderLimit} orders. Please try again tomorrow.`);
         }
+
+        const requestedCountry = resolveShippingCountryCode(createOrderDto.destinationCountry);
+        if (createOrderDto.destinationCountry && !requestedCountry) {
+            throw new BadRequestException({
+                message: 'Invalid destination country',
+                messageAr: 'دولة التوصيل غير صالحة',
+                messageEn: 'Invalid destination country',
+            });
+        }
+        const destinationCountry =
+            requestedCountry ||
+            countryCodeFromDial(customer?.countryCode) ||
+            DEFAULT_DESTINATION_COUNTRY;
+        await this.logisticsConfig.assertCountryEnabledForNewOrder(destinationCountry);
         // ------------------------------------------------
 
         const quotaOpts = reorderMeta
@@ -199,6 +218,7 @@ export class OrdersService {
                     vinImage: createOrderDto.vinImage,
                     requestType: createOrderDto.requestType,
                     shippingType: createOrderDto.shippingType,
+                    destinationCountry,
 
                     // Legacy Support: Populate single-part fields from the first part
                     partName: primaryName,
@@ -3253,17 +3273,31 @@ export class OrdersService {
 
             // Re-insert addresses
             if (addresses.length > 0) {
+                const lockedCountry = order.destinationCountry || DEFAULT_DESTINATION_COUNTRY;
                 await tx.orderShippingAddress.createMany({
-                    data: addresses.map(addr => ({
-                        orderId,
-                        orderPartId: addr.orderPartId || null,
-                        fullName: addr.fullName || customer.name || '',
-                        phone: customer.phone || '',
-                        email: customer.email || '',
-                        country: addr.country,
-                        city: addr.city,
-                        details: addr.details
-                    }))
+                    data: addresses.map(addr => {
+                        const sent = typeof addr.country === 'string' ? addr.country.trim() : '';
+                        if (sent) {
+                            const sentCode = resolveShippingCountryCode(sent);
+                            if (!sentCode || sentCode !== lockedCountry) {
+                                throw new BadRequestException({
+                                    message: 'Shipping country is locked to the order destination',
+                                    messageAr: 'دولة الشحن مقفولة على دولة التوصيل المحددة عند إنشاء الطلب',
+                                    messageEn: 'Shipping country is locked to the order destination',
+                                });
+                            }
+                        }
+                        return {
+                            orderId,
+                            orderPartId: addr.orderPartId || null,
+                            fullName: addr.fullName || customer.name || '',
+                            phone: customer.phone || '',
+                            email: customer.email || '',
+                            country: lockedCountry,
+                            city: addr.city,
+                            details: addr.details,
+                        };
+                    })
                 });
             }
 
@@ -3370,6 +3404,7 @@ export class OrdersService {
                     partsCount: 1,
                     requestType: order.requestType || 'N/A',
                     shippingType: order.shippingType || 'N/A',
+                    destinationCountry: order.destinationCountry || 'SA',
                     shippingAddress: order.shippingAddresses?.[0] || null,
                     totalPaid: finalPrice,
                     fulfillmentStatus,
@@ -3478,6 +3513,7 @@ export class OrdersService {
                     partsCount: 1, // Set to 1 as this card represents a single part
                     requestType: order.requestType || 'N/A',
                     shippingType: order.shippingType || 'N/A',
+                    destinationCountry: order.destinationCountry || 'SA',
                     shippingAddress: isMyOffer
                         ? redactShippingAddressForMerchant(order.shippingAddresses?.[0] || null)
                         : null,
@@ -3616,6 +3652,7 @@ export class OrdersService {
                     vin: order.vin,
                     requestType: order.requestType || null,
                     shippingType: order.shippingType || null,
+                    destinationCountry: order.destinationCountry || 'SA',
                     shippingAddress: shippingAddress,
                     partsCount: order.parts.length || 1,
                     totalPaid: firstPayment?.totalAmount ? Number(firstPayment.totalAmount) : 0,
@@ -3696,6 +3733,7 @@ export class OrdersService {
                     vin: order.vin,
                     requestType: order.requestType || null,
                     shippingType: order.shippingType || null,
+                    destinationCountry: order.destinationCountry || 'SA',
                     shippingAddress: shippingAddress,
                     partsCount: order.parts.length || 1,
                     totalPaid: offerPayment?.totalAmount
@@ -3784,6 +3822,7 @@ export class OrdersService {
                         createdAt: true,
                         offersStopAt: true,
                         revealOffersAt: true,
+                        destinationCountry: true,
                     },
                 },
                 payments: {
@@ -3818,7 +3857,7 @@ export class OrdersService {
             throw new BadRequestException(shippingDecisionExpired);
         }
 
-        const logistics = await this.logisticsConfig.getConfig();
+        const logistics = await this.logisticsConfig.getConfig(offer.order.destinationCountry);
         const nextCylinders =
             body.shippingClass === 'engine'
                 ? (body.cylinders ?? offer.cylinders ?? undefined)
@@ -5944,6 +5983,7 @@ export class OrdersService {
                     vehicleYear: order.vehicleYear,
                     requestType: order.requestType,
                     shippingType: order.shippingType,
+                    destinationCountry: order.destinationCountry || 'SA',
                 });
             });
 

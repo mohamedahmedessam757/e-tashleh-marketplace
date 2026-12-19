@@ -229,6 +229,7 @@ export interface Order {
     };
     requestType?: 'single' | 'multiple';
     shippingType?: 'separate' | 'combined';
+    destinationCountry?: string;
     conditionPref?: 'new' | 'used' | string;
     warrantyPreferred?: boolean;
 
@@ -1016,6 +1017,7 @@ export const useOrderStore = create<OrderState>((set, get) => ({
                 vin: o.vin,
                 requestType: o.requestType,
                 shippingType: o.shippingType,
+                destinationCountry: o.destinationCountry || o.destination_country || 'SA',
                 conditionPref: typeof o.conditionPref === 'string' ? o.conditionPref.trim() : o.conditionPref,
                 warrantyPreferred: o.warrantyPreferred,
                 preferences: {

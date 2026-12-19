@@ -76,6 +76,7 @@ export class OffersService {
                 orderNumber: true,
                 offersStopAt: true,
                 revealOffersAt: true,
+                destinationCountry: true,
             },
         });
 
@@ -139,7 +140,7 @@ export class OffersService {
         }
 
         // 3. Build offer data (conditionally include orderPartId)
-        const logistics = await this.logisticsConfig.getConfig();
+        const logistics = await this.logisticsConfig.getConfig(orderInfo.destinationCountry);
         this.logisticsConfig.assertEngineCylindersPriced({
             partType: createOfferDto.partType,
             cylinders: createOfferDto.cylinders,
@@ -449,7 +450,7 @@ export class OffersService {
                 shippingCost: true,
                 orderPartId: true,
                 shippingReviewStatus: true,
-                order: { select: { orderNumber: true } },
+                order: { select: { orderNumber: true, destinationCountry: true } },
                 orderPart: { select: { name: true, shippingClass: true } },
             },
         });
@@ -506,27 +507,33 @@ export class OffersService {
         if (updateDto.offerImage !== undefined) data.offerImage = updateDto.offerImage;
         if (updateDto.cylinders !== undefined) data.cylinders = updateDto.cylinders;
 
-        const logistics = await this.logisticsConfig.getConfig();
-        this.logisticsConfig.assertEngineCylindersPriced({
-            partType: updateDto.partType ?? existing.partType,
-            cylinders: updateDto.cylinders ?? existing.cylinders,
-            config: logistics,
-        });
-        const computedShipping = this.logisticsConfig.computeShippingCost({
-            partType: updateDto.partType ?? existing.partType,
-            weightKg: updateDto.weightKg ?? existing.weightKg,
-            cylinders: updateDto.cylinders ?? existing.cylinders,
-            config: logistics,
-        });
-        if (updateDto.shippingCost !== undefined) {
-            const clientShipping = Number(updateDto.shippingCost);
-            if (Math.abs(clientShipping - computedShipping) > 0.01) {
-                throw new BadRequestException(
-                    `Invalid shipping cost. Expected ${computedShipping} based on logistics settings.`,
-                );
+        const shippingFieldsChanged =
+            updateDto.partType !== undefined ||
+            updateDto.weightKg !== undefined ||
+            updateDto.cylinders !== undefined;
+        if (shippingFieldsChanged) {
+            const logistics = await this.logisticsConfig.getConfig(existing.order?.destinationCountry);
+            this.logisticsConfig.assertEngineCylindersPriced({
+                partType: updateDto.partType ?? existing.partType,
+                cylinders: updateDto.cylinders ?? existing.cylinders,
+                config: logistics,
+            });
+            const computedShipping = this.logisticsConfig.computeShippingCost({
+                partType: updateDto.partType ?? existing.partType,
+                weightKg: updateDto.weightKg ?? existing.weightKg,
+                cylinders: updateDto.cylinders ?? existing.cylinders,
+                config: logistics,
+            });
+            if (updateDto.shippingCost !== undefined) {
+                const clientShipping = Number(updateDto.shippingCost);
+                if (Math.abs(clientShipping - computedShipping) > 0.01) {
+                    throw new BadRequestException(
+                        `Invalid shipping cost. Expected ${computedShipping} based on logistics settings.`,
+                    );
+                }
             }
+            data.shippingCost = computedShipping;
         }
-        data.shippingCost = computedShipping;
         data.updatedAt = new Date();
 
         // Re-evaluate shipping review when the merchant changes the shipping class.

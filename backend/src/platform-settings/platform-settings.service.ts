@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import { UAParser } from 'ua-parser-js';
@@ -153,6 +153,35 @@ export class PlatformSettingsService {
     const oldSetting = await this.prisma.platformSettings.findUnique({
       where: { settingKey: key },
     });
+
+    if (key === PlatformSettingsService.KEYS.SYSTEM_CONFIG) {
+      const nextValue = (value && typeof value === 'object')
+        ? { ...(value as Record<string, unknown>) }
+        : {};
+      const prevLogistics = (oldSetting?.settingValue as Record<string, unknown> | undefined)?.logistics;
+      nextValue.logistics = this.logisticsConfig.preserveCountriesIfMissing(nextValue.logistics, prevLogistics);
+      value = nextValue;
+      await this.logisticsConfig.assertLogisticsUpdateAllowed(nextValue.logistics, prevLogistics);
+    }
+
+    if (
+      key === PlatformSettingsService.KEYS.HELP_VIDEOS_ENABLED ||
+      key === PlatformSettingsService.KEYS.CHAT_ATTACHMENTS_ENABLED ||
+      key === PlatformSettingsService.KEYS.ALLOW_CUSTOMER_ACCOUNT_DELETION ||
+      key === PlatformSettingsService.KEYS.ENABLE_PREFERENCES_STEP
+    ) {
+      const isBooleanLike =
+        typeof value === 'boolean' ||
+        value === 'true' ||
+        value === 'false' ||
+        value === 0 ||
+        value === 1 ||
+        (typeof value === 'object' && value !== null && 'value' in (value as object));
+      if (!isBooleanLike) {
+        throw new BadRequestException('Feature flag value must be boolean');
+      }
+      value = this.parseBoolSetting(value, false);
+    }
 
     const updated = await this.prisma.platformSettings.upsert({
       where: { settingKey: key },

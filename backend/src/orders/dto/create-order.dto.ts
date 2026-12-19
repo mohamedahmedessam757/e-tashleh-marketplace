@@ -56,6 +56,13 @@ export class CreateOrderDto {
     @IsOptional()
     shippingType?: string;
 
+    /** ISO destination country chosen once at order creation. */
+    @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
+    @IsString()
+    @IsOptional()
+    @IsIn(['SA', 'AE', 'BH', 'QA', 'KW', 'OM'])
+    destinationCountry?: string;
+
     // Vehicle Details (required)
     @IsString()
     @IsNotEmpty()

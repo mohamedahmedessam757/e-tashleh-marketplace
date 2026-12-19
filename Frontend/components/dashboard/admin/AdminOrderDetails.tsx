@@ -50,6 +50,7 @@ import { PartAssemblyCartTimer } from '../shared/PartAssemblyCartTimer';
 import { PartialShippingProgressCard } from '../shared/PartialShippingProgressCard';
 import { PartialDeliveryProgressCard } from '../shared/PartialDeliveryProgressCard';
 import { shippingClassShortLabel } from '../../../utils/shippingClass';
+import { shippingCountryLabel } from '../../../utils/shippingCountries';
 import { ShippingClassResolveModal, type ShippingMismatchItem } from './ShippingClassResolveModal';
 import { MultiItemCompletionBadge } from '../shared/MultiItemCompletionBadge';
 import { MerchantHandoverPendingBanner } from '../shared/MerchantHandoverPendingBanner';
@@ -1501,6 +1502,10 @@ export const AdminOrderDetails: React.FC<AdminOrderDetailsProps> = ({ orderId, o
                                             }
                                         </span>
                                     </div>
+                                    <div className="text-white/60 text-xs mt-1">
+                                        {isAr ? 'دولة التوصيل: ' : 'Delivery country: '}
+                                        <span className="text-gold-400 font-bold">{shippingCountryLabel(order.destinationCountry, isAr)}</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -1974,6 +1979,7 @@ export const AdminOrderDetails: React.FC<AdminOrderDetailsProps> = ({ orderId, o
                     isAr={isAr}
                     isMultiPart={(order.parts?.length ?? 0) > 1 || order.requestType === 'multiple'}
                     shippingType={order.shippingType}
+                    destinationCountry={order.destinationCountry}
                     onClose={() => setShippingResolveOfferId(null)}
                     onResolved={async () => {
                         await fetchOrder(String(order.id));

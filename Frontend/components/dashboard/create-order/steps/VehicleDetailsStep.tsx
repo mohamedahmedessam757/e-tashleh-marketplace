@@ -7,9 +7,20 @@ import { useCatalogStore } from '../../../../stores/useCatalogStore';
 import { GlassCard } from '../../../ui/GlassCard';
 import { SearchableSelect, type SearchableSelectOption } from '../../../ui/SearchableSelect';
 import { useEffect } from 'react';
+import { useAdminStore } from '../../../../stores/useAdminStore';
+import { useProfileStore } from '../../../../stores/useProfileStore';
+import {
+  defaultDestinationFromPhone,
+  enabledShippingCountries,
+  shippingCountryLabel,
+} from '../../../../utils/shippingCountries';
 
 export const VehicleDetailsStep: React.FC = () => {
-  const { vehicle, updateVehicle, showErrors } = useCreateOrderStore();
+  const { vehicle, updateVehicle, showErrors, destinationCountry, setDestinationCountry } = useCreateOrderStore();
+  const logistics = useAdminStore((s) => s.systemConfig.logistics);
+  const fetchPublicConfig = useAdminStore((s) => s.fetchPublicConfig);
+  const profilePhone = useProfileStore((s) => s.user?.phone);
+  const enabledCountries = enabledShippingCountries(logistics);
   const { makes, fetchCatalog, isLoading, subscribeToCatalog, unsubscribeFromCatalog } = useCatalogStore();
   const { t, language } = useLanguage();
   const isRTL = language === 'ar';
@@ -20,8 +31,19 @@ export const VehicleDetailsStep: React.FC = () => {
       fetchCatalog();
     }
     subscribeToCatalog();
+    void fetchPublicConfig();
     return () => unsubscribeFromCatalog();
   }, []);
+
+  useEffect(() => {
+    const preferred = defaultDestinationFromPhone(profilePhone);
+    const enabledCodes = enabledCountries.map((c) => String(c.code).toUpperCase());
+    if (enabledCodes.length === 0) return;
+    const current = String(destinationCountry || '').toUpperCase();
+    if (!current || !enabledCodes.includes(current)) {
+      setDestinationCountry(enabledCodes.includes(preferred) ? preferred : enabledCodes[0]);
+    }
+  }, [profilePhone, destinationCountry, enabledCountries, setDestinationCountry]);
 
   const selectedManufacturer = useMemo(() => {
     return makes.find(m => m.name === vehicle.make);
@@ -94,6 +116,25 @@ export const VehicleDetailsStep: React.FC = () => {
       <div className="text-center mb-8">
         <h2 className="text-2xl font-bold text-white mb-2">{t.dashboard.createOrder.steps.vehicle}</h2>
         <p className="text-white/60">{t.dashboard.createOrder.vehicleSubtitle || (isRTL ? "أدخل تفاصيل سيارتك للعثور على قطع الغيار المناسبة" : "Enter your vehicle details to find compatible parts")}</p>
+      </div>
+
+      <div className="space-y-2">
+        <label className="text-sm font-medium text-white/80">
+          {t.dashboard.createOrder.vehicle.destinationCountry} <span className="text-red-500">*</span>
+        </label>
+        <select
+          value={destinationCountry || ''}
+          onChange={(e) => setDestinationCountry(e.target.value)}
+          className="w-full bg-[#151310] border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-gold-500"
+        >
+          {!destinationCountry && <option value="">{isRTL ? 'اختر دولة التوصيل' : 'Choose delivery country'}</option>}
+          {enabledCountries.map((country) => (
+            <option key={country.code} value={String(country.code).toUpperCase()}>
+              {shippingCountryLabel(country.code, isRTL)}
+            </option>
+          ))}
+        </select>
+        <p className="text-xs text-white/40">{t.dashboard.createOrder.vehicle.destinationCountryHint}</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

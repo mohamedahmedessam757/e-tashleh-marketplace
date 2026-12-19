@@ -167,7 +167,17 @@ function AppContent() {
 
   useEffect(() => {
     void usePlatformSettingsStore.getState().fetchSettings();
-    return usePlatformSettingsStore.getState().subscribeToSettings();
+    const unsub = usePlatformSettingsStore.getState().subscribeToSettings();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void usePlatformSettingsStore.getState().fetchSettings();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      unsub();
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, []);
 
   // Handle Scrolling to Landing Section

@@ -375,6 +375,7 @@ export const OrderScalarFieldEnum = {
   warrantyPreferred: 'warrantyPreferred',
   requestType: 'requestType',
   shippingType: 'shippingType',
+  destinationCountry: 'destinationCountry',
   clientRequestId: 'clientRequestId',
   totalAmount: 'totalAmount',
   revealOffersAt: 'revealOffersAt',

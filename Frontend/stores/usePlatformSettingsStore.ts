@@ -39,7 +39,7 @@ export const usePlatformSettingsStore = create<PlatformSettingsState>((set) => (
     isAttachmentsEnabled: true,
     isAccountDeletionEnabled: true,
     isPreferencesStepEnabled: true,
-    isHelpVideosEnabled: true,
+    isHelpVideosEnabled: false,
     isLoading: true,
     setAttachmentsEnabled: (val) => set({ isAttachmentsEnabled: val }),
     setAccountDeletionEnabled: (val) => set({ isAccountDeletionEnabled: val }),
@@ -56,7 +56,7 @@ export const usePlatformSettingsStore = create<PlatformSettingsState>((set) => (
                 const attachVal = parseBool(data.CHAT_ATTACHMENTS_ENABLED, true);
                 const delVal = parseBool(data.ALLOW_CUSTOMER_ACCOUNT_DELETION, true);
                 const prefsVal = parseBool(data.ENABLE_PREFERENCES_STEP, true);
-                const helpVideosVal = parseBool(data.HELP_VIDEOS_ENABLED, true);
+                const helpVideosVal = parseBool(data.HELP_VIDEOS_ENABLED, false);
 
                 set({
                     isAttachmentsEnabled: attachVal,
@@ -99,7 +99,7 @@ export const usePlatformSettingsStore = create<PlatformSettingsState>((set) => (
                         } else if (setting_key === 'ENABLE_PREFERENCES_STEP') {
                             set({ isPreferencesStepEnabled: parseBool(setting_value, true) });
                         } else if (setting_key === 'HELP_VIDEOS_ENABLED') {
-                            set({ isHelpVideosEnabled: parseBool(setting_value, true) });
+                            set({ isHelpVideosEnabled: parseBool(setting_value, false) });
                         } else if (setting_key === 'system_config') {
                             void import('../stores/useAdminStore').then(({ useAdminStore }) => {
                                 useAdminStore.getState().fetchPublicConfig();

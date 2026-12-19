@@ -193,7 +193,10 @@ export const customer = {
         selectMake: 'اختر الشركة المصنعة',
         selectModel: 'اختر الموديل',
         selectYear: 'اختر السنة',
-        tooltip: 'يمكنك العثور على رقم الهيكل في استمارة السيارة أو على الزجاج الأمامي.'
+        tooltip: 'يمكنك العثور على رقم الهيكل في استمارة السيارة أو على الزجاج الأمامي.',
+        destinationCountry: 'دولة التوصيل',
+        destinationCountryHint: 'سعر الشحن يُحسب حسب دولة التوصيل، ويمكن أن تختلف عن دولة رقم التسجيل.',
+        destinationCountryDisabled: 'الشحن إلى هذه الدولة متوقف حالياً'
       },
       part: {
         name: 'اسم القطعة المطلوبة',
@@ -221,7 +224,8 @@ export const customer = {
         vehicleInfo: 'معلومات السيارة',
         partDetails: 'تفاصيل القطعة',
         confirm: 'تأكيد وإرسال الطلب',
-        sending: 'جاري إرسال الطلب…'
+        sending: 'جاري إرسال الطلب…',
+        destinationCountry: 'دولة التوصيل'
       },
       successAlert: 'طلب جديد في السوق',
       next: 'التالي',
@@ -1293,7 +1297,10 @@ export const customer = {
         selectMake: 'Select Make',
         selectModel: 'Select Model',
         selectYear: 'Select Year',
-        tooltip: 'You can find the VIN on your registration card or dashboard.'
+        tooltip: 'You can find the VIN on your registration card or dashboard.',
+        destinationCountry: 'Delivery country',
+        destinationCountryHint: 'Shipping is priced by the delivery country, which can differ from the registration phone country.',
+        destinationCountryDisabled: 'Shipping to this country is currently disabled'
       },
       part: {
         name: 'Part Name',
@@ -1321,7 +1328,8 @@ export const customer = {
         vehicleInfo: 'Vehicle Information',
         partDetails: 'Part Details',
         confirm: 'Confirm & Submit Order',
-        sending: 'Sending order…'
+        sending: 'Sending order…',
+        destinationCountry: 'Delivery country'
       },
       successAlert: 'New Market Request',
       next: 'Next',

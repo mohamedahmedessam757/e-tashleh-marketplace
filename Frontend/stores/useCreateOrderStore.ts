@@ -192,6 +192,7 @@ export interface OrderState {
   // Phase 2: Parts
   requestType: 'single' | 'multiple';
   shippingType: 'separate' | 'combined';
+  destinationCountry: string;
   parts: PartItem[];
 
   // Phase 3 & 4
@@ -217,6 +218,7 @@ export interface OrderState {
   // Part Actions
   setRequestType: (type: 'single' | 'multiple') => void;
   setShippingType: (type: 'separate' | 'combined') => void;
+  setDestinationCountry: (code: string) => void;
   addPart: () => void;
   removePart: (id: string) => void;
   updatePart: (id: string, field: keyof PartItem, value: any) => void;
@@ -283,6 +285,7 @@ export const useCreateOrderStore = create<OrderState>((set, get) => ({
 
   requestType: 'single',
   shippingType: 'separate',
+  destinationCountry: '',
   parts: [getInitialPart()],
 
   preferences: {
@@ -340,6 +343,8 @@ export const useCreateOrderStore = create<OrderState>((set, get) => ({
   }),
 
   setShippingType: (type) => set({ shippingType: type }),
+
+  setDestinationCountry: (code) => set({ destinationCountry: String(code || '').toUpperCase() }),
 
   addPart: () => set((state) => {
     if (state.parts.length >= MAX_PARTS_PER_ORDER) {
@@ -524,6 +529,7 @@ export const useCreateOrderStore = create<OrderState>((set, get) => ({
       vinImageUploadedUrl: null,
       requestType: 'single',
       shippingType: 'separate',
+      destinationCountry: '',
       parts: [getInitialPart()],
       preferences: { condition: null },
       reorderFromOrderId: null,
@@ -553,6 +559,7 @@ export const useCreateOrderStore = create<OrderState>((set, get) => ({
       vinImageUploadedUrl: null,
       requestType: 'single',
       shippingType: 'separate',
+      destinationCountry: '',
       parts: [getInitialPart()],
       preferences: { condition: null },
       reorderFromOrderId: null,
@@ -610,6 +617,7 @@ export const useCreateOrderStore = create<OrderState>((set, get) => ({
       shippingType:
         payload.shippingType ||
         (requestType === 'multiple' ? 'combined' : 'separate'),
+      destinationCountry: get().destinationCountry || 'SA',
       parts: prefillParts,
       preferences: {
         condition:
@@ -782,6 +790,7 @@ export const useCreateOrderStore = create<OrderState>((set, get) => ({
 
           requestType: state.requestType,
           shippingType: state.shippingType,
+          destinationCountry: state.destinationCountry || 'SA',
           parts: processedParts,
 
           // Legacy Support (First part details)

@@ -78,6 +78,7 @@ export const CreateOrderWizard: React.FC<CreateOrderWizardProps> = ({ onComplete
     vehicle,
     parts,
     preferences,
+    destinationCountry,
     setShowErrors,
     requestType,
     ensurePartsUploaded,
@@ -183,7 +184,14 @@ export const CreateOrderWizard: React.FC<CreateOrderWizardProps> = ({ onComplete
       raiseRuleAlert(message, { addNotification, setRuleAlertMessage });
 
     if (step === 1) {
-      if (!vehicle.make || !vehicle.model || !vehicle.year || !vehicle.vin?.trim()) {
+      if (!destinationCountry) {
+        notify(
+          language === 'ar'
+            ? 'يرجى اختيار دولة التوصيل'
+            : 'Please choose the delivery country',
+        );
+        hasError = true;
+      } else if (!vehicle.make || !vehicle.model || !vehicle.year || !vehicle.vin?.trim()) {
         notify(
           language === 'ar'
             ? 'يرجى تعبئة جميع بيانات المركبة الإلزامية بما فيها رقم الهيكل (VIN)'

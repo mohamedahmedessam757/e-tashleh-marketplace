@@ -4,6 +4,7 @@ import { useLanguage } from '../../../contexts/LanguageContext';
 import { useOrderStore } from '../../../stores/useOrderStore';
 import { getOfferModificationMetrics, getMonthlyOfferDeletionMetrics, isActiveMerchantOffer } from '../../../utils/merchantOffers';
 import { shippingClassShortLabel } from '../../../utils/shippingClass';
+import { shippingCountryLabel } from '../../../utils/shippingCountries';
 import { useOrderById } from '../../../hooks/useOrderById';
 import { useOrderRealtimeSync } from '../../../hooks/useOrderRealtimeSync';
 import { useEnforceExpiredOrderSla } from '../../../hooks/useEnforceExpiredOrderSla';
@@ -1695,6 +1696,10 @@ export const MarketplaceOfferDetails: React.FC<MarketplaceOfferDetailsProps> = (
                                                 ? (isAr ? '(عدة قطع) كل طلب فى شحنه لوحده' : '(Multiple) Separate')
                                                 : (isAr ? '(قطعة واحدة) شحن كل قطعة لوحدها' : '(Single) Separate')
                                             )}
+                                    </p>
+                                    <p className="text-xs text-gold-400 mt-1">
+                                        {isAr ? 'دولة التوصيل: ' : 'Delivery country: '}
+                                        {shippingCountryLabel(order.destinationCountry, isAr)}
                                     </p>
                                 </div>
                             </div>
@@ -3867,6 +3872,7 @@ export const MarketplaceOfferDetails: React.FC<MarketplaceOfferDetailsProps> = (
                               date: order.date,
                               createdAt: order.createdAt,
                               offers: order.offers,
+                              destinationCountry: order.destinationCountry,
                           }
                         : null
                 }

@@ -23,6 +23,7 @@ export const PlatformVideoHelp: React.FC<{ videoKey: PlatformVideoKey }> = ({ vi
     const { language } = useLanguage();
     const isAr = language === 'ar';
     const enabled = usePlatformSettingsStore((s) => s.isHelpVideosEnabled);
+    const settingsLoading = usePlatformSettingsStore((s) => s.isLoading);
     const video = PLATFORM_VIDEOS[videoKey];
     const caption = isAr ? video.captionAr : video.captionEn;
     const [open, setOpen] = useState(false);
@@ -74,7 +75,7 @@ export const PlatformVideoHelp: React.FC<{ videoKey: PlatformVideoKey }> = ({ vi
 
     const Icon = ICONS[video.icon];
 
-    if (!enabled) return null;
+    if (settingsLoading || !enabled) return null;
 
     return (
         <>

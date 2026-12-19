@@ -70,7 +70,7 @@ export class AppController {
         const [branding, orderDurations, logistics, statusSetting, configRow, preferencesEnabled] = await Promise.all([
             this.platformBranding.getConfig(),
             this.orderDurationConfig.getConfig(),
-            this.logisticsConfig.getConfig(),
+            this.logisticsConfig.getRootConfig(),
             this.prisma.platformSettings.findUnique({ where: { settingKey: 'system_status' } }),
             this.prisma.platformSettings.findUnique({ where: { settingKey: 'system_config' } }),
             this.platformSettings.isPreferencesStepEnabled(),

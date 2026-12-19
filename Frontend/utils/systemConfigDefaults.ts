@@ -1,5 +1,6 @@
 import type { EarnIncomeConfig } from '../types/earnIncome';
 import type { SystemConfig } from '../stores/useAdminStore';
+import { persistLogisticsCountries } from './shippingCountries';
 import { guestLanding } from '../data/locales/guest-landing';
 import { common } from '../data/locales/common';
 import {
@@ -268,5 +269,13 @@ export function mergeSystemConfig(api: Partial<SystemConfig> | null | undefined)
     return out;
   };
 
-  return merge(defaults as unknown as Record<string, unknown>, api as unknown as Record<string, unknown>) as unknown as SystemConfig;
+  const merged = merge(defaults as unknown as Record<string, unknown>, api as unknown as Record<string, unknown>) as unknown as SystemConfig;
+  const apiCountries = api?.logistics && Array.isArray((api.logistics as { countries?: unknown }).countries)
+    ? (api.logistics as { countries: unknown[] }).countries
+    : [];
+  merged.logistics = persistLogisticsCountries({
+    ...merged.logistics,
+    countries: apiCountries.length > 0 ? (apiCountries as SystemConfig['logistics']['countries']) : [],
+  }) as SystemConfig['logistics'];
+  return merged;
 }

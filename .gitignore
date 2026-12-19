@@ -1,4 +1,6 @@
 # Environment secrets — never commit
+env files/
+tools/
 **/.env
 **/.env.local
 **/.env.*.local

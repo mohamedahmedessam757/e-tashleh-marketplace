@@ -97,6 +97,7 @@ interface CheckoutState {
     options?: { defaultStep?: number; forceReset?: boolean; freshSession?: boolean },
   ) => void;
   hydrateShippingFromOrder: (order: {
+    destinationCountry?: string;
     shippingAddresses?: Array<{
       orderPartId?: string | null;
       fullName?: string;
@@ -257,15 +258,31 @@ export const useCheckoutStore = create<CheckoutState>((set, get) => ({
   },
 
   hydrateShippingFromOrder: (order) => {
+    const lockedCountry = String(order.destinationCountry || 'SA').toUpperCase();
     const addrs = order.shippingAddresses;
-    if (!addrs?.length) return;
-    if (hasMeaningfulAddress(get().address)) return;
+    if (!addrs?.length) {
+      set((state) => ({
+        address: { ...state.address, country: lockedCountry },
+      }));
+      get().persistCheckoutSession();
+      return;
+    }
+    if (hasMeaningfulAddress(get().address)) {
+      set((state) => ({
+        address: { ...state.address, country: lockedCountry },
+        partAddresses: Object.fromEntries(
+          Object.entries(state.partAddresses).map(([id, addr]) => [id, { ...addr, country: lockedCountry }]),
+        ),
+      }));
+      get().persistCheckoutSession();
+      return;
+    }
 
     const toAddress = (a: (typeof addrs)[0]): Address => ({
       fullName: a.fullName || '',
       phone: a.phone || '',
       email: a.email || '',
-      country: a.country || '',
+      country: lockedCountry,
       city: a.city || '',
       details: a.details || '',
     });
@@ -327,12 +344,16 @@ export const useCheckoutStore = create<CheckoutState>((set, get) => ({
       const payloadAddresses: any[] = [];
       const partKeys = Object.keys(partAddresses);
 
+      const order = (await import('./useOrderStore')).useOrderStore.getState().orders.find(
+        (item) => String(item.id) === String(orderId),
+      );
+      const lockedCountry = String(order?.destinationCountry || address.country || 'SA').toUpperCase();
       if (partKeys.length > 0) {
         partKeys.forEach(partId => {
-          payloadAddresses.push({ ...partAddresses[partId], orderPartId: partId });
+          payloadAddresses.push({ ...partAddresses[partId], country: lockedCountry, orderPartId: partId });
         });
       } else {
-        payloadAddresses.push({ ...address, orderPartId: null });
+        payloadAddresses.push({ ...address, country: lockedCountry, orderPartId: null });
       }
 
       await client.patch(`/orders/${orderId}/checkout-data`, { addresses: payloadAddresses });
