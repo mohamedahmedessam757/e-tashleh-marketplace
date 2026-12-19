@@ -14,6 +14,7 @@ import {
 } from './offer-action-policy.util';
 import { OfferBiddingRestrictionService } from './offer-bidding-restriction.service';
 import { LogisticsConfigService } from '../common/logistics-config.service';
+import { offerShippingInputsChanged } from './offer-shipping-update.util';
 import { ViolationsService } from '../violations/violations.service';
 import { canSubmitOffers, denyReasonForOfferGate } from '../stores/store-activation.policy';
 import {
@@ -507,10 +508,9 @@ export class OffersService {
         if (updateDto.offerImage !== undefined) data.offerImage = updateDto.offerImage;
         if (updateDto.cylinders !== undefined) data.cylinders = updateDto.cylinders;
 
-        const shippingFieldsChanged =
-            updateDto.partType !== undefined ||
-            updateDto.weightKg !== undefined ||
-            updateDto.cylinders !== undefined;
+        // The offer form resends shipping fields on every edit. Reprice only when those values actually change,
+        // so a note or price edit keeps the shipping cost stored when the offer was submitted.
+        const shippingFieldsChanged = offerShippingInputsChanged(updateDto, existing);
         if (shippingFieldsChanged) {
             const logistics = await this.logisticsConfig.getConfig(existing.order?.destinationCountry);
             this.logisticsConfig.assertEngineCylindersPriced({

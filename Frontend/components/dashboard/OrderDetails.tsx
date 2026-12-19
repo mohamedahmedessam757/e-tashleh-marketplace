@@ -766,6 +766,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderId, onBack, onN
                 order.shippingType === 'separate' || order.shippingType === 'combined'
                     ? order.shippingType
                     : 'combined',
+            destinationCountry: order.destinationCountry || 'SA',
             parts: selectedParts.map((p) => ({
                 name: p.name,
                 description: p.description || '',

@@ -23,6 +23,7 @@ export interface CreateOrderPrefillPayload {
   parts?: CreateOrderPrefillPart[];
   conditionPref?: 'new' | 'used' | null;
   shippingType?: 'separate' | 'combined';
+  destinationCountry?: string;
 }
 
 function isHttpUrl(value: unknown): value is string {
@@ -97,6 +98,10 @@ function parseCreateOrderPrefill(raw: unknown): CreateOrderPrefillPayload | null
     parts,
     conditionPref,
     shippingType,
+    destinationCountry:
+      typeof parsed.destinationCountry === 'string' && parsed.destinationCountry.trim()
+        ? parsed.destinationCountry.trim().toUpperCase()
+        : undefined,
   };
 }
 
@@ -617,7 +622,7 @@ export const useCreateOrderStore = create<OrderState>((set, get) => ({
       shippingType:
         payload.shippingType ||
         (requestType === 'multiple' ? 'combined' : 'separate'),
-      destinationCountry: get().destinationCountry || 'SA',
+      destinationCountry: String(payload.destinationCountry || get().destinationCountry || '').trim().toUpperCase(),
       parts: prefillParts,
       preferences: {
         condition:

@@ -71,9 +71,9 @@ export class PlatformSettingsService {
   async isHelpVideosEnabled(): Promise<boolean> {
     try {
       const setting = await this.getSetting(PlatformSettingsService.KEYS.HELP_VIDEOS_ENABLED);
-      return this.parseBoolSetting(setting, true);
+      return this.parseBoolSetting(setting, false);
     } catch {
-      return true;
+      return false;
     }
   }
 
