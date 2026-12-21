@@ -23,32 +23,33 @@ export const HomeCarRepairCta: React.FC<HomeCarRepairCtaProps> = ({ onClick }) =
     <button
       type="button"
       onClick={onClick}
-      className="stagger-item car-repair-banner w-full overflow-hidden rounded-[1.35rem] sm:rounded-[1.75rem] md:rounded-[2.15rem] px-3 sm:px-5 md:px-8 flex items-center gap-2 sm:gap-4 md:gap-6 text-center transition-transform duration-300 hover:scale-[1.01] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0C36A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1A1814]"
+      className="stagger-item md:order-4 w-full h-full min-h-[64px] md:min-h-[76px] lg:min-h-[92px] rounded-xl p-3 md:p-4 lg:px-6 flex items-center justify-between gap-2 text-start transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0C36A]"
       style={{
-        animationDelay: '0.32s',
-        aspectRatio: '1038 / 381',
+        animationDelay: '0.4s',
         background: 'linear-gradient(135deg, #5c4e34 0%, #4c422c 46%, #3d3526 100%)',
         border: '1px solid rgba(196, 169, 92, 0.38)',
-        boxShadow: '0 12px 32px rgba(0, 0, 0, 0.32)',
+        boxShadow: '0 4px 20px rgba(156, 138, 90, 0.2)',
       }}
     >
-      <img
-        src="/landing/car-repair-320.webp"
-        srcSet="/landing/car-repair-320.webp 320w, /landing/car-repair-640.webp 640w, /landing/car-repair-960.webp 960w"
-        sizes="(max-width: 640px) 28vw, 280px"
-        alt={cms.imageAlt}
-        width={280}
-        height={280}
-        loading="lazy"
-        decoding="async"
-        className="h-[78%] w-auto max-w-[30%] object-contain shrink-0"
-      />
-      <span className="flex-1 flex flex-col items-center justify-center min-w-0 px-1">
-        <span className="car-repair-line1 font-bold text-white leading-[1.05]">{cms.buttonLine1}</span>
-        <span className="car-repair-line2 font-bold text-white leading-[1.15] mt-[0.12em]">{cms.buttonLine2}</span>
-        <span className="car-repair-line3 font-bold leading-[1.15] mt-[0.18em]" style={{ color: '#E0B463' }}>{cms.buttonLine3}</span>
+      <span className="flex items-center gap-2 md:gap-3 min-w-0">
+        <img
+          src="/landing/car-repair-160.webp"
+          srcSet="/landing/car-repair-160.webp 160w, /landing/car-repair-320.webp 320w"
+          sizes="64px"
+          alt={cms.imageAlt}
+          width={64}
+          height={64}
+          loading="lazy"
+          decoding="async"
+          className="h-9 w-9 md:h-12 md:w-12 lg:h-14 lg:w-14 object-contain shrink-0"
+        />
+        <span className="flex flex-col items-start min-w-0">
+          <span className="text-sm md:text-lg lg:text-xl font-bold text-white leading-tight">{cms.buttonLine1}</span>
+          <span className="text-[11px] md:text-xs lg:text-sm font-bold text-white leading-none mt-0.5">{cms.buttonLine2}</span>
+          <span className="text-[11px] md:text-xs lg:text-sm font-bold leading-none mt-0.5" style={{ color: '#E0B463' }}>{cms.buttonLine3}</span>
+        </span>
       </span>
-      <Arrow className="text-[#E0B463] shrink-0 w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10" strokeWidth={2.25} aria-hidden="true" />
+      <Arrow className="text-[#E0B463] shrink-0" size={18} strokeWidth={2.25} aria-hidden="true" />
     </button>
   );
 };
