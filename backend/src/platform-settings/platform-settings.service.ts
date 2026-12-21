@@ -160,6 +160,14 @@ export class PlatformSettingsService {
         : {};
       const prevLogistics = (oldSetting?.settingValue as Record<string, unknown> | undefined)?.logistics;
       nextValue.logistics = this.logisticsConfig.preserveCountriesIfMissing(nextValue.logistics, prevLogistics);
+      const general = nextValue.general;
+      if (general && typeof general === 'object') {
+        const generalRecord = { ...(general as Record<string, unknown>) };
+        if (generalRecord.carRepair !== undefined) {
+          generalRecord.carRepair = this.platformBranding.sanitizeCarRepair(generalRecord.carRepair);
+        }
+        nextValue.general = generalRecord;
+      }
       value = nextValue;
       await this.logisticsConfig.assertLogisticsUpdateAllowed(nextValue.logistics, prevLogistics);
     }

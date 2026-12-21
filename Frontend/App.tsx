@@ -65,6 +65,9 @@ const DashboardShell = lazy(() => import('./routes/DashboardShell'));
 const EarnIncomeLanding = lazy(() =>
   import('./components/EarnIncomeLanding').then((m) => ({ default: m.EarnIncomeLanding })),
 );
+const CarRepairLanding = lazy(() =>
+  import('./components/CarRepairLanding').then((m) => ({ default: m.CarRepairLanding })),
+);
 const BusinessLicensePage = lazy(() =>
   import('./components/legal/BusinessLicensePage').then((m) => ({ default: m.BusinessLicensePage })),
 );
@@ -133,6 +136,7 @@ type ViewState =
   | 'how-we-work'
   | 'how-we-work-tutorial'
   | 'earn-income'
+  | 'car-repair'
   | 'faq'
   | 'about'
   | 'verify-link'
@@ -882,6 +886,7 @@ function AppContent() {
                 onNavigateToLegal={handleNavigateToLegal}
                 onNavigateToLandingSection={handleNavigateToLandingSection}
                 onEarnIncomeClick={() => handleNavigate('earn-income')}
+                onCarRepairClick={() => handleNavigate('car-repair')}
                 onNavigateToLicense={handleNavigateToLicense}
               />
             ) : currentView === 'faq' ? (
@@ -916,6 +921,10 @@ function AppContent() {
                   onBack={() => handleNavigate('role-selection')}
                   onStart={() => handleNavigate('role-selection')}
                 />
+              </Suspense>
+            ) : currentView === 'car-repair' ? (
+              <Suspense fallback={routeFallback}>
+                <CarRepairLanding onBack={() => handleNavigate('role-selection')} />
               </Suspense>
             ) : currentView === 'wholesale' ? (
               <Suspense fallback={routeFallback}>

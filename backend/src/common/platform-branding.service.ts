@@ -91,6 +91,51 @@ export interface EarnIncomeConfig {
   };
 }
 
+export interface CarRepairConfig {
+  enabled: boolean;
+  buttonLine1Ar: string;
+  buttonLine1En: string;
+  buttonLine2Ar: string;
+  buttonLine2En: string;
+  buttonLine3Ar: string;
+  buttonLine3En: string;
+  imageAltAr: string;
+  imageAltEn: string;
+  heroTitleAr: string;
+  heroTitleEn: string;
+  heroLeadAr: string;
+  heroLeadEn: string;
+  question1Ar: string;
+  question1En: string;
+  question2Ar: string;
+  question2En: string;
+  introAr: string;
+  introEn: string;
+  offersTitleAr: string;
+  offersTitleEn: string;
+  offersAr: string[];
+  offersEn: string[];
+  whyTitleAr: string;
+  whyTitleEn: string;
+  whyLeadAr: string;
+  whyLeadEn: string;
+  whyBodyAr: string;
+  whyBodyEn: string;
+  conditionsTitleAr: string;
+  conditionsTitleEn: string;
+  conditionsAr: string[];
+  conditionsEn: string[];
+  startTitleAr: string;
+  startTitleEn: string;
+  startAr: string[];
+  startEn: string[];
+  whatsappLabelAr: string;
+  whatsappLabelEn: string;
+  whatsappNumber: string;
+  unavailableAr: string;
+  unavailableEn: string;
+}
+
 export interface PlatformBrandingConfig {
   platformName: string;
   logoUrl?: string;
@@ -100,6 +145,7 @@ export interface PlatformBrandingConfig {
   supportPhone: string;
   contacts: PlatformContacts;
   earnIncome: EarnIncomeConfig;
+  carRepair: CarRepairConfig;
 }
 
 const DEFAULT_CONTACTS: PlatformContacts = {
@@ -184,12 +230,96 @@ const DEFAULT_EARN_INCOME: EarnIncomeConfig = {
   },
 };
 
+const DEFAULT_CAR_REPAIR: CarRepairConfig = {
+  enabled: true,
+  buttonLine1Ar: 'أرسل سيارتك',
+  buttonLine1En: 'Send your car',
+  buttonLine2Ar: 'للإصلاح والتجديد',
+  buttonLine2En: 'For repair and renewal',
+  buttonLine3Ar: 'في الإمارات',
+  buttonLine3En: 'In the UAE',
+  imageAltAr: 'سيارة قيد الإصلاح والتجديد',
+  imageAltEn: 'Car being repaired and renewed',
+  heroTitleAr: 'ارسل لنا سيارتك للإصلاح والتجديد  في الإمارات',
+  heroTitleEn: 'Send us your car for repair and renewal in the UAE',
+  heroLeadAr: 'سيارتك تستحق الأفضل، ونحن نتولى المهمة من السعودية إلى الإمارات وحتى عودتها إليك.',
+  heroLeadEn: 'Your car deserves the best, and we take on the task from Saudi Arabia to the UAE and until it returns to you.',
+  question1Ar: 'هل لديك سيارة تعرضت لحادث كبير؟',
+  question1En: 'Do you have a car that was involved in a major accident?',
+  question2Ar: 'هل ترغب في تجديد سيارتك وتحويل شكلها إلى موديل أحدث؟',
+  question2En: 'Would you like to renew your car and change its look to a newer model?',
+  introAr: 'نقدم لك خدمة متكاملة تشمل نقل سيارتك من السعودية إلى الإمارات، وتوفير قطع الغيار، وتنفيذ الإصلاح أو التحديث، ثم إعادتها إليك بعد الانتهاء.',
+  introEn: 'We offer you a complete service that includes transporting your car from Saudi Arabia to the UAE, providing spare parts, carrying out the repair or upgrade, then returning it to you after completion.',
+  offersTitleAr: 'ماذا نقدم لك؟',
+  offersTitleEn: 'What do we offer you?',
+  offersAr: [
+    'إصلاح السيارات المتضررة من الحوادث.',
+    'تجديد الشكل الخارجي للسيارة إلى موديلات أحدث.',
+    'توفير قطع الغيار المناسبة.',
+    'تنفيذ أعمال الإصلاح والتركيب والتعديل.',
+    'توثيق مراحل العمل بالصور والفيديو.',
+    'توثيق القطع التي تم استبدالها.',
+    'إعادة القطع القديمة مع السيارة في شنطة السيارة وفق الاتفاق.',
+    'متابعة عملية النقل من السعودية إلى الإمارات والعودة.',
+  ],
+  offersEn: [
+    'Repairing cars damaged in accidents.',
+    'Renewing the exterior appearance of the car to newer models.',
+    'Providing the suitable spare parts.',
+    'Carrying out repair, installation, and modification work.',
+    'Documenting the work stages with photos and video.',
+    'Documenting the parts that were replaced.',
+    'Returning the old parts with the car in the car trunk according to the agreement.',
+    'Following up the transport process from Saudi Arabia to the UAE and back.',
+  ],
+  whyTitleAr: 'لماذا تختار خدمتنا؟',
+  whyTitleEn: 'Why choose our service?',
+  whyLeadAr: 'وفّر على نفسك عناء شراء وشحن قطع الغيار!',
+  whyLeadEn: 'Save yourself the hassle of buying and shipping spare parts!',
+  whyBodyAr: 'بدلاً من شراء القطع من الإمارات وإرسالها إلى السعودية وتحمل تكاليف الشحن والرسوم الجمركية وضريبة الاستيراد وإجراءات التخليص، أرسل سيارتك إلينا في الإمارات، ونحن نتولى توفير قطع الغيار الأصلية المناسبة، وتنفيذ أعمال الإصلاح والتجديد، وإدارة إجراءات النقل والتوثيق، حتى نعيد سيارتك إليك بعد اكتمال العمل',
+  whyBodyEn: 'Instead of buying the parts from the UAE and sending them to Saudi Arabia and bearing shipping costs, customs duties, import tax, and clearance procedures, send your car to us in the UAE, and we take care of providing the suitable original spare parts, carrying out the repair and renewal work, and managing the transport and documentation procedures, until we return your car to you after the work is complete',
+  conditionsTitleAr: 'شروط استقبال الطلب',
+  conditionsTitleEn: 'Conditions for accepting the request',
+  conditionsAr: [
+    'أن تكون استمارة السيارة سارية المفعول.',
+    'عدم وجود مخالفات مرورية تعيق إجراءات التفويض أو السفر.',
+    'إمكانية إصدار التفويض اللازم لنقل السيارة.',
+    'قبول الطلب بعد مراجعة بيانات السيارة وحالتها.',
+  ],
+  conditionsEn: [
+    'The vehicle registration must be valid.',
+    'There must be no traffic violations that hinder authorization or travel procedures.',
+    'It must be possible to issue the authorization needed to transport the car.',
+    'The request is accepted after reviewing the car data and condition.',
+  ],
+  startTitleAr: 'كيف تبدأ معنا؟',
+  startTitleEn: 'How do you start with us?',
+  startAr: [
+    'أرسل بيانات سيارتك وصورها.',
+    'وضح نوع الإصلاح أو التعديل المطلوب.',
+    'أرسل بيانات التواصل وحالة الاستمارة والمخالفات.',
+    'سيتواصل معك فريقنا لمناقشة الطلب والخطوات والتكاليف.',
+  ],
+  startEn: [
+    'Send your car details and photos.',
+    'Specify the type of repair or modification required.',
+    'Send contact details and the status of the registration and violations.',
+    'Our team will contact you to discuss the request, the steps, and the costs.',
+  ],
+  whatsappLabelAr: 'للتواصل عبر واتساب',
+  whatsappLabelEn: 'To contact via WhatsApp',
+  whatsappNumber: '+971525700525',
+  unavailableAr: 'صفحة إرسال السيارة للإصلاح والتجديد غير متاحة حالياً',
+  unavailableEn: 'The car repair and renewal page is currently unavailable',
+};
+
 const DEFAULTS: PlatformBrandingConfig = {
   platformName: 'e-tashleh',
   contactEmail: 'shop@e-tashleh.shop',
   supportPhone: '0525700525',
   contacts: DEFAULT_CONTACTS,
   earnIncome: DEFAULT_EARN_INCOME,
+  carRepair: DEFAULT_CAR_REPAIR,
 };
 
 @Injectable()
@@ -233,7 +363,13 @@ export class PlatformBrandingService {
       supportPhone: config.supportPhone,
       contacts: config.contacts,
       earnIncome: config.earnIncome,
+      carRepair: config.carRepair,
     };
+  }
+
+  sanitizeCarRepair(raw: unknown): CarRepairConfig {
+    const src = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+    return this.mergeCarRepair(src);
   }
 
   private str(v: unknown, fallback: string): string {
@@ -340,9 +476,79 @@ export class PlatformBrandingService {
     };
   }
 
+  private clip(value: unknown, fallback: string, max: number): string {
+    const text = value !== undefined && value !== null ? String(value).trim() : '';
+    if (!text) return fallback;
+    return text.slice(0, max);
+  }
+
+  private clipList(value: unknown, fallback: string[]): string[] {
+    if (!Array.isArray(value)) return [...fallback];
+    return value
+      .slice(0, 20)
+      .map((item) => String(item ?? '').trim().slice(0, 500))
+      .filter(Boolean);
+  }
+
+  private safeWhatsapp(value: unknown): string {
+    const raw = value !== undefined && value !== null ? String(value) : '';
+    const digits = raw.replace(/\D/g, '');
+    if (digits.length < 8 || digits.length > 15) return DEFAULT_CAR_REPAIR.whatsappNumber;
+    return `+${digits}`;
+  }
+
+  private mergeCarRepair(raw: Record<string, unknown>): CarRepairConfig {
+    const d = DEFAULT_CAR_REPAIR;
+    return {
+      enabled: raw.enabled !== false,
+      buttonLine1Ar: this.clip(raw.buttonLine1Ar, d.buttonLine1Ar, 300),
+      buttonLine1En: this.clip(raw.buttonLine1En, d.buttonLine1En, 300),
+      buttonLine2Ar: this.clip(raw.buttonLine2Ar, d.buttonLine2Ar, 300),
+      buttonLine2En: this.clip(raw.buttonLine2En, d.buttonLine2En, 300),
+      buttonLine3Ar: this.clip(raw.buttonLine3Ar, d.buttonLine3Ar, 300),
+      buttonLine3En: this.clip(raw.buttonLine3En, d.buttonLine3En, 300),
+      imageAltAr: this.clip(raw.imageAltAr, d.imageAltAr, 300),
+      imageAltEn: this.clip(raw.imageAltEn, d.imageAltEn, 300),
+      heroTitleAr: this.clip(raw.heroTitleAr, d.heroTitleAr, 300),
+      heroTitleEn: this.clip(raw.heroTitleEn, d.heroTitleEn, 300),
+      heroLeadAr: this.clip(raw.heroLeadAr, d.heroLeadAr, 2500),
+      heroLeadEn: this.clip(raw.heroLeadEn, d.heroLeadEn, 2500),
+      question1Ar: this.clip(raw.question1Ar, d.question1Ar, 300),
+      question1En: this.clip(raw.question1En, d.question1En, 300),
+      question2Ar: this.clip(raw.question2Ar, d.question2Ar, 300),
+      question2En: this.clip(raw.question2En, d.question2En, 300),
+      introAr: this.clip(raw.introAr, d.introAr, 2500),
+      introEn: this.clip(raw.introEn, d.introEn, 2500),
+      offersTitleAr: this.clip(raw.offersTitleAr, d.offersTitleAr, 300),
+      offersTitleEn: this.clip(raw.offersTitleEn, d.offersTitleEn, 300),
+      offersAr: this.clipList(raw.offersAr, d.offersAr),
+      offersEn: this.clipList(raw.offersEn, d.offersEn),
+      whyTitleAr: this.clip(raw.whyTitleAr, d.whyTitleAr, 300),
+      whyTitleEn: this.clip(raw.whyTitleEn, d.whyTitleEn, 300),
+      whyLeadAr: this.clip(raw.whyLeadAr, d.whyLeadAr, 2500),
+      whyLeadEn: this.clip(raw.whyLeadEn, d.whyLeadEn, 2500),
+      whyBodyAr: this.clip(raw.whyBodyAr, d.whyBodyAr, 2500),
+      whyBodyEn: this.clip(raw.whyBodyEn, d.whyBodyEn, 2500),
+      conditionsTitleAr: this.clip(raw.conditionsTitleAr, d.conditionsTitleAr, 300),
+      conditionsTitleEn: this.clip(raw.conditionsTitleEn, d.conditionsTitleEn, 300),
+      conditionsAr: this.clipList(raw.conditionsAr, d.conditionsAr),
+      conditionsEn: this.clipList(raw.conditionsEn, d.conditionsEn),
+      startTitleAr: this.clip(raw.startTitleAr, d.startTitleAr, 300),
+      startTitleEn: this.clip(raw.startTitleEn, d.startTitleEn, 300),
+      startAr: this.clipList(raw.startAr, d.startAr),
+      startEn: this.clipList(raw.startEn, d.startEn),
+      whatsappLabelAr: this.clip(raw.whatsappLabelAr, d.whatsappLabelAr, 300),
+      whatsappLabelEn: this.clip(raw.whatsappLabelEn, d.whatsappLabelEn, 300),
+      whatsappNumber: this.safeWhatsapp(raw.whatsappNumber),
+      unavailableAr: this.clip(raw.unavailableAr, d.unavailableAr, 300),
+      unavailableEn: this.clip(raw.unavailableEn, d.unavailableEn, 300),
+    };
+  }
+
   private merge(general: Record<string, unknown>): PlatformBrandingConfig {
     const contactsRaw = (general.contacts ?? {}) as Partial<PlatformContacts>;
     const earnRaw = (general.earnIncome ?? {}) as Record<string, unknown>;
+    const carRaw = (general.carRepair ?? {}) as Record<string, unknown>;
 
     return {
       platformName: String(general.platformName ?? DEFAULTS.platformName),
@@ -358,6 +564,7 @@ export class PlatformBrandingService {
         company: String(contactsRaw.company ?? DEFAULT_CONTACTS.company),
       },
       earnIncome: this.mergeEarnIncome(earnRaw),
+      carRepair: this.mergeCarRepair(carRaw),
     };
   }
 }

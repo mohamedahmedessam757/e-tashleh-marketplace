@@ -103,6 +103,7 @@ export const admin = {
     settingsTabs: {
       general: 'عام',
       earnIncome: 'اكسب دخل معنا',
+      carRepair: 'إصلاح السيارة',
       company: 'الشركة',
       orders: 'الطلبات',
       financial: 'المالية',
@@ -1876,6 +1877,7 @@ export const admin = {
     settingsTabs: {
       general: 'General',
       earnIncome: 'Earn Income',
+      carRepair: 'Car Repair',
       company: 'Company',
       orders: 'Orders',
       financial: 'Financial',

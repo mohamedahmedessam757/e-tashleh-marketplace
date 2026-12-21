@@ -1,9 +1,8 @@
 import React from 'react';
-import { IconUser, IconStore, IconShoppingCart, IconTrendingUp, IconArrowLeft, IconArrowRight } from '../ui/RoleIcons';
+import { IconStore, IconShoppingCart, IconTrendingUp, IconArrowLeft, IconArrowRight } from '../ui/RoleIcons';
 import { useLanguage } from '../../contexts/LanguageContext';
 
 interface HomeRoleButtonsProps {
-    onCustomerClick: () => void;
     onMerchantClick: () => void;
     onWholesaleClick: () => void;
     onEarnIncomeClick: () => void;
@@ -23,7 +22,6 @@ interface RoleButton {
 }
 
 export const HomeRoleButtons: React.FC<HomeRoleButtonsProps> = ({
-    onCustomerClick,
     onMerchantClick,
     onWholesaleClick,
     onEarnIncomeClick,
@@ -46,18 +44,6 @@ export const HomeRoleButtons: React.FC<HomeRoleButtonsProps> = ({
             boxShadow: '0 4px 20px rgba(232, 122, 45, 0.2)',
             orderClass: 'md:order-1',
             delay: 0.35,
-        },
-        {
-            key: 'customer',
-            title: rs.customerOrders,
-            desc: roles.customerDesc,
-            Icon: IconUser,
-            onClick: onCustomerClick,
-            background: 'linear-gradient(135deg, rgba(156, 138, 90, 0.9), rgba(138, 120, 75, 0.8))',
-            border: '1px solid rgba(156, 138, 90, 0.5)',
-            boxShadow: '0 4px 20px rgba(156, 138, 90, 0.2)',
-            orderClass: 'md:order-4',
-            delay: 0.4,
         },
         {
             key: 'earn',
@@ -86,7 +72,7 @@ export const HomeRoleButtons: React.FC<HomeRoleButtonsProps> = ({
     ];
 
     return (
-        <div className="grid grid-cols-2 gap-3 md:gap-4 lg:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4 lg:gap-6">
             {buttons.map(({ key, title, desc, Icon, onClick, background, border, boxShadow, orderClass, delay }) => (
                 <button
                     key={key}

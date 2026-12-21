@@ -37,6 +37,7 @@ export function useNavigationHistory(
         else if (view === 'how-we-work') url = '/how-it-works';
         else if (view === 'how-we-work-tutorial') url = '/tutorial';
         else if (view === 'earn-income') url = '/earn-income';
+        else if (view === 'car-repair') url = '/car-repair';
         else if (view === 'faq') url = '/faq';
         else if (view === 'about') url = '/about';
         else if (view === 'invoice-scan' && viewId) url = `/invoice/${viewId}`;
@@ -135,6 +136,7 @@ export function parseUrlToState(): NavigationState {
     if (path === '/how-it-works') return { view: 'how-we-work' };
     if (path === '/tutorial') return { view: 'how-we-work-tutorial' };
     if (path === '/earn-income') return { view: 'earn-income' };
+    if (path === '/car-repair') return { view: 'car-repair' };
     if (path === '/faq') return { view: 'faq' };
     if (path === '/about') return { view: 'about' };
 

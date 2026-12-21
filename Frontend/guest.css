@@ -24,6 +24,7 @@
 @source "./components/HowWeWorkScreen.tsx";
 @source "./components/HowWeWorkTutorial.tsx";
 @source "./components/EarnIncomeLanding.tsx";
+@source "./components/CarRepairLanding.tsx";
 @source "./components/ui/**/*.{tsx,ts}";
 @source "./components/auth/**/*.{tsx,ts}";
 @source "./components/sections/**/*.{tsx,ts}";

@@ -142,7 +142,7 @@ export const GRANULAR_PERMISSIONS: Record<string, { fields: string[], actions: s
   'settings': {
     fields: ['SYSTEM_HEALTH'],
     actions: ['EXPORT_REPORTS'],
-    tabs: ['GENERAL', 'EARN_INCOME', 'COMPANY', 'ORDERS', 'FINANCIAL', 'LOGISTICS', 'CONTENT', 'CATALOG', 'MAINTENANCE']
+    tabs: ['GENERAL', 'EARN_INCOME', 'CAR_REPAIR', 'COMPANY', 'ORDERS', 'FINANCIAL', 'LOGISTICS', 'CONTENT', 'CATALOG', 'MAINTENANCE']
   },
   'platform-errors': {
     fields: [],

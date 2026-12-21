@@ -14,6 +14,7 @@ import {
 } from '../utils/dashboardStats';
 import { getSystemConfigDefaults, mergeSystemConfig } from '../utils/systemConfigDefaults';
 import type { EarnIncomeConfig } from '../types/earnIncome';
+import type { CarRepairConfig } from '../types/carRepair';
 import { clearAccessToken, getAccessToken } from '../utils/auth';
 
 function toLocalDateInput(d: Date): string {
@@ -164,6 +165,7 @@ export interface SystemConfig {
       company: string;
     };
     earnIncome?: EarnIncomeConfig;
+    carRepair?: CarRepairConfig;
   };
   company?: {
     legalNameAr: string;

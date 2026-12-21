@@ -6,6 +6,7 @@
 
 - [Home](https://e-tashleh.net/): Landing page and role selection (customer, merchant, wholesale)
 - [How we work](https://e-tashleh.net/how-it-works): Platform workflow and buyer/seller journey
+- [Car repair and renewal](https://e-tashleh.net/car-repair): Send a car from Saudi Arabia to the UAE for repair and renewal
 - [Wholesale](https://e-tashleh.net/wholesale): Bulk and wholesale inquiries
 - [Terms of service](https://e-tashleh.net/legal/terms): Customer terms and conditions
 - [Privacy policy](https://e-tashleh.net/legal/privacy): Data handling and privacy

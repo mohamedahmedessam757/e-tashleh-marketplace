@@ -1,4 +1,5 @@
 import type { EarnIncomeConfig } from '../types/earnIncome';
+import { DEFAULT_CAR_REPAIR } from './carRepairContent';
 import type { SystemConfig } from '../stores/useAdminStore';
 import { persistLogisticsCountries } from './shippingCountries';
 import { guestLanding } from '../data/locales/guest-landing';
@@ -126,6 +127,7 @@ export function getSystemConfigDefaults(): SystemConfig {
         company: 'shop@e-tashleh.shop',
       },
       earnIncome: buildEarnIncomeFromLocale(),
+      carRepair: DEFAULT_CAR_REPAIR,
     },
     company: {
       legalNameAr: nameAr?.valueAr || 'إليب ش.م.ح. - ذ.م.م',

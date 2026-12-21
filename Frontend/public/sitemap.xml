@@ -16,6 +16,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://e-tashleh.net/car-repair</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://e-tashleh.net/wholesale</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

@@ -91,6 +91,9 @@ export const usePlatformSettingsStore = create<PlatformSettingsState>((set) => (
                         const setting_key = data?.setting_key;
                         const setting_value = data?.setting_value;
                         const refreshPublicConfig = () => {
+                            void import('../hooks/usePublicConfig').then(({ fetchPublicConfig }) => {
+                                void fetchPublicConfig(true);
+                            });
                             void import('../stores/useAdminStore').then(({ useAdminStore }) => {
                                 useAdminStore.getState().fetchPublicConfig();
                             });

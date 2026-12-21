@@ -19,13 +19,24 @@ export interface PublicConfig {
 
 let cachedConfig: PublicConfig | null = null;
 let cacheExpiry = 0;
+const listeners = new Set<(config: PublicConfig) => void>();
+
+function notifyPublicConfig(config: PublicConfig) {
+  listeners.forEach((listener) => listener(config));
+}
+
+export function subscribePublicConfig(listener: (config: PublicConfig) => void): () => void {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
 
 export async function fetchPublicConfig(force = false): Promise<PublicConfig> {
   if (!force && cachedConfig && Date.now() < cacheExpiry) return cachedConfig;
-  const res = await fetch(`${API_URL}/system/public-config`);
+  const res = await fetch(`${API_URL}/system/public-config`, { cache: 'no-store' });
   if (!res.ok) throw new Error('Failed to load public config');
   cachedConfig = await res.json();
   cacheExpiry = Date.now() + 60_000;
+  notifyPublicConfig(cachedConfig!);
   return cachedConfig!;
 }
 
@@ -35,11 +46,17 @@ export function usePublicConfig() {
 
   useEffect(() => {
     let cancelled = false;
+    const unsubscribe = subscribePublicConfig((next) => {
+      if (!cancelled) setConfig(next);
+    });
     fetchPublicConfig()
       .then((c) => { if (!cancelled) setConfig(c); })
       .catch(() => undefined)
       .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
   }, []);
 
   return { config, loading };

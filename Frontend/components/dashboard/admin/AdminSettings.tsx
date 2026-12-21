@@ -9,7 +9,7 @@ import {
   Globe, Plus, Trash2, ShieldCheck, Activity, RefreshCw,
   Mail, Phone, Percent, Box, Lock, Unlock, MessageSquare,
   Coins, Languages, Clock, Monitor, MapPin, Hash, User, Calendar,
-  CreditCard, Zap, AlertCircle, Building2, Sparkles, Play, Copy,
+  CreditCard, Zap, AlertCircle, Building2, Sparkles, Play, Copy, Car,
 } from 'lucide-react';
 import {
   DEFAULT_DESTINATION_COUNTRY,
@@ -30,6 +30,7 @@ import { AdminSettingsCompanyTab } from './AdminSettingsCompanyTab';
 import { AdminSettingsOrdersTab } from './AdminSettingsOrdersTab';
 import { AdminSettingsStaticPagesTab } from './AdminSettingsStaticPagesTab';
 import { AdminSettingsEarnIncomeTab } from './AdminSettingsEarnIncomeTab';
+import { AdminSettingsCarRepairTab } from './AdminSettingsCarRepairTab';
 import { usePlatformContentStore } from '../../../stores/usePlatformContentStore';
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://api.e-tashleh.net';
@@ -59,7 +60,7 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
     fetchSettings, subscribeToSettings: subscribeToPlatformSettings
   } = usePlatformSettingsStore();
 
-  const [activeTab, setActiveTab] = useState<'general' | 'earn-income' | 'financial' | 'logistics' | 'content' | 'security' | 'catalog' | 'company' | 'orders'>('general');
+  const [activeTab, setActiveTab] = useState<'general' | 'earn-income' | 'car-repair' | 'financial' | 'logistics' | 'content' | 'security' | 'catalog' | 'company' | 'orders'>('general');
   const [showFinancialAudit, setShowFinancialAudit] = useState(false);
   const [showSettingsAudit, setShowSettingsAudit] = useState(false);
   const [pendingAuditSection, setPendingAuditSection] = useState<string | null>(null);
@@ -94,6 +95,7 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
     const allTabs = [
       { id: 'general', label: t.admin.settingsTabs.general, icon: Globe, color: 'text-blue-400', permissionKey: 'GENERAL' },
       { id: 'earn-income', label: t.admin.settingsTabs.earnIncome, icon: Sparkles, color: 'text-gold-400', permissionKey: 'EARN_INCOME' },
+      { id: 'car-repair', label: t.admin.settingsTabs.carRepair, icon: Car, color: 'text-gold-400', permissionKey: 'CAR_REPAIR' },
       { id: 'company', label: t.admin.settingsTabs.company, icon: Building2, color: 'text-cyan-400', permissionKey: 'COMPANY' },
       { id: 'orders', label: t.admin.settingsTabs.orders, icon: Clock, color: 'text-indigo-400', permissionKey: 'ORDERS' },
       { id: 'financial', label: t.admin.settingsTabs.financial, icon: DollarSign, color: 'text-green-400', permissionKey: 'FINANCIAL' },
@@ -875,6 +877,14 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onNavigate }) => {
 
                 {activeTab === 'earn-income' && (
                   <AdminSettingsEarnIncomeTab
+                    isAr={isAr}
+                    formData={formData}
+                    setFormData={setFormData}
+                  />
+                )}
+
+                {activeTab === 'car-repair' && (
+                  <AdminSettingsCarRepairTab
                     isAr={isAr}
                     formData={formData}
                     setFormData={setFormData}
