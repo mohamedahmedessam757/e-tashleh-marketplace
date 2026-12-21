@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -32,6 +32,12 @@ export const CarRepairLanding: React.FC<CarRepairLandingProps> = ({ onBack }) =>
   const { config } = usePublicConfig();
   const raw = (config?.general as Record<string, unknown> | undefined)?.carRepair as Partial<CarRepairConfig> | undefined;
   const cms = toCarRepairView(mergeCarRepair(raw), isAr);
+
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, []);
 
   const fade = reduceMotion
     ? { hidden: { opacity: 1 }, visible: { opacity: 1 } }

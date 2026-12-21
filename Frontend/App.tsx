@@ -421,6 +421,9 @@ function AppContent() {
     }
     setCurrentView(view);
     pushView(view);
+    if (view === 'car-repair') {
+      window.scrollTo(0, 0);
+    }
   };
 
   const handleAccountNotFoundRegister = (prefill: import('./utils/registerPrefill').RegisterPrefill) => {

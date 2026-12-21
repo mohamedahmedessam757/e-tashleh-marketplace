@@ -25,6 +25,22 @@
 @source "./components/HowWeWorkTutorial.tsx";
 @source "./components/EarnIncomeLanding.tsx";
 @source "./components/CarRepairLanding.tsx";
+
+.car-repair-banner {
+  container-type: inline-size;
+}
+
+.car-repair-line1 {
+  font-size: clamp(1.45rem, 5.7cqi, 4.6rem);
+}
+
+.car-repair-line2 {
+  font-size: clamp(1.05rem, 3.7cqi, 2.85rem);
+}
+
+.car-repair-line3 {
+  font-size: clamp(1.05rem, 3.55cqi, 2.7rem);
+}
 @source "./components/ui/**/*.{tsx,ts}";
 @source "./components/auth/**/*.{tsx,ts}";
 @source "./components/sections/**/*.{tsx,ts}";

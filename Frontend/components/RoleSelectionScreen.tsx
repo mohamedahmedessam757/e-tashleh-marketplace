@@ -6,6 +6,7 @@ import { HomeHero } from './home/HomeHero';
 import { HomeFeatureCards } from './home/HomeFeatureCards';
 import { HomePrimaryCta } from './home/HomePrimaryCta';
 import { HomeRoleButtons } from './home/HomeRoleButtons';
+import { HomeCarRepairCta } from './home/HomeCarRepairCta';
 import { HomeEarnBanner } from './home/HomeEarnBanner';
 import { HomeHighlights } from './home/HomeHighlights';
 
@@ -63,11 +64,11 @@ export const RoleSelectionScreen: React.FC<RoleSelectionScreenProps> = ({
                 <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 -mt-12 md:-mt-20 pb-12 md:pb-16 flex flex-col gap-4 md:gap-5 lg:gap-6">
                     <HomeFeatureCards />
                     <HomePrimaryCta onClick={openCustomerNotice} />
+                    <HomeCarRepairCta onClick={onCarRepairClick} />
                     <HomeRoleButtons
                         onMerchantClick={onMerchantClick}
                         onWholesaleClick={onWholesaleClick}
                         onEarnIncomeClick={onEarnIncomeClick}
-                        onCarRepairClick={onCarRepairClick}
                     />
                     <HomeEarnBanner onClick={onEarnIncomeClick} />
                     <HomeHighlights />
