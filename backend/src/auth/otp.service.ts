@@ -177,10 +177,19 @@ export class OtpService {
 
         await this.prisma.otpChallenge.create({
             data: {
-                phone: params.channel === 'whatsapp' ? phone : null,
-                // Store email only for email-channel challenges so LOGIN never
-                // leaves an email-addressable row after a WhatsApp-only send.
-                email: params.channel === 'email' ? email : null,
+                // REGISTER keeps phone and email together so the final gate can
+                // match the same identity that requested the code. Other WhatsApp
+                // sends, including LOGIN, still store the phone only.
+                phone:
+                    params.channel === 'whatsapp' || params.purpose === OtpPurpose.REGISTER
+                        ? phone
+                        : null,
+                // LOGIN WhatsApp must not persist email, so a WhatsApp-only send
+                // never leaves an email-addressable login row.
+                email:
+                    params.channel === 'email' || params.purpose === OtpPurpose.REGISTER
+                        ? email
+                        : null,
                 channel: params.channel,
                 purpose: params.purpose,
                 role: params.role ?? null,
@@ -348,14 +357,24 @@ export class OtpService {
         const normalizedEmail = email.trim().toLowerCase();
 
         const verified = await this.prisma.otpChallenge.findFirst({
-            where: {
-                channel,
-                purpose: OtpPurpose.REGISTER,
-                verifiedAt: { gte: since },
-                ...(channel === 'email'
-                    ? { email: normalizedEmail }
-                    : { phone: normalizedPhone, email: normalizedEmail }),
-            },
+            where:
+                channel === 'email'
+                    ? {
+                          channel,
+                          purpose: OtpPurpose.REGISTER,
+                          verifiedAt: { gte: since },
+                          email: normalizedEmail,
+                      }
+                    : {
+                          channel,
+                          purpose: OtpPurpose.REGISTER,
+                          verifiedAt: { gte: since },
+                          phone: normalizedPhone,
+                          // New WhatsApp registration challenges store the email.
+                          // Challenges issued before that change have email null
+                          // and remain valid for the same phone inside the window.
+                          OR: [{ email: normalizedEmail }, { email: null }],
+                      },
             orderBy: { verifiedAt: 'desc' },
         });
 

@@ -480,7 +480,23 @@ export const VendorRegister: React.FC<VendorRegisterProps> = ({ onComplete, onBa
           ),
         );
       } else {
-        setError(err.response?.data?.message || t.auth.errors?.registrationFailed);
+        const rawMessage = err.response?.data?.message;
+        const message = Array.isArray(rawMessage) ? rawMessage[0] : rawMessage;
+        if (message === 'Phone verification required. Please complete WhatsApp OTP first.') {
+          setError(
+            language === 'ar'
+              ? 'يلزم التحقق من رقم الجوال. أكمل رمز واتساب أولاً.'
+              : 'Phone verification required. Please complete WhatsApp OTP first.',
+          );
+        } else if (message === 'Email verification required. Please complete OTP first.') {
+          setError(
+            language === 'ar'
+              ? 'يلزم التحقق من البريد الإلكتروني. أكمل رمز التحقق أولاً.'
+              : 'Email verification required. Please complete OTP first.',
+          );
+        } else {
+          setError(message || t.auth.errors?.registrationFailed);
+        }
       }
       setIsSubmitting(false);
     }

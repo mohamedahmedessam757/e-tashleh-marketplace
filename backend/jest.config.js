@@ -36,6 +36,7 @@ module.exports = {
         '**/admin-financial-metrics.util.spec.ts',
         '**/gateway-fee.util.spec.ts',
         '**/otp-purpose.spec.ts',
+        '**/otp-register-verify.spec.ts',
         '**/offer-action-policy.util.spec.ts',
         '**/referral-fraud.util.spec.ts',
         '**/shipping-review.util.spec.ts',
