@@ -17,6 +17,10 @@ export const ChatList: React.FC = () => {
         fetchChats();
     }, [fetchChats]);
 
+    useEffect(() => {
+        if (activeChat?.type === 'support') setActiveTab('support');
+    }, [activeChat?.id, activeChat?.type]);
+
     const handleChatClick = (chatId: string) => {
         setActiveChat(chatId);
     };

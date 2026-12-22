@@ -841,16 +841,16 @@ export class StoresService {
                 }
 
                 if (!promotedToActive && result.ownerId) {
-                    void this.notificationsService
-                        .create({
+                    try {
+                        await this.notificationsService.create({
                             recipientId: result.ownerId,
                             recipientRole: 'MERCHANT',
-                            titleAr: 'موافقة مبدئية — أكمل التحقق المالي',
-                            titleEn: 'Preliminary approval — complete financial verification',
+                            titleAr: 'تفعيل جزئي — أكمل التحقق المالي',
+                            titleEn: 'Partial activation — complete financial verification',
                             messageAr:
-                                'تمت موافقة الإدارة على متجرك. أكمل ربط Stripe Connect لتفعيل تقديم العروض. لا يمكنك تقديم عروض حتى يكتمل التحقق المالي.',
+                                'تمت الموافقة المبدئية على متجرك. التفعيل الآن جزئي، ويلزم إكمال ربط Stripe Connect قبل تقديم العروض على الطلبات.',
                             messageEn:
-                                'Admin approved your store preliminarily. Complete Stripe Connect to unlock offers. You cannot submit offers until financial verification is complete.',
+                                'Your store received preliminary approval. Activation is partial for now. Complete Stripe Connect before you can submit offers on orders.',
                             type: 'SUCCESS',
                             link: 'wallet',
                             metadata: {
@@ -859,13 +859,15 @@ export class StoresService {
                                 event: 'STORE_PENDING_STRIPE',
                                 waEvent: 'STORE_PENDING_STRIPE',
                             },
-                        })
-                        .catch((e) => console.error('Failed to send pending-stripe notification', e));
+                        });
+                    } catch (e) {
+                        console.error('Failed to send pending-stripe notification', e);
+                    }
                 }
 
                 if (!promotedToActive) {
-                    void this.notificationsService
-                        .notifyAdmins({
+                    try {
+                        await this.notificationsService.notifyAdmins({
                             titleAr: `موافقة مبدئية لمتجر (${result.name})`,
                             titleEn: `Preliminary approval for store (${result.name})`,
                             messageAr: 'المتجر بانتظار تفعيل Stripe Connect قبل التفعيل الكامل.',
@@ -873,24 +875,32 @@ export class StoresService {
                             type: 'SUCCESS',
                             link: `/dashboard/admin/stores/${id}`,
                             metadata: { storeId: id, event: 'STORE_PENDING_STRIPE' },
-                        })
-                        .catch((e) => console.error('Failed to notify admins of preliminary approval', e));
+                        });
+                    } catch (e) {
+                        console.error('Failed to notify admins of preliminary approval', e);
+                    }
                 }
             } else if (effectiveStatus === StoreStatus.ACTIVE && result.ownerId) {
                 // Direct ACTIVE for platform-agent approval, or paths that do not require the Stripe gate.
-                void this.notificationsService
-                    .create({
+                try {
+                    await this.notificationsService.create({
                         recipientId: result.ownerId,
                         recipientRole: 'MERCHANT',
-                        titleAr: 'تم تفعيل متجرك المشترك!',
-                        titleEn: 'Your store has been activated!',
-                        messageAr: `مبروك! لقد تم مراجعة بيانات الاعتماد واعتمادها بنجاح. يمكنك الآن البدء في تقديم عروض على الطلبات وتلقي الأرباح.`,
-                        messageEn: `Congratulations! Your credentials have been successfully reviewed and approved. You can now start placing offers and receiving profits.`,
+                        titleAr: agentApproval ? 'تم تفعيل حسابك بالكامل' : 'تم تفعيل متجرك المشترك!',
+                        titleEn: agentApproval ? 'Your account is fully activated' : 'Your store has been activated!',
+                        messageAr: agentApproval
+                            ? 'تمت الموافقة على حسابك بالكامل. يمكنك الآن تقديم العروض على الطلبات.'
+                            : 'مبروك! لقد تم مراجعة بيانات الاعتماد واعتمادها بنجاح. يمكنك الآن البدء في تقديم عروض على الطلبات وتلقي الأرباح.',
+                        messageEn: agentApproval
+                            ? 'Your account has been fully approved. You can now submit offers on orders.'
+                            : 'Congratulations! Your credentials have been successfully reviewed and approved. You can now start placing offers and receiving profits.',
                         type: 'SUCCESS',
                         link: '/dashboard/merchant/profile',
                         metadata: { docType: 'store_activation', storeId: id, waEvent: 'STORE_ACTIVATION' },
-                    })
-                    .catch((e) => console.error('Failed to send store activation notification', e));
+                    });
+                } catch (e) {
+                    console.error('Failed to send store activation notification', e);
+                }
             }
 
             if (effectiveStatus === StoreStatus.REJECTED && result.ownerId) {

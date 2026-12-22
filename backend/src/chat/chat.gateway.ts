@@ -43,6 +43,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, On
         try {
             const payload = await this.jwtService.verifyAsync<{ sub: string }>(token);
             (client.data as { userId?: string }).userId = payload.sub;
+            client.join(`user_${payload.sub}`);
         } catch (e) {
             this.logger.warn(`Chat WS auth failed: ${(e as Error).message}`);
             client.disconnect(true);
@@ -101,6 +102,13 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, On
                 name: metadata.name,
                 subject: metadata.subject
             });
+        }
+
+        const participantUserIds = Array.isArray(metadata?.participantUserIds)
+            ? metadata.participantUserIds.filter((id: unknown): id is string => typeof id === 'string' && id.length > 0)
+            : [];
+        for (const userId of participantUserIds) {
+            this.server.to(`user_${userId}`).emit('chatListUpdate', { chatId, type });
         }
     }
 

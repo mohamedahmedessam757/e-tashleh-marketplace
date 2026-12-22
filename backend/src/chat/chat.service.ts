@@ -26,6 +26,7 @@ import {
     isOfferPhaseOrderStatus,
     shouldCloseOrderChat,
 } from './chat-offer-expiry.util';
+import { incomingUnreadMessageWhere } from './chat-unread.util';
 
 @Injectable()
 export class ChatService {
@@ -259,7 +260,7 @@ export class ChatService {
                 orderBy: { createdAt: 'desc' as const }, 
                 take: 1 
             },
-            _count: { select: { messages: { where: { isRead: false, senderId: { not: userId }, isDeletedByAdmin: false } } } }
+            _count: { select: { messages: { where: incomingUnreadMessageWhere(userId) } } }
         };
 
         if (role === 'CUSTOMER') {
@@ -348,7 +349,7 @@ export class ChatService {
                         orderBy: { createdAt: 'desc' as const }, 
                         take: 1 
                     },
-                    _count: { select: { messages: { where: { isRead: false, senderId: { not: userId } } } } }
+                    _count: { select: { messages: { where: incomingUnreadMessageWhere(userId) } } }
                 } as any,
                 orderBy: { updatedAt: 'desc' }
             });
@@ -417,9 +418,7 @@ export class ChatService {
         const result = await this.prisma.orderChatMessage.updateMany({
             where: {
                 chatId,
-                senderId: { not: userId },
-                isRead: false,
-                isDeletedByAdmin: false
+                ...incomingUnreadMessageWhere(userId),
             } as any,
             data: { isRead: true }
         });
@@ -611,7 +610,9 @@ export class ChatService {
 
         try {
             this.chatGateway.broadcastNewMessage(chatId, message);
-            this.chatGateway.broadcastChatUpdate(chatId, chat.type as any);
+            this.chatGateway.broadcastChatUpdate(chatId, chat.type as 'order' | 'support', {
+                participantUserIds: this.chatParticipantUserIds(chat),
+            });
         } catch (e) {
             console.error('WebSocket dispatch failed', e);
         }
@@ -826,6 +827,16 @@ export class ChatService {
             select: { ownerId: true },
         });
         return store?.ownerId ?? null;
+    }
+
+    private chatParticipantUserIds(chat: {
+        customerId?: string | null;
+        vendor?: { ownerId?: string | null } | null;
+    }): string[] {
+        const ids = new Set<string>();
+        if (chat.customerId) ids.add(chat.customerId);
+        if (chat.vendor?.ownerId) ids.add(chat.vendor.ownerId);
+        return [...ids];
     }
 
     async toggleTranslation(chatId: string, role: string, enabled: boolean) {
@@ -1208,6 +1219,7 @@ export class ChatService {
         let vendorId: string | undefined;
         let customerId: string | undefined;
 
+        let vendorOwnerId: string | undefined;
         if (targetRole === 'VENDOR') {
             const store = await this.prisma.store.findUnique({ where: { ownerId: targetUserId } });
             if (!store) {
@@ -1215,8 +1227,10 @@ export class ChatService {
                 const storeById = await this.prisma.store.findUnique({ where: { id: targetUserId } });
                 if (!storeById) throw new NotFoundException('Vendor store not found');
                 vendorId = storeById.id;
+                vendorOwnerId = storeById.ownerId;
             } else {
                 vendorId = store.id;
+                vendorOwnerId = store.ownerId;
             }
         } else {
             customerId = targetUserId;
@@ -1249,21 +1263,6 @@ export class ChatService {
             });
         }
 
-        // 3. Notify Target User about the new support session (Silenced per Admin requirement)
-        /*
-        await this.notificationsService.create({
-            recipientId: targetUserId,
-            recipientRole: targetRole,
-            type: 'support',
-            titleAr: 'تواصل إداري جديد 🎧',
-            titleEn: 'New Administrative Contact 🎧',
-            messageAr: `بدأت الإدارة محادثة دعم معك بخصوص: ${reason}`,
-            messageEn: `Administration started a support conversation regarding: ${reason}`,
-            link: `support-chat/${chat.id}`,
-            metadata: { chatId: chat.id, adminId }
-        });
-        */
-
         // 4. Log to AuditLog (2026 Audit Standard §12.4)
         await this.auditLogsService.logAction({
             action: 'ADMIN_INITIATED_SUPPORT',
@@ -1283,9 +1282,41 @@ export class ChatService {
             }
         });
 
-        // 5. Send a system message to populate the chat list (Silenced notifications, but provides context)
+        // 5. Persist the opening context, then notify the participant.
+        // The system message has no sender, so sendMessage does not create the alert.
         const systemText = reason;
         await this.sendMessage(chat.id, null, systemText, 'SYSTEM');
+
+        const recipientId = targetRole === 'VENDOR' ? vendorOwnerId : targetUserId;
+        if (recipientId) {
+            const frontendOrigin = (
+                process.env.FRONTEND_URL?.trim().replace(/\/$/, '') ||
+                'https://e-tashleh.net'
+            );
+            const preview = reason.replace(/\s+/g, ' ').trim().slice(0, 80) || 'محادثة دعم';
+            try {
+                await this.notificationsService.create({
+                    recipientId,
+                    recipientRole: targetRole === 'VENDOR' ? 'MERCHANT' : 'CUSTOMER',
+                    type: 'SYSTEM',
+                    titleAr: 'تواصل جديد من الدعم الفني',
+                    titleEn: 'New message from support',
+                    messageAr: `بدأت الإدارة محادثة دعم معك بخصوص: ${reason}`,
+                    messageEn: `Administration started a support conversation regarding: ${reason}`,
+                    link: `/dashboard/chats/${chat.id}`,
+                    metadata: {
+                        waEvent: 'CHAT_MESSAGE',
+                        chatId: chat.id,
+                        adminId,
+                        senderName: 'الدعم الفني',
+                        messagePreview: preview,
+                        followUrl: `${frontendOrigin}/dashboard/chats/${chat.id}`,
+                    },
+                });
+            } catch (e) {
+                console.error('Failed to notify support chat participant:', e);
+            }
+        }
 
         return chat;
     }

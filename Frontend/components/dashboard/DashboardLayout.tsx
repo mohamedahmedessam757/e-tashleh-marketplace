@@ -98,6 +98,10 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
       fetchNotifications(userId, role);
       subscribeToNotifications(userId, role);
+      if (role === 'merchant' || role === 'customer') {
+        useOrderChatStore.getState().ensureInboxSocket();
+        void useOrderChatStore.getState().fetchChats(true);
+      }
 
       // 3. Real-time Resolution & Wallet Sync (Phase 4)
       subscribeToCases(role);
@@ -122,6 +126,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     }
     return () => {
       unsubscribeFromNotifications();
+      useOrderChatStore.getState().disconnectInboxSocket();
       unsubscribeFromCases();
       if (profileUnsub) profileUnsub();
       if (permissionsUnsubRef.current) {

@@ -11,6 +11,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { siteContacts, whatsappLink } from '../../../config/site';
 import { AccountAccessBanner } from '../shared/AccountAccessBanner';
 import { buildAuthRecoveryRedirectUrl } from '../../../utils/widersDeepLink';
+import { MerchantReviewSupportChat } from './MerchantReviewSupportChat';
 
 interface MerchantStatusGuardProps {
   children: React.ReactNode;
@@ -145,6 +146,8 @@ export const MerchantStatusGuard: React.FC<MerchantStatusGuardProps> = ({ childr
                    </p>
                 </div>
               </div>
+
+              <MerchantReviewSupportChat />
 
               {/* Support Channels */}
               <div className="border-t border-white/10 pt-8 mb-8">

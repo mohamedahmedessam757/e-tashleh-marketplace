@@ -36,7 +36,7 @@ export const ChatLayout: React.FC<ChatLayoutProps> = ({
       return;
     }
 
-    // Case 2: Chat exists in the loaded orderChats list
+    // Case 2: Chat exists in the loaded order/support list from the chats API
     const isOrderChat = orderChats.some(c => c.id === viewId);
     if (isOrderChat) {
       setOrderChat(viewId);
@@ -44,7 +44,7 @@ export const ChatLayout: React.FC<ChatLayoutProps> = ({
       return;
     }
 
-    // Case 3: Chat exists in support/legacy chats
+    // Case 3: Legacy ticket chats that are not in the order chat list
     const isSupportChat = supportChats.some(c => c.id === viewId);
     if (isSupportChat) {
       setSupportChat(viewId);

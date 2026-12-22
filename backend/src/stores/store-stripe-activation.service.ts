@@ -203,8 +203,8 @@ export class StoreStripeActivationService {
   }) {
     try {
       if (store.ownerId) {
-        void this.notifications
-          .create({
+        try {
+          await this.notifications.create({
             recipientId: store.ownerId,
             recipientRole: 'MERCHANT',
             titleAr: 'تم استلام بيانات Stripe — قيد المراجعة',
@@ -220,12 +220,14 @@ export class StoreStripeActivationService {
               event: 'STORE_STRIPE_DETAILS_SUBMITTED',
               // In-app only — WhatsApp result template fires on final approve/restrict.
             },
-          })
-          .catch((e) => this.logger.error('Failed merchant details-submitted notify', e));
+          });
+        } catch (e) {
+          this.logger.error('Failed merchant details-submitted notify', e);
+        }
       }
 
-      void this.notifications
-        .notifyAdmins({
+      try {
+        await this.notifications.notifyAdmins({
           titleAr: `بيانات Stripe لمتجر (${store.name}) قيد المراجعة`,
           titleEn: `Stripe details for (${store.name}) under review`,
           messageAr: 'التاجر أرسل بيانات Connect. بانتظار جاهزية charges + payouts.',
@@ -233,8 +235,10 @@ export class StoreStripeActivationService {
           type: 'INFO',
           link: `/dashboard/admin/stores/${store.id}`,
           metadata: { storeId: store.id, event: 'STORE_STRIPE_DETAILS_SUBMITTED' },
-        })
-        .catch((e) => this.logger.error('Failed admin details-submitted notify', e));
+        });
+      } catch (e) {
+        this.logger.error('Failed admin details-submitted notify', e);
+      }
     } catch (e) {
       this.logger.error('notifyDetailsSubmitted failed', e);
     }
@@ -252,8 +256,8 @@ export class StoreStripeActivationService {
         const statusDetailEn =
           'You can now submit offers on new orders and receive payouts per the platform payment rules.';
         if (store.ownerId) {
-          void this.notifications
-            .create({
+          try {
+            await this.notifications.create({
               recipientId: store.ownerId,
               recipientRole: 'MERCHANT',
               titleAr: 'تم تفعيل متجرك بالكامل',
@@ -275,12 +279,14 @@ export class StoreStripeActivationService {
                 status_detail: statusDetailAr,
                 status_detail_en: statusDetailEn,
               },
-            })
-            .catch((e) => this.logger.error('Failed merchant activation notify', e));
+            });
+          } catch (e) {
+            this.logger.error('Failed merchant activation notify', e);
+          }
         }
 
-        void this.notifications
-          .notifyAdmins({
+        try {
+          await this.notifications.notifyAdmins({
             titleAr: `تم تفعيل متجر (${store.name}) عبر Stripe`,
             titleEn: `Store (${store.name}) activated via Stripe`,
             messageAr: 'الحساب المالي أصبح جاهزًا (charges + payouts). المتجر نشط الآن.',
@@ -288,8 +294,10 @@ export class StoreStripeActivationService {
             type: 'SUCCESS',
             link: `/dashboard/admin/stores/${store.id}`,
             metadata: { storeId: store.id, event: 'STORE_STRIPE_ACTIVATED' },
-          })
-          .catch((e) => this.logger.error('Failed admin activation notify', e));
+          });
+        } catch (e) {
+          this.logger.error('Failed admin activation notify', e);
+        }
         return;
       }
 
@@ -306,8 +314,8 @@ export class StoreStripeActivationService {
           ? `Stripe reason / requirements: ${dueRaw}`
           : 'No detailed reason provided — open Stripe Express and complete any outstanding requirements.';
         if (store.ownerId) {
-          void this.notifications
-            .create({
+          try {
+            await this.notifications.create({
               recipientId: store.ownerId,
               recipientRole: 'MERCHANT',
               titleAr: 'مطلوب إعادة التحقق المالي',
@@ -328,12 +336,14 @@ export class StoreStripeActivationService {
                 status_detail: statusDetailAr,
                 status_detail_en: statusDetailEn,
               },
-            })
-            .catch((e) => this.logger.error('Failed merchant restrict notify', e));
+            });
+          } catch (e) {
+            this.logger.error('Failed merchant restrict notify', e);
+          }
         }
 
-        void this.notifications
-          .notifyAdmins({
+        try {
+          await this.notifications.notifyAdmins({
             titleAr: `تقييد Stripe لمتجر (${store.name})`,
             titleEn: `Stripe restriction for store (${store.name})`,
             messageAr: `تم تحويل المتجر إلى STRIPE_RESTRICTED. السبب/المتطلبات: ${due}`,
@@ -341,8 +351,10 @@ export class StoreStripeActivationService {
             type: 'WARNING',
             link: `/dashboard/admin/stores/${store.id}`,
             metadata: { storeId: store.id, event: 'STORE_STRIPE_RESTRICTED' },
-          })
-          .catch((e) => this.logger.error('Failed admin restrict notify', e));
+          });
+        } catch (e) {
+          this.logger.error('Failed admin restrict notify', e);
+        }
       }
     } catch (e) {
       this.logger.error('notifyStatusTransition failed', e);

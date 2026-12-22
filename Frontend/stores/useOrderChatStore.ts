@@ -75,6 +75,8 @@ interface OrderChatState {
     markAsRead: (chatId: string) => Promise<void>;
     subscribeToChat: (chatId: string) => void;
     subscribeToAllChats: () => void;
+    ensureInboxSocket: () => void;
+    disconnectInboxSocket: () => void;
     unsubscribeFromChat: () => void;
     clearChat: () => void;
     setTypingStatus: (chatId: string, isTyping: boolean, userId: string) => void;
@@ -105,6 +107,8 @@ function mapSupabaseMessage(raw: any): OrderChatMessage {
 // Module-level variable for typing timeout
 let typingTimeout: any = null;
 let previousChatRoom: string | null = null;
+let inboxListenersBound = false;
+let chatRoomListenersBound = false;
 
 const typingEmitState = new Map<string, { last: number; isTyping: boolean }>();
 const TYPING_EMIT_INTERVAL_MS = 2000;
@@ -377,23 +381,56 @@ export const useOrderChatStore = create<OrderChatState>((set, get) => ({
         }
     },
 
-    subscribeToChat: (chatId: string) => {
-        const initSocket = () => {
-            const baseUrl = (import.meta.env.VITE_API_URL || 'https://api.e-tashleh.net/api').replace(/\/api\/?$/, '');
-            const token = getAccessToken();
-            const socket = io(`${baseUrl}/chat`, {
-                path: '/socket.io',
-                transports: ['websocket'],
-                auth: token ? { token } : {},
+    ensureInboxSocket: () => {
+        const bindInbox = (socket: Socket) => {
+            if (inboxListenersBound) return;
+            inboxListenersBound = true;
+            socket.on('chatListUpdate', () => {
+                void get().fetchChats(true);
             });
-            set({ socket });
+        };
 
-            socket.on('connect', () => {
-                console.log('Connected to Chat WebSockets');
-                const room = get().activeChat?.id || chatId;
+        const existing = get().socket;
+        if (existing) {
+            bindInbox(existing);
+            return;
+        }
+
+        const baseUrl = (import.meta.env.VITE_API_URL || 'https://api.e-tashleh.net/api').replace(/\/api\/?$/, '');
+        const token = getAccessToken();
+        const socket = io(`${baseUrl}/chat`, {
+            path: '/socket.io',
+            transports: ['websocket'],
+            auth: token ? { token } : {},
+        });
+        set({ socket });
+        bindInbox(socket);
+        socket.on('connect', () => {
+            const room = get().activeChat?.id;
+            if (room) {
                 socket.emit('joinChat', { chatId: room });
                 previousChatRoom = room;
-            });
+            }
+        });
+    },
+
+    disconnectInboxSocket: () => {
+        const socket = get().socket;
+        if (socket) {
+            socket.disconnect();
+            set({ socket: null });
+        }
+        inboxListenersBound = false;
+        chatRoomListenersBound = false;
+        previousChatRoom = null;
+    },
+
+    subscribeToChat: (chatId: string) => {
+        const initSocket = () => {
+            get().ensureInboxSocket();
+            const socket = get().socket;
+            if (!socket || chatRoomListenersBound) return;
+            chatRoomListenersBound = true;
 
             socket.on('newMessage', (rawMessage: any) => {
                 const mapped = mapSupabaseMessage(rawMessage);
@@ -486,11 +523,10 @@ export const useOrderChatStore = create<OrderChatState>((set, get) => ({
         };
 
         // 1. Socket.IO Connection (real-time delivery)
-        let socket = get().socket;
-        if (!socket) {
-            initSocket();
-            socket = get().socket;
-        } else {
+        get().ensureInboxSocket();
+        initSocket();
+        const socket = get().socket;
+        if (socket) {
             if (previousChatRoom && previousChatRoom !== chatId) {
                 socket.emit('leaveChat', { chatId: previousChatRoom });
             }
@@ -624,13 +660,9 @@ export const useOrderChatStore = create<OrderChatState>((set, get) => ({
 
     unsubscribeFromChat: () => {
         const socket = get().socket;
-        if (socket) {
-            if (previousChatRoom) {
-                socket.emit('leaveChat', { chatId: previousChatRoom });
-                previousChatRoom = null;
-            }
-            socket.disconnect();
-            set({ socket: null });
+        if (socket && previousChatRoom) {
+            socket.emit('leaveChat', { chatId: previousChatRoom });
+            previousChatRoom = null;
         }
         supabase.removeAllChannels();
     },
