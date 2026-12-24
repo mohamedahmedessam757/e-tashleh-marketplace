@@ -182,7 +182,7 @@ const DashboardShell: React.FC<DashboardShellProps> = ({
           {dashboardPath === 'home' && <MerchantHome onNavigate={onNavigate} />}
           {dashboardPath === 'marketplace' && <MerchantMarketplace onNavigate={onNavigate} />}
           {(dashboardPath === 'explore-offer' || (dashboardPath === 'orders' && viewId)) && (
-            <MarketplaceOfferDetails orderId={viewId} onBack={onBack} />
+            <MarketplaceOfferDetails orderId={viewId} onBack={onBack} onNavigate={onNavigate} />
           )}
           {(dashboardPath === 'active-orders' || (dashboardPath === 'orders' && !viewId)) && (
             <MerchantOrders onNavigate={onNavigate} />

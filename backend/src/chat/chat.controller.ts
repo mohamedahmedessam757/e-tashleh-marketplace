@@ -3,7 +3,8 @@ import { Controller, Post, Body, Get, Param, UseGuards, Request, Query, Forbidde
 import { ChatService } from './chat.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ResourceAccessService } from '../common/authorization/resource-access.service';
-import { InitChatDto } from './dto/init-chat.dto';
+import { InitChatDto, MerchantInitChatDto } from './dto/init-chat.dto';
+import { isMerchantRole } from '../common/privacy/merchant-customer-privacy.util';
 
 @Controller('chats')
 @UseGuards(JwtAuthGuard)
@@ -35,6 +36,21 @@ export class ChatController {
             throw new ForbiddenException('Only customers can initiate order chats.');
         }
         return this.chatService.createOrGetChat(body.orderId, body.vendorId, req.user.id, body.orderPartId);
+    }
+
+    @Post('merchant-init')
+    async initiateMerchantChat(
+        @Body() body: MerchantInitChatDto,
+        @Request() req,
+    ) {
+        if (!isMerchantRole(req.user.role)) {
+            throw new ForbiddenException('Only merchants can start an order inquiry chat.');
+        }
+        return this.chatService.createOrGetMerchantInquiry(
+            req.user.id,
+            body.orderId,
+            body.orderPartId,
+        );
     }
 
     @Post('support')

@@ -27,6 +27,16 @@ import {
     shouldCloseOrderChat,
 } from './chat-offer-expiry.util';
 import { incomingUnreadMessageWhere } from './chat-unread.util';
+import {
+    canSubmitOffers,
+    denyReasonForOfferGate,
+} from '../stores/store-activation.policy';
+import {
+    denyReasonForNewMerchantInquiry,
+    isOfferPhaseChatExpired,
+    merchantLostOrderChatScope,
+    resolveMerchantInquiryPartId,
+} from './chat-merchant-inquiry.util';
 
 @Injectable()
 export class ChatService {
@@ -47,9 +57,126 @@ export class ChatService {
                 orderId,
                 vendorId,
                 type: 'order',
-                ...(orderPartId ? { orderPartId } : {}),
+                orderPartId: orderPartId,
             },
             orderBy: { createdAt: 'asc' },
+        });
+    }
+
+    /**
+     * Single-part orders historically stored some chats/offers with a null part id.
+     * Prefer the part-scoped row, then fall back to that legacy null scope only.
+     */
+    private async findOrderChatCompatible(
+        orderId: string,
+        vendorId: string,
+        orderPartId: string | null,
+        allowLegacyNullPart: boolean,
+    ) {
+        const exact = await this.findOrderChat(orderId, vendorId, orderPartId);
+        if (exact || !allowLegacyNullPart || !orderPartId) return exact;
+        return this.findOrderChat(orderId, vendorId, null);
+    }
+
+    private async findVendorOfferCompatible(
+        orderId: string,
+        storeId: string,
+        orderPartId: string | null,
+        allowLegacyNullPart: boolean,
+    ) {
+        return this.prisma.offer.findFirst({
+            where: {
+                orderId,
+                storeId,
+                ...(orderPartId
+                    ? allowLegacyNullPart
+                        ? { OR: [{ orderPartId }, { orderPartId: null }] }
+                        : { orderPartId }
+                    : {}),
+            },
+            select: { id: true, orderPartId: true },
+            orderBy: { createdAt: 'desc' },
+        });
+    }
+
+    private emitChatStatus(chatId: string, status: 'CLOSED' | 'EXPIRED', reason: string) {
+        try {
+            this.chatGateway.server.to(chatId).emit('chatStatusChanged', {
+                chatId,
+                status,
+                reason,
+            });
+        } catch (e) {
+            console.error('WebSocket chatStatusChanged failed', e);
+        }
+    }
+
+    private notifyChatList(chatId: string, participantUserIds: Array<string | null | undefined>) {
+        try {
+            this.chatGateway.broadcastChatUpdate(chatId, 'order', {
+                participantUserIds: participantUserIds.filter(
+                    (id): id is string => typeof id === 'string' && id.length > 0,
+                ),
+            });
+        } catch (e) {
+            console.error('WebSocket chat list update failed', e);
+        }
+    }
+
+    private async closeOpenChatsWhere(
+        where: Record<string, unknown>,
+        reason: string,
+    ): Promise<number> {
+        const open = await this.prisma.orderChat.findMany({
+            where: { ...where, status: 'OPEN' } as any,
+            select: { id: true },
+        });
+        if (!open.length) return 0;
+        await this.prisma.orderChat.updateMany({
+            where: { id: { in: open.map((chat) => chat.id) } },
+            data: { status: 'CLOSED' },
+        });
+        for (const chat of open) this.emitChatStatus(chat.id, 'CLOSED', reason);
+        return open.length;
+    }
+
+    private async merchantLostScope(
+        order: { id: string; status: string; acceptedOfferId?: string | null },
+        vendorId: string,
+        orderPartId: string | null,
+    ): Promise<boolean> {
+        let acceptedOfferStoreId: string | null = null;
+        if (order.acceptedOfferId) {
+            const accepted = await this.prisma.offer.findUnique({
+                where: { id: order.acceptedOfferId },
+                select: { storeId: true },
+            });
+            acceptedOfferStoreId = accepted?.storeId ?? null;
+        }
+
+        let acceptedPartStoreId: string | null = null;
+        if (orderPartId) {
+            const acceptedPart = await this.prisma.offer.findFirst({
+                where: { orderId: order.id, orderPartId, status: 'accepted' },
+                select: { storeId: true },
+            });
+            acceptedPartStoreId = acceptedPart?.storeId ?? null;
+        }
+
+        const acceptedOffers = orderPartId
+            ? []
+            : await this.prisma.offer.findMany({
+                where: { orderId: order.id, status: 'accepted' },
+                select: { storeId: true },
+            });
+
+        return merchantLostOrderChatScope({
+            orderStatus: order.status,
+            vendorId,
+            orderPartId,
+            acceptedOfferStoreId,
+            acceptedPartStoreId,
+            acceptedStoreIds: [...new Set(acceptedOffers.map((offer) => offer.storeId).filter(Boolean))],
         });
     }
 
@@ -94,32 +221,48 @@ export class ChatService {
 
         // 1. Order must exist and belong to the requesting customer
         const order = await this.prisma.order.findUnique({
-            where: { id: orderId }
+            where: { id: orderId },
+            include: { parts: { select: { id: true } } },
         });
         if (!order) throw new NotFoundException('Order not found');
         if (order.customerId !== customerId) {
             throw new ForbiddenException('You do not have access to this order.');
         }
 
-        // 2. Vendor must have an offer on this order (and on this part when provided)
-        const vendorOffer = await this.prisma.offer.findFirst({
-            where: {
-                orderId,
-                storeId: vendorId,
-                ...(partId ? { orderPartId: partId } : {}),
-            },
-            select: { id: true },
-        });
+        const singlePartFallback = order.parts.length === 1 && Boolean(partId);
+
+        // 2. Vendor must have an offer on this order (and on this part when provided).
+        // An existing inquiry chat may be opened by the customer before the merchant prices.
+        const vendorOffer = await this.findVendorOfferCompatible(
+            orderId,
+            vendorId,
+            partId,
+            singlePartFallback,
+        );
         if (!vendorOffer) {
-            throw new ForbiddenException('This merchant has no offer on this order.');
+            const existingInquiry = await this.findOrderChatCompatible(
+                orderId,
+                vendorId,
+                partId,
+                singlePartFallback,
+            );
+            if (!existingInquiry) {
+                throw new ForbiddenException('This merchant has no offer on this order.');
+            }
         }
 
         // Rule: If an offer is already accepted, ONLY that vendor can chat
         if (order.acceptedOfferId) {
             const acceptedOffer = await this.prisma.offer.findUnique({ where: { id: order.acceptedOfferId } });
             if (acceptedOffer && acceptedOffer.storeId !== vendorId) {
-                const existing = await this.findOrderChat(orderId, vendorId, partId);
+                const existing = await this.findOrderChatCompatible(
+                    orderId,
+                    vendorId,
+                    partId,
+                    singlePartFallback,
+                );
                 if (existing) return existing; // likely closed
+                if (!vendorOffer) throw new ForbiddenException('Chat is CLOSED');
 
                 return this.createOrderChatSafe({
                     orderId, vendorId, customerId, orderPartId: partId, status: 'CLOSED', expiryAt: new Date(),
@@ -134,7 +277,12 @@ export class ChatService {
             ])
         ).has('scope');
         if (scopeClosed) {
-            let kept = await this.findOrderChat(orderId, vendorId, partId);
+            let kept = await this.findOrderChatCompatible(
+                orderId,
+                vendorId,
+                partId,
+                singlePartFallback,
+            );
             if (kept) {
                 if (kept.status === 'OPEN') {
                     await this.prisma.orderChat.update({
@@ -147,54 +295,56 @@ export class ChatService {
                         reason: 'ORDER_COMPLETED',
                     });
                 }
-            } else {
+            } else if (vendorOffer) {
                 kept = await this.createOrderChatSafe({
                     orderId, vendorId, customerId, orderPartId: partId, status: 'CLOSED', expiryAt: new Date(),
                 });
             }
+            if (!kept) throw new ForbiddenException('Chat is CLOSED');
             return this.loadOrderChatDto(kept.id);
         }
 
         // Rule: 24h / selection Expiry — ONLY while still in offer/selection phases
         // (never expire chats for cancelled/completed or post-acceptance fulfillment)
-        const now = new Date();
         const orderCreated = new Date(order.createdAt);
-        const diffHours = (now.getTime() - orderCreated.getTime()) / (1000 * 60 * 60);
-
-        let isExpired = false;
-        if (!order.acceptedOfferId && isOfferPhaseOrderStatus(order.status)) {
-            if (order.status === OrderStatus.AWAITING_SELECTION) {
-                if (order.selectionDeadlineAt && now > new Date(order.selectionDeadlineAt)) {
-                    isExpired = true;
-                } else if (!order.selectionDeadlineAt && diffHours > 48) {
-                    // Fallback: 48h from creation (24h collecting + 24h selection)
-                    isExpired = true;
-                }
-            } else if (diffHours > 24) {
-                isExpired = true;
-            }
-        }
+        const isExpired = isOfferPhaseChatExpired(order);
 
         if (isExpired) {
-            const existing = await this.findOrderChat(orderId, vendorId, partId);
+            const existing = await this.findOrderChatCompatible(
+                orderId,
+                vendorId,
+                partId,
+                singlePartFallback,
+            );
             if (existing && existing.status !== 'EXPIRED') {
-                return this.prisma.orderChat.update({
+                const expired = await this.prisma.orderChat.update({
                     where: { id: existing.id },
                     data: { status: 'EXPIRED' }
                 });
+                this.emitChatStatus(existing.id, 'EXPIRED', 'OFFER_PHASE_EXPIRED');
+                return expired;
             }
-            if (!existing) {
+            if (!existing && vendorOffer) {
                 return this.createOrderChatSafe({
                     orderId, vendorId, customerId, orderPartId: partId, status: 'EXPIRED', expiryAt: new Date(),
                 });
             }
+            if (!existing) throw new ForbiddenException('Chat is EXPIRED');
             return existing;
         }
 
         // Normal creation or retrieval
-        let chat = await this.findOrderChat(orderId, vendorId, partId);
+        let chat = await this.findOrderChatCompatible(
+            orderId,
+            vendorId,
+            partId,
+            singlePartFallback,
+        );
 
         if (!chat) {
+            if (!vendorOffer) {
+                throw new ForbiddenException('This merchant has no offer on this order.');
+            }
             // Default expiry only meaningful during offer phase
             const expiryDate = new Date(orderCreated.getTime() + 24 * 60 * 60 * 1000);
             chat = await this.createOrderChatSafe({
@@ -202,6 +352,191 @@ export class ChatService {
             });
         }
 
+        return this.loadOrderChatDto(chat.id);
+    }
+
+    async createOrGetMerchantInquiry(
+        ownerUserId: string,
+        orderId: string,
+        orderPartId?: string | null,
+    ) {
+        const store = await this.prisma.store.findUnique({
+            where: { ownerId: ownerUserId },
+            select: {
+                id: true,
+                ownerId: true,
+                status: true,
+                merchantKind: true,
+                stripeAccountId: true,
+                stripeActivationRequired: true,
+                stripeChargesEnabled: true,
+                stripePayoutsEnabled: true,
+                stripeDetailsSubmitted: true,
+                stripeDisabledReason: true,
+                stripeRequirementsDue: true,
+                stripeRequirementsPending: true,
+                stripeOnboarded: true,
+                selectedMakes: true,
+                selectedModels: true,
+                visibilityRestricted: true,
+                visibilityRate: true,
+                offerBiddingRestrictedUntil: true,
+            },
+        });
+        if (!store) throw new ForbiddenException('You need a Store to start an inquiry chat.');
+
+        const order = await this.prisma.order.findUnique({
+            where: { id: orderId },
+            select: {
+                id: true,
+                customerId: true,
+                status: true,
+                orderNumber: true,
+                vehicleMake: true,
+                vehicleModel: true,
+                createdAt: true,
+                acceptedOfferId: true,
+                offersStopAt: true,
+                revealOffersAt: true,
+                selectionDeadlineAt: true,
+                parts: { select: { id: true } },
+            },
+        });
+        if (!order) throw new NotFoundException('Order not found');
+
+        const partScope = resolveMerchantInquiryPartId(
+            order.parts.map((part) => part.id),
+            orderPartId,
+        );
+        if (partScope.deny === 'PART_REQUIRED') {
+            throw new BadRequestException('orderPartId is required for this order.');
+        }
+        if (partScope.deny === 'PART_NOT_ON_ORDER') {
+            throw new BadRequestException('Selected part does not belong to this order.');
+        }
+        if (partScope.deny === 'PART_SCOPE_MISMATCH') {
+            throw new BadRequestException('This order does not use part-level chats.');
+        }
+        const partId = partScope.partId;
+        const singlePartFallback = order.parts.length === 1 && Boolean(partId);
+
+        const existing = await this.findOrderChatCompatible(
+            orderId,
+            store.id,
+            partId,
+            singlePartFallback,
+        );
+        const vendorOffer = await this.findVendorOfferCompatible(
+            orderId,
+            store.id,
+            partId,
+            singlePartFallback,
+        );
+
+        const scopeClosed = (
+            await this.findClosableOrderChatIds([
+                {
+                    id: 'scope',
+                    type: 'order',
+                    orderId,
+                    vendorId: store.id,
+                    orderPartId: partId,
+                    order: { status: order.status },
+                },
+            ])
+        ).has('scope');
+        if (scopeClosed) {
+            if (existing?.status === 'OPEN') {
+                await this.prisma.orderChat.update({
+                    where: { id: existing.id },
+                    data: { status: 'CLOSED' },
+                });
+                this.emitChatStatus(existing.id, 'CLOSED', 'ORDER_COMPLETED');
+            }
+            if (existing) return this.loadOrderChatDto(existing.id);
+            throw new ForbiddenException('Chat is CLOSED');
+        }
+
+        if (await this.merchantLostScope(order, store.id, partId)) {
+            if (existing?.status === 'OPEN') {
+                await this.prisma.orderChat.update({
+                    where: { id: existing.id },
+                    data: { status: 'CLOSED' },
+                });
+                this.emitChatStatus(existing.id, 'CLOSED', 'OFFER_ACCEPTED_ELSEWHERE');
+            }
+            if (existing) return this.loadOrderChatDto(existing.id);
+            throw new ForbiddenException('Chat is CLOSED');
+        }
+
+        if (isOfferPhaseChatExpired(order)) {
+            if (existing && existing.status !== 'EXPIRED') {
+                await this.prisma.orderChat.update({
+                    where: { id: existing.id },
+                    data: { status: 'EXPIRED' },
+                });
+                this.emitChatStatus(existing.id, 'EXPIRED', 'OFFER_PHASE_EXPIRED');
+            }
+            if (existing) return this.loadOrderChatDto(existing.id);
+            throw new ForbiddenException('Chat is EXPIRED');
+        }
+
+        if (existing) {
+            return this.loadOrderChatDto(existing.id);
+        }
+
+        if (!vendorOffer) {
+            const acceptedOnPart = partId
+                ? await this.prisma.offer.findFirst({
+                    where: { orderId, orderPartId: partId, status: 'accepted' },
+                    select: { id: true },
+                })
+                : null;
+            if (acceptedOnPart) {
+                throw new ForbiddenException('This part is no longer open for inquiry.');
+            }
+
+            const deny = denyReasonForNewMerchantInquiry({
+                canOffer: canSubmitOffers(store),
+                biddingRestrictedUntil: store.offerBiddingRestrictedUntil,
+                order,
+                store,
+            });
+            if (deny === 'STORE_CANNOT_OFFER') {
+                throw new ForbiddenException(denyReasonForOfferGate(store));
+            }
+            if (deny === 'BIDDING_RESTRICTED') {
+                throw new ForbiddenException('Offer bidding is restricted for this store.');
+            }
+            if (deny) {
+                throw new ForbiddenException('This order is not open for merchant inquiry.');
+            }
+        } else if (!isOfferPhaseOrderStatus(order.status) && shouldCloseOrderChat(order.status)) {
+            throw new ForbiddenException('Chat is CLOSED');
+        }
+
+        const expiryDate = new Date(new Date(order.createdAt).getTime() + 24 * 60 * 60 * 1000);
+        const raced = await this.findOrderChatCompatible(
+            orderId,
+            store.id,
+            partId,
+            singlePartFallback,
+        );
+        if (raced) return this.loadOrderChatDto(raced.id);
+
+        const chat = await this.createOrderChatSafe({
+            orderId,
+            vendorId: store.id,
+            customerId: order.customerId,
+            orderPartId: partId,
+            status: 'OPEN',
+            expiryAt: expiryDate,
+        });
+        if (chat.status !== 'OPEN') {
+            return this.loadOrderChatDto(chat.id);
+        }
+
+        this.notifyChatList(chat.id, [order.customerId, store.ownerId]);
         return this.loadOrderChatDto(chat.id);
     }
 
@@ -454,7 +789,15 @@ export class ChatService {
             include: { 
                 customer: { select: { id: true, name: true } }, 
                 vendor: { select: { id: true, name: true, ownerId: true } },
-                order: { select: { id: true, status: true } },
+                order: {
+                    select: {
+                        id: true,
+                        status: true,
+                        createdAt: true,
+                        acceptedOfferId: true,
+                        selectionDeadlineAt: true,
+                    },
+                },
             } 
         });
         if (!chat) throw new NotFoundException('Chat not found');
@@ -468,16 +811,42 @@ export class ChatService {
                     include: {
                         customer: { select: { id: true, name: true } },
                         vendor: { select: { id: true, name: true, ownerId: true } },
-                        order: { select: { id: true, status: true } },
+                        order: {
+                            select: {
+                                id: true,
+                                status: true,
+                                createdAt: true,
+                                acceptedOfferId: true,
+                                selectionDeadlineAt: true,
+                            },
+                        },
                     },
                 });
-                this.chatGateway.server.to(chatId).emit('chatStatusChanged', {
-                    chatId,
-                    status: 'CLOSED',
-                    reason: 'ORDER_COMPLETED',
-                });
+                this.emitChatStatus(chatId, 'CLOSED', 'ORDER_COMPLETED');
             }
             throw new ForbiddenException('Chat is CLOSED');
+        }
+
+        if (chat.type === 'order' && chat.order && chat.vendorId && senderId) {
+            if (await this.merchantLostScope(chat.order, chat.vendorId, chat.orderPartId ?? null)) {
+                if (chat.status === 'OPEN') {
+                    await this.prisma.orderChat.update({
+                        where: { id: chat.id },
+                        data: { status: 'CLOSED' },
+                    });
+                    this.emitChatStatus(chat.id, 'CLOSED', 'OFFER_ACCEPTED_ELSEWHERE');
+                }
+                throw new ForbiddenException('Chat is CLOSED');
+            }
+
+            if (chat.status === 'OPEN' && isOfferPhaseChatExpired(chat.order)) {
+                await this.prisma.orderChat.update({
+                    where: { id: chat.id },
+                    data: { status: 'EXPIRED' },
+                });
+                this.emitChatStatus(chat.id, 'EXPIRED', 'OFFER_PHASE_EXPIRED');
+                throw new ForbiddenException('Chat is EXPIRED');
+            }
         }
 
         if (chat.status === 'CLOSED' || chat.status === 'EXPIRED') {
@@ -958,14 +1327,26 @@ export class ChatService {
 
     async closeOtherChats(orderId: string, acceptedVendorId: string) {
         // Called when an Offer is accepted
-        await this.prisma.orderChat.updateMany({
-            where: {
+        await this.closeOpenChatsWhere(
+            {
                 orderId: orderId,
                 vendorId: { not: acceptedVendorId },
-                status: 'OPEN'
             },
-            data: { status: 'CLOSED' }
-        });
+            'OFFER_ACCEPTED_ELSEWHERE',
+        );
+    }
+
+    /** Same close set as the previous multi-part updateMany, plus a live status event. */
+    async closeOpenOrderChats(
+        where: {
+            orderId: string;
+            type?: string;
+            orderPartId?: string;
+            vendorId?: { not?: string; notIn?: string[] };
+        },
+        reason = 'OFFER_ACCEPTED_ELSEWHERE',
+    ) {
+        await this.closeOpenChatsWhere(where, reason);
     }
 
     /**

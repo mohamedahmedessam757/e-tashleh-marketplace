@@ -13,3 +13,13 @@ export class InitChatDto {
     @IsOptional()
     orderPartId?: string;
 }
+
+export class MerchantInitChatDto {
+    @IsUUID()
+    @IsNotEmpty()
+    orderId: string;
+
+    @IsUUID()
+    @IsOptional()
+    orderPartId?: string;
+}

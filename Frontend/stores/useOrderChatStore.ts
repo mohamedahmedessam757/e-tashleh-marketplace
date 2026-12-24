@@ -66,6 +66,7 @@ interface OrderChatState {
 
     // Actions
     fetchChat: (orderId: string, vendorId: string, orderPartId?: string | null) => Promise<any>;
+    fetchMerchantInquiryChat: (orderId: string, orderPartId?: string | null) => Promise<any>;
     loadChat: (chatId: string) => Promise<void>;
     fetchChats: (silent?: boolean) => Promise<void>;
     createSupportChat: (subject: string, message: string, orderId?: string, mediaUrl?: string, mediaType?: string, mediaName?: string, priority?: string) => Promise<void>;
@@ -161,6 +162,40 @@ export const useOrderChatStore = create<OrderChatState>((set, get) => ({
 
         } catch (error: any) {
             console.error('Failed to fetch chat:', error);
+            set({ error: error.message || 'Failed to load chat', isChatContentLoading: false });
+            throw error;
+        }
+    },
+    fetchMerchantInquiryChat: async (orderId: string, orderPartId?: string | null) => {
+        set({ isChatContentLoading: true, error: null });
+        try {
+            const response = await api.post('/chats/merchant-init', {
+                orderId,
+                ...(orderPartId ? { orderPartId } : {}),
+            });
+            const chat = response.data;
+            const mappedMessages = (chat.messages || []).map(mapSupabaseMessage);
+            const activeChatData = { ...chat, messages: mappedMessages };
+
+            set((state) => {
+                const existingChatIndex = state.chats.findIndex(c => c.id === chat.id);
+                const newChats = [...state.chats];
+                if (existingChatIndex >= 0) {
+                    newChats[existingChatIndex] = { ...newChats[existingChatIndex], ...chat };
+                } else {
+                    newChats.unshift(chat);
+                }
+                return {
+                    chats: newChats,
+                    activeChat: activeChatData,
+                    isChatContentLoading: false
+                };
+            });
+
+            get().subscribeToChat(chat.id);
+            return activeChatData;
+        } catch (error: any) {
+            console.error('Failed to fetch merchant inquiry chat:', error);
             set({ error: error.message || 'Failed to load chat', isChatContentLoading: false });
             throw error;
         }

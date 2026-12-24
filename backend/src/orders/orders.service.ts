@@ -2613,13 +2613,9 @@ export class OrdersService {
                 if (winningStoreIds.length === 1) {
                     await this.chatService.closeOtherChats(orderId, winningStoreIds[0]);
                 } else if (winningStoreIds.length > 1) {
-                    await this.prisma.orderChat.updateMany({
-                        where: {
-                            orderId,
-                            status: 'OPEN',
-                            vendorId: { notIn: winningStoreIds },
-                        },
-                        data: { status: 'CLOSED' },
+                    await this.chatService.closeOpenOrderChats({
+                        orderId,
+                        vendorId: { notIn: winningStoreIds },
                     });
                 }
 
@@ -2629,15 +2625,11 @@ export class OrdersService {
                 });
                 for (const accepted of acceptedPerPart) {
                     if (!accepted.orderPartId || !accepted.storeId) continue;
-                    await this.prisma.orderChat.updateMany({
-                        where: {
-                            orderId,
-                            type: 'order',
-                            status: 'OPEN',
-                            orderPartId: accepted.orderPartId,
-                            vendorId: { not: accepted.storeId },
-                        },
-                        data: { status: 'CLOSED' },
+                    await this.chatService.closeOpenOrderChats({
+                        orderId,
+                        type: 'order',
+                        orderPartId: accepted.orderPartId,
+                        vendorId: { not: accepted.storeId },
                     });
                 }
             } catch (e) {

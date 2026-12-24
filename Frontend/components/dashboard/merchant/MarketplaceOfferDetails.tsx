@@ -7,6 +7,9 @@ import { shippingClassShortLabel } from '../../../utils/shippingClass';
 import { shippingCountryLabel } from '../../../utils/shippingCountries';
 import { useOrderById } from '../../../hooks/useOrderById';
 import { useOrderRealtimeSync } from '../../../hooks/useOrderRealtimeSync';
+import { useOrderChatStore } from '../../../stores/useOrderChatStore';
+import { useNotificationStore } from '../../../stores/useNotificationStore';
+import { isOrderChatClosedStatus } from '../../../utils/orderChatLock';
 import { useEnforceExpiredOrderSla } from '../../../hooks/useEnforceExpiredOrderSla';
 import { getDisplayOrderStatus } from '../../../utils/orderExpiryHelpers';
 import { useVendorStore } from '../../../stores/useVendorStore';
@@ -133,9 +136,10 @@ const MarketplaceDetailsSkeleton = ({ isAr }: { isAr: boolean }) => (
 interface MarketplaceOfferDetailsProps {
     orderId: string;
     onBack: () => void;
+    onNavigate?: (path: string, id?: any) => void;
 }
 
-export const MarketplaceOfferDetails: React.FC<MarketplaceOfferDetailsProps> = ({ orderId, onBack }) => {
+export const MarketplaceOfferDetails: React.FC<MarketplaceOfferDetailsProps> = ({ orderId, onBack, onNavigate }) => {
     const { t, language } = useLanguage();
     // Confirm Stripe settlement return (?settlementPayment=) and refresh cases
     useShippingPaymentReturn(true, 'merchant');
@@ -872,6 +876,95 @@ export const MarketplaceOfferDetails: React.FC<MarketplaceOfferDetailsProps> = (
     };
 
     const hasSubmittedAny = myOffers.some((o: any) => isActiveMerchantOffer(o));
+    const { fetchMerchantInquiryChat } = useOrderChatStore();
+    const [inquiryChatLoadingKey, setInquiryChatLoadingKey] = useState<string | null>(null);
+
+    const inquiryPartIdForOrder = (): string | null => {
+        if (order?.parts?.length === 1 && order.parts[0]?.id) return String(order.parts[0].id);
+        if (order?.parts && order.parts.length > 1) return null;
+        return null;
+    };
+
+    const merchantHasOfferOnScope = (partId: string | null) => {
+        if (!partId) return myOffers.some((offer: any) => isActiveMerchantOffer(offer));
+        return myOffers.some((offer: any) => {
+            if (!isActiveMerchantOffer(offer)) return false;
+            const offerPartId = offer.orderPartId || offer.order_part_id || null;
+            if (offerPartId) return String(offerPartId) === String(partId);
+            return Boolean(order?.parts?.length === 1 && String(order.parts[0]?.id) === String(partId));
+        });
+    };
+
+    const canShowMerchantChat = (partId: string | null) => {
+        if (!order || isOrderChatClosedStatus(order.status)) return false;
+        if (order.parts && order.parts.length > 1 && !partId) return false;
+        const collecting = order.status === 'AWAITING_OFFERS' || order.status === 'COLLECTING_OFFERS';
+        if (collecting && !isBiddingStopped(order) && !monthlyDeletionMetrics.isBiddingRestricted) return true;
+        if (order.status === 'AWAITING_SELECTION') return true;
+        if (merchantHasOfferOnScope(partId)) return true;
+        return false;
+    };
+
+    const openMerchantInquiryChat = async (partId: string | null) => {
+        if (!order?.id || !onNavigate) return;
+        const loadingKey = partId || 'order';
+        setInquiryChatLoadingKey(loadingKey);
+        try {
+            const chat = await fetchMerchantInquiryChat(String(order.id), partId);
+            if (!chat?.id) {
+                throw new Error(exploreOfferT?.inquiryChatFailed || (isAr ? 'تعذر فتح محادثة الاستفسار' : 'Could not open the inquiry chat'));
+            }
+            if (chat.status && chat.status !== 'OPEN') {
+                useNotificationStore.getState().addNotification({
+                    type: 'SYSTEM',
+                    titleAr: 'المحادثة مغلقة',
+                    titleEn: 'Chat Closed',
+                    messageAr: exploreOfferT?.inquiryChatClosed || 'المحادثة مغلقة لهذا الطلب أو لهذه القطعة',
+                    messageEn: 'Chat is closed for this order or part',
+                    recipientRole: 'MERCHANT',
+                });
+                return;
+            }
+            onNavigate('chats', chat.id);
+        } catch (error: any) {
+            const apiMessage = error?.response?.data?.message;
+            useNotificationStore.getState().addNotification({
+                type: 'SYSTEM',
+                titleAr: 'فشل فتح المحادثة',
+                titleEn: 'Failed to Open Chat',
+                messageAr: apiMessage || exploreOfferT?.inquiryChatFailed || 'تعذر فتح محادثة الاستفسار',
+                messageEn: apiMessage || 'Could not open the inquiry chat',
+                recipientRole: 'MERCHANT',
+            });
+        } finally {
+            setInquiryChatLoadingKey(null);
+        }
+    };
+
+    const renderMerchantChatButton = (partId: string | null, compact = false) => {
+        if (!canShowMerchantChat(partId)) return null;
+        const loadingKey = partId || 'order';
+        const loading = inquiryChatLoadingKey === loadingKey;
+        const label = merchantHasOfferOnScope(partId)
+            ? (exploreOfferT?.openOrderChatBtn || (isAr ? 'فتح المحادثة' : 'Open chat'))
+            : (exploreOfferT?.inquiryChatBtn || (isAr ? 'استفسار قبل العرض' : 'Ask before offering'));
+        return (
+            <button
+                type="button"
+                onClick={() => openMerchantInquiryChat(partId)}
+                disabled={loading || !onNavigate}
+                aria-label={label}
+                className={`w-full min-h-[48px] rounded-xl font-bold border transition-colors flex items-center justify-center gap-2 ${
+                    compact ? 'mt-4 py-3 text-sm' : 'py-3 text-sm'
+                } bg-blue-500/15 border-blue-400/40 text-blue-300 hover:bg-blue-500/25 hover:text-blue-200 ${
+                    loading || !onNavigate ? 'opacity-50 pointer-events-none' : ''
+                }`}
+            >
+                {loading ? <Loader2 size={18} className="animate-spin" /> : <MessageCircle size={18} />}
+                <span>{label}</span>
+            </button>
+        );
+    };
 
     const modificationMetrics = useMemo(
         () => getOfferModificationMetrics(performance),
@@ -2502,6 +2595,7 @@ export const MarketplaceOfferDetails: React.FC<MarketplaceOfferDetailsProps> = (
                                                 )}
                                             </div>
                                         </div>
+                                        {order.parts.length > 1 && renderMerchantChatButton(String(part.id), true)}
                                     </GlassCard>
                                 );
                             })
@@ -3185,6 +3279,8 @@ export const MarketplaceOfferDetails: React.FC<MarketplaceOfferDetailsProps> = (
                                         </motion.div>
                                     );
                                 })()}
+
+                                {(!order.parts || order.parts.length <= 1) && renderMerchantChatButton(inquiryPartIdForOrder())}
 
                                 {(() => {
                                     const progressiveStates = ['AWAITING_PAYMENT', 'PREPARATION', 'DELAYED_PREPARATION', 'PREPARED', 'VERIFICATION', 'VERIFICATION_SUCCESS', 'READY_FOR_SHIPPING', 'PARTIALLY_SHIPPED', 'PARTIALLY_DELIVERED', 'NON_MATCHING', 'CORRECTION_PERIOD', 'CORRECTION_SUBMITTED', 'SHIPPED', 'DELIVERED', 'COMPLETED', 'RETURN_REQUESTED', 'RETURN_APPROVED', 'DISPUTED', 'RETURNED', 'WARRANTY_ACTIVE', 'WARRANTY_EXPIRED'];

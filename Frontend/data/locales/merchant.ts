@@ -663,6 +663,10 @@ export const merchant = {
       },
       blockedFromOrder: 'لا يمكنك التقديم على هذا الطلب حالياً.',
       biddingStopped: 'توقفت المزايدة — الساعة الأخيرة قبل كشف العروض',
+      inquiryChatBtn: 'استفسار قبل العرض',
+      openOrderChatBtn: 'فتح المحادثة',
+      inquiryChatFailed: 'تعذر فتح محادثة الاستفسار',
+      inquiryChatClosed: 'المحادثة مغلقة لهذا الطلب أو لهذه القطعة',
       governance: {
         editWindow: 'يمكنك تعديل أو إلغاء عرضك حتى ساعة قبل كشف العروض للعميل.',
         voluntaryWindow: 'إلغاء وحذف العرض يسجّل مخالفة، ويمكنك تقديم عرض جديد على نفس القطعة قبل الساعة الأخيرة.',
@@ -1698,6 +1702,10 @@ export const merchant = {
       },
       blockedFromOrder: 'You cannot bid on this request right now.',
       biddingStopped: 'Bidding closed — final hour before offer reveal',
+      inquiryChatBtn: 'Ask before offering',
+      openOrderChatBtn: 'Open chat',
+      inquiryChatFailed: 'Could not open the inquiry chat',
+      inquiryChatClosed: 'Chat is closed for this order or part',
       governance: {
         editWindow: 'You can edit or cancel your offer until 1 hour before offers are revealed to the customer.',
         voluntaryWindow: 'Cancelling and deleting an offer records a violation; you may re-bid on the same part before the final hour.',
