@@ -67,7 +67,7 @@ interface OrderChatState {
     // Actions
     fetchChat: (orderId: string, vendorId: string, orderPartId?: string | null) => Promise<any>;
     fetchMerchantInquiryChat: (orderId: string, orderPartId?: string | null) => Promise<any>;
-    loadChat: (chatId: string) => Promise<void>;
+    loadChat: (chatId: string) => Promise<boolean>;
     fetchChats: (silent?: boolean) => Promise<void>;
     createSupportChat: (subject: string, message: string, orderId?: string, mediaUrl?: string, mediaType?: string, mediaName?: string, priority?: string) => Promise<void>;
     setActiveChat: (chatId: string) => void;
@@ -206,15 +206,35 @@ export const useOrderChatStore = create<OrderChatState>((set, get) => ({
         try {
             const response = await api.get(`/chats/${chatId}`);
             const chat = response.data;
+            if (!chat?.id) {
+                throw new Error('Chat was loaded but no ID was returned.');
+            }
 
             // Use the messages included in the API response
             const mappedMessages = (chat.messages || []).map(mapSupabaseMessage);
-            set({ activeChat: { ...chat, messages: mappedMessages }, isChatContentLoading: false });
+            const activeChatData = { ...chat, messages: mappedMessages };
+            set((state) => {
+                const existingChatIndex = state.chats.findIndex((c) => c.id === chat.id);
+                const newChats = [...state.chats];
+                if (existingChatIndex >= 0) {
+                    newChats[existingChatIndex] = { ...newChats[existingChatIndex], ...chat };
+                } else {
+                    newChats.unshift(chat);
+                }
+                return {
+                    chats: newChats,
+                    activeChat: activeChatData,
+                    isChatContentLoading: false,
+                    error: null,
+                };
+            });
 
             get().subscribeToChat(chat.id);
+            return true;
         } catch (error: any) {
             console.error('Failed to load chat by ID:', error);
             set({ error: error.message || 'Failed to load chat', isChatContentLoading: false });
+            return false;
         }
     },
     createSupportChat: async (subject: string, message: string, orderId?: string, mediaUrl?: string, mediaType?: string, mediaName?: string, priority?: string) => {
@@ -361,8 +381,12 @@ export const useOrderChatStore = create<OrderChatState>((set, get) => ({
             // Set chat immediately with empty messages (instant UI response)
             set({ activeChat: { ...chat, messages: [] }, error: null });
             // Load messages in background (silent, no skeleton)
-            get().loadChat(chat.id);
+            void get().loadChat(chat.id);
+            return;
         }
+
+        // Deep-link / order button: the chat may not be in the inbox list yet.
+        void get().loadChat(chatId);
     },
 
     toggleTranslation: async (chatId: string, enabled: boolean, rolePreference?: string) => {

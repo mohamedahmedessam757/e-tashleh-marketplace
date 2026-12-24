@@ -1,10 +1,10 @@
-
 import React, { useEffect, useRef } from 'react';
 import { ChatList } from './ChatList';
 import { ChatWindow } from './ChatWindow';
 import { GlassCard } from '../../ui/GlassCard';
 import { useChatStore } from '../../../stores/useChatStore';
 import { useOrderChatStore } from '../../../stores/useOrderChatStore';
+import { useLanguage } from '../../../contexts/LanguageContext';
 
 interface ChatLayoutProps {
   onNavigateToCheckout: () => void;
@@ -17,57 +17,71 @@ export const ChatLayout: React.FC<ChatLayoutProps> = ({
   onNavigateToOrder,
   viewId,
 }) => {
+  const { language } = useLanguage();
   const { setActiveChat: setSupportChat, chats: supportChats, activeChatId } = useChatStore();
-  const { setActiveChat: setOrderChat, chats: orderChats, activeChat, loadChat } = useOrderChatStore();
-  const processedViewIdRef = useRef<string | null>(null);
+  const {
+    activeChat,
+    loadChat,
+    error: chatError,
+    isChatContentLoading,
+  } = useOrderChatStore();
+  const openingViewIdRef = useRef<string | null>(null);
 
   const hasActiveChat = !!activeChatId || !!activeChat;
+  const viewChatReady = !!viewId && (activeChat?.id === viewId || activeChatId === viewId);
 
-  useEffect(() => {
-    if (!viewId) return;
-    
-    // Skip if we already processed this viewId
-    if (processedViewIdRef.current === viewId) return;
-
-    // Case 1: activeChat is already set to this viewId (from fetchChat in OrderDetails)
-    // No action needed — the store already has the right state
-    if (activeChat?.id === viewId) {
-      processedViewIdRef.current = viewId;
-      return;
-    }
-
-    // Case 2: Chat exists in the loaded order/support list from the chats API
-    const isOrderChat = orderChats.some(c => c.id === viewId);
-    if (isOrderChat) {
-      setOrderChat(viewId);
-      processedViewIdRef.current = viewId;
-      return;
-    }
-
-    // Case 3: Legacy ticket chats that are not in the order chat list
-    const isSupportChat = supportChats.some(c => c.id === viewId);
-    if (isSupportChat) {
-      setSupportChat(viewId);
-      processedViewIdRef.current = viewId;
-      return;
-    }
-
-    // Case 4: Chat not found in any list yet (race condition — chats not loaded)
-    // Load it directly from the backend by ID
-    loadChat(viewId);
-    processedViewIdRef.current = viewId;
-
-  }, [viewId, orderChats, supportChats, activeChat?.id, setOrderChat, setSupportChat, loadChat]);
-
-  // Reset ref when viewId changes to allow re-processing
   useEffect(() => {
     if (!viewId) {
-      processedViewIdRef.current = null;
+      openingViewIdRef.current = null;
+      return;
     }
-  }, [viewId]);
+
+    if (activeChat?.id === viewId || activeChatId === viewId) {
+      openingViewIdRef.current = viewId;
+      return;
+    }
+
+    const isSupportChat = supportChats.some((c) => c.id === viewId);
+    if (isSupportChat) {
+      setSupportChat(viewId);
+      openingViewIdRef.current = viewId;
+      return;
+    }
+
+    if (openingViewIdRef.current === viewId) return;
+    openingViewIdRef.current = viewId;
+
+    let cancelled = false;
+    const openRequestedChat = async () => {
+      const opened = await loadChat(viewId);
+      if (cancelled) return;
+      if (opened || useOrderChatStore.getState().activeChat?.id === viewId) return;
+
+      const retried = await loadChat(viewId);
+      if (cancelled) return;
+      if (!retried && useOrderChatStore.getState().activeChat?.id !== viewId) {
+        openingViewIdRef.current = null;
+      }
+    };
+
+    void openRequestedChat();
+    return () => {
+      cancelled = true;
+      if (useOrderChatStore.getState().activeChat?.id !== viewId) {
+        openingViewIdRef.current = null;
+      }
+    };
+  }, [viewId, supportChats, activeChat?.id, activeChatId, setSupportChat, loadChat]);
 
   return (
     <div className="h-full min-h-0 w-full flex-1 flex flex-col overflow-hidden">
+      {viewId && !viewChatReady && chatError && !isChatContentLoading && (
+        <div className="shrink-0 px-4 py-3 bg-red-500/10 border-b border-red-500/20 text-red-300 text-sm font-bold text-center">
+          {language === 'ar'
+            ? 'تعذر فتح المحادثة. ارجع للطلب وحاول مرة أخرى.'
+            : 'Could not open the chat. Go back to the order and try again.'}
+        </div>
+      )}
       <GlassCard
         enableHover={false}
         enableBlur={false}

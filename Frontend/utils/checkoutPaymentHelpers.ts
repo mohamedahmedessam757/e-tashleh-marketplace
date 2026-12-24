@@ -81,9 +81,19 @@ export function hasRemainingPaymentDue(order: {
   return accepted.some((o) => !isOfferConsideredPaid(o, paidIds));
 }
 
+function isCustomerVisibleCheckoutOffer(offer: {
+  status?: string;
+  isWithdrawn?: boolean;
+  shippingReviewStatus?: string | null;
+}): boolean {
+  if (offer.isWithdrawn) return false;
+  const review = String(offer.shippingReviewStatus || 'NONE').toUpperCase();
+  return review === 'NONE' || review === 'APPROVED';
+}
+
 /**
- * True when every part that still has active (pending/accepted, non-withdrawn) offers
- * has at least one accepted offer. Parts with no active offers do not block checkout.
+ * True when every part that still has a customer-visible pending/accepted offer
+ * has at least one accepted offer. Parts with no visible active offers do not block checkout.
  * Single-part / no-parts orders with any accepted offer are ready.
  */
 export function areAllPartsReadyForCheckout(order: {
@@ -93,16 +103,13 @@ export function areAllPartsReadyForCheckout(order: {
     orderPartId?: string | null;
     status?: string;
     isWithdrawn?: boolean;
+    shippingReviewStatus?: string | null;
   }>;
 }): boolean {
   const parts = order.parts ?? [];
-  const offers = order.offers ?? [];
+  const offers = (order.offers ?? []).filter(isCustomerVisibleCheckoutOffer);
 
-  const isActiveSelectable = (o: {
-    status?: string;
-    isWithdrawn?: boolean;
-  }) => {
-    if (o.isWithdrawn) return false;
+  const isActiveSelectable = (o: { status?: string }) => {
     const s = String(o.status || '').toUpperCase();
     return s === 'PENDING' || isAcceptedOfferStatus(o.status);
   };

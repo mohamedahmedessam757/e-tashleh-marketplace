@@ -338,7 +338,10 @@ export const OfferCard: React.FC<OfferProps> = memo(({
                         ) : (
                             <button
                                 type="button"
-                                onClick={onChat}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onChat();
+                                }}
                                 disabled={acceptLoading || disabled}
                                 aria-label={chatLabel}
                                 title={chatLabel}

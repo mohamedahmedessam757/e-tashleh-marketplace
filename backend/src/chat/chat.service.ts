@@ -261,12 +261,13 @@ export class ChatService {
                     partId,
                     singlePartFallback,
                 );
-                if (existing) return existing; // likely closed
+                if (existing) return this.loadOrderChatDto(existing.id); // likely closed
                 if (!vendorOffer) throw new ForbiddenException('Chat is CLOSED');
 
-                return this.createOrderChatSafe({
+                const closedChat = await this.createOrderChatSafe({
                     orderId, vendorId, customerId, orderPartId: partId, status: 'CLOSED', expiryAt: new Date(),
                 });
+                return this.loadOrderChatDto(closedChat.id);
             }
         }
 
@@ -322,15 +323,16 @@ export class ChatService {
                     data: { status: 'EXPIRED' }
                 });
                 this.emitChatStatus(existing.id, 'EXPIRED', 'OFFER_PHASE_EXPIRED');
-                return expired;
+                return this.loadOrderChatDto(expired.id);
             }
             if (!existing && vendorOffer) {
-                return this.createOrderChatSafe({
+                const createdExpired = await this.createOrderChatSafe({
                     orderId, vendorId, customerId, orderPartId: partId, status: 'EXPIRED', expiryAt: new Date(),
                 });
+                return this.loadOrderChatDto(createdExpired.id);
             }
             if (!existing) throw new ForbiddenException('Chat is EXPIRED');
-            return existing;
+            return this.loadOrderChatDto(existing.id);
         }
 
         // Normal creation or retrieval

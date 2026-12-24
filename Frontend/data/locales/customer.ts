@@ -421,7 +421,7 @@ export const customer = {
     },
     checkout: {
       title: 'إتمام الطلب',
-      common: { back: 'رجوع', continue: 'المتابعة لتأكيد الطلب', payNow: 'دفع الآن', editData: 'تعديل البيانات', selectAllOffersBeforeContinue: 'يجب اختيار عرض لجميع القطع قبل المتابعة' },
+      common: { back: 'رجوع', continue: 'المتابعة لتأكيد الطلب', payNow: 'دفع الآن', editData: 'تعديل البيانات', selectAllOffersBeforeContinue: 'يجب قبول عرض لكل قطعة ما زال عليها عرض متاح قبل المتابعة' },
       steps: { address: 'تأكيد بيانات الشحن', summary: 'الفاتورة', finalReview: 'تأكيد الطلبات', payment: 'الدفع', confirm: 'التأكيد' },
       finalReview: {
         title: "مراجعة نهائية قبل إتمام عملية الشراء",
@@ -1528,7 +1528,7 @@ export const customer = {
     },
     checkout: {
       title: 'Checkout',
-      common: { back: 'Back', continue: 'Continue to Confirm', payNow: 'Pay Now', editData: 'Edit Data', selectAllOffersBeforeContinue: 'Select an offer for every part before continuing' },
+      common: { back: 'Back', continue: 'Continue to Confirm', payNow: 'Pay Now', editData: 'Edit Data', selectAllOffersBeforeContinue: 'Accept an offer for every part that still has an available offer before continuing' },
       steps: { address: 'Shipping Confirmation', summary: 'Invoice', finalReview: 'Order Confirmation', payment: 'Payment', confirm: 'Confirm' },
       finalReview: {
         title: "Final review before completing the purchase",

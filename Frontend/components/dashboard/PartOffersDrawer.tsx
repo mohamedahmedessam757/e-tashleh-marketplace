@@ -370,8 +370,7 @@ export const PartOffersDrawer: React.FC<PartOffersDrawerProps> = ({
 
     const handleChat = useCallback((offer: any) => {
         onChat(offer);
-        onClose();
-    }, [onChat, onClose]);
+    }, [onChat]);
 
     const handlersRef = useRef<OfferHandlers>({
         accept: handleAccept,

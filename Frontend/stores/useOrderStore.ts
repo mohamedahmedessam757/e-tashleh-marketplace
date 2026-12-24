@@ -1332,11 +1332,11 @@ export const useOrderStore = create<OrderState>((set, get) => ({
         // Optimistic UI Update first
         set((state) => ({
             orders: state.orders.map(o => {
-                if (o.id !== orderId) return o;
+                if (String(o.id) !== String(orderId)) return o;
                 return {
                     ...o,
                     offers: o.offers?.map(offer =>
-                        offer.id === offerId ? { ...offer, status: 'rejected' } : offer
+                        String(offer.id) === String(offerId) ? { ...offer, status: 'rejected' } : offer
                     )
                 };
             })
@@ -1344,9 +1344,11 @@ export const useOrderStore = create<OrderState>((set, get) => ({
 
         try {
             await ordersApi.rejectOffer(orderId, offerId, { reason, customReason });
+            await get().fetchOrder(orderId);
         } catch (error) {
             console.error("Failed to reject offer", error);
-            await get().silentFetch();
+            await get().fetchOrder(orderId);
+            throw error;
         }
     },
 

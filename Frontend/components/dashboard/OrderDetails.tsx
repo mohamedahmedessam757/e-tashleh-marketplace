@@ -14,7 +14,7 @@ import { formatOrderDisplayId } from '../../utils/orderDisplayId';
 import { resolveWarrantyClaimFromOffer } from '../../utils/resolveCasePartName';
 import { OfferCard } from './OfferCard';
 import { PartOffersDrawer } from './PartOffersDrawer';
-import { ChevronRight, ChevronLeft, Calendar, FileText, Package, Clock, Shield, Truck, Search, MapPin, Star, AlertTriangle, RefreshCcw, CheckCircle2, XCircle, Loader2, Eye, ChevronDown, ChevronUp, ExternalLink, Lock, ShoppingBag } from 'lucide-react';
+import { ChevronRight, ChevronLeft, Calendar, FileText, Package, Clock, Shield, Truck, Search, MapPin, Star, AlertTriangle, RefreshCcw, CheckCircle2, XCircle, Loader2, Eye, ChevronUp, ExternalLink, Lock, ShoppingBag } from 'lucide-react';
 import { CloseIconButton } from '../ui/CloseIconButton';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useCheckoutStore } from '../../stores/useCheckoutStore';
@@ -108,6 +108,18 @@ interface OrderDetailsProps {
     onBack: () => void;
     onNavigate: (path: string, id?: any) => void;
 }
+
+const REJECT_REASON_OPTIONS: Array<{ value: string; ar: string; en: string }> = [
+    { value: 'السعر مرتفع جداً', ar: 'السعر مرتفع جداً', en: 'Price is too high' },
+    { value: 'لا يوجد ضمان', ar: 'لا يوجد ضمان', en: 'No warranty' },
+    { value: 'وقت التسليم طويل', ar: 'وقت التسليم طويل', en: 'Delivery time is too long' },
+    { value: 'القطعة غير متوفرة', ar: 'القطعة غير متوفرة', en: 'Part is not available' },
+    { value: 'جودة القطعة غير مناسبة', ar: 'جودة القطعة غير مناسبة', en: 'Part quality is not suitable' },
+    { value: 'مشكلة في التواصل مع التاجر', ar: 'مشكلة في التواصل مع التاجر', en: 'Issue communicating with merchant' },
+    { value: 'وجدت عرض أفضل', ar: 'وجدت عرض أفضل', en: 'Found a better offer' },
+    { value: 'غير مهتم بالعرض', ar: 'غير مهتم بالعرض', en: 'Not interested' },
+    { value: 'أسباب أخرى', ar: 'أسباب أخرى', en: 'Other reasons' },
+];
 
 
 
@@ -231,6 +243,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderId, onBack, onN
     const [selectedOffer, setSelectedOffer] = useState<string | null>(null);
     const [acceptLoadingOfferId, setAcceptLoadingOfferId] = useState<string | null>(null);
     const [chatLoading, setChatLoading] = useState(false);
+    const chatOpeningRef = React.useRef(false);
     const [showTracking, setShowTracking] = useState(false);
     const [isLoadingSupport, setIsLoadingSupport] = useState(false);
     const [showReviewModal, setShowReviewModal] = useState(false);
@@ -872,9 +885,10 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderId, onBack, onN
               ? 'إكمال تفاصيل الدفع'
               : 'Continue Checkout';
     const selectAllOffersHint =
-        language === 'ar'
-            ? 'يجب اختيار عرض لجميع القطع قبل المتابعة'
-            : 'Select an offer for every part before continuing';
+        t.dashboard.checkout?.common?.selectAllOffersBeforeContinue ||
+        (language === 'ar'
+            ? 'يجب قبول عرض لكل قطعة ما زال عليها عرض متاح قبل المتابعة'
+            : 'Accept an offer for every part that still has an available offer before continuing');
 
     const handleAcceptOffer = async (offer: any) => {
         setAcceptLoadingOfferId(String(offer.id));
@@ -916,6 +930,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderId, onBack, onN
     };
 
     const handleChat = async (offer: any) => {
+        if (chatOpeningRef.current) return;
         if (isOrderChatClosedStatus(order.status) || String(offer?.fulfillmentStatus || '').toUpperCase() === 'CANCELLED') {
             useNotificationStore.getState().addNotification({
                 type: 'SYSTEM',
@@ -933,6 +948,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderId, onBack, onN
             });
             return;
         }
+        chatOpeningRef.current = true;
         setChatLoading(true);
         try {
             // Resolve the vendor/store ID from multiple potential fields
@@ -965,6 +981,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderId, onBack, onN
                 recipientRole: 'CUSTOMER'
             });
         } finally {
+            chatOpeningRef.current = false;
             setChatLoading(false);
         }
     };
@@ -1010,7 +1027,8 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderId, onBack, onN
 
             // If the drawer is open and there are no more offers, close it
             if (drawerPart) {
-                const remainingOffers = order.offers.filter((o: any) => o.orderPartId === drawerPart.id && o.id !== offerToReject.id && isVisibleMarketplaceOffer(o));
+                const freshOffers = useOrderStore.getState().getOrder(String(orderId))?.offers || order.offers || [];
+                const remainingOffers = freshOffers.filter((o: any) => String(o.orderPartId) === String(drawerPart.id) && String(o.id) !== String(offerToReject.id) && isVisibleMarketplaceOffer(o));
                 if (remainingOffers.length === 0) {
                     setDrawerPart(null);
                 }
@@ -2557,7 +2575,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderId, onBack, onN
                             initial={{ scale: 0.95, y: 20 }}
                             animate={{ scale: 1, y: 0 }}
                             exit={{ scale: 0.95, y: 20 }}
-                            className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"
+                            className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto"
                             dir={language === 'ar' ? 'rtl' : 'ltr'}
                         >
                             {/* Header */}
@@ -2610,26 +2628,26 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({ orderId, onBack, onN
                                         <label className="block text-sm font-medium text-gray-700 mb-2">
                                             {language === 'ar' ? 'اختر سبب الرفض *' : 'Select Rejection Reason *'}
                                         </label>
-                                        <div className="relative">
-                                            <select
-                                                value={rejectReason}
-                                                onChange={(e) => setRejectReason(e.target.value)}
-                                                className="w-full appearance-none bg-white border border-gray-200 rounded-xl px-4 py-3 text-gray-800 font-medium focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 transition-all cursor-pointer"
-                                            >
-                                                <option value="" disabled>{language === 'ar' ? '— اضغط للاختيار —' : '— Select —'}</option>
-                                                <option value="السعر مرتفع جداً">{language === 'ar' ? 'السعر مرتفع جداً' : 'Price is too high'}</option>
-                                                <option value="لا يوجد ضمان">{language === 'ar' ? 'لا يوجد ضمان' : 'No warranty'}</option>
-                                                <option value="وقت التسليم طويل">{language === 'ar' ? 'وقت التسليم طويل' : 'Delivery time is too long'}</option>
-                                                <option value="القطعة غير متوفرة">{language === 'ar' ? 'القطعة غير متوفرة' : 'Part is not available'}</option>
-                                                <option value="جودة القطعة غير مناسبة">{language === 'ar' ? 'جودة القطعة غير مناسبة' : 'Part quality is not suitable'}</option>
-                                                <option value="مشكلة في التواصل مع التاجر">{language === 'ar' ? 'مشكلة في التواصل مع التاجر' : 'Issue communicating with merchant'}</option>
-                                                <option value="وجدت عرض أفضل">{language === 'ar' ? 'وجدت عرض أفضل' : 'Found a better offer'}</option>
-                                                <option value="غير مهتم بالعرض">{language === 'ar' ? 'غير مهتم بالعرض' : 'Not interested'}</option>
-                                                <option value="أسباب أخرى">{language === 'ar' ? 'أسباب أخرى' : 'Other reasons'}</option>
-                                            </select>
-                                            <div className="absolute inset-y-0 left-0 pr-3 rtl:left-auto rtl:right-0 rtl:pl-3 flex items-center pointer-events-none">
-                                                <ChevronDown className="w-5 h-5 text-gray-400" />
-                                            </div>
+                                        <div className="space-y-2" role="listbox" aria-label={language === 'ar' ? 'سبب الرفض' : 'Rejection reason'}>
+                                            {REJECT_REASON_OPTIONS.map((reason) => {
+                                                const selected = rejectReason === reason.value;
+                                                return (
+                                                    <button
+                                                        key={reason.value}
+                                                        type="button"
+                                                        role="option"
+                                                        aria-selected={selected}
+                                                        onClick={() => setRejectReason(reason.value)}
+                                                        className={`w-full min-h-[44px] text-start rounded-xl border px-4 py-3 text-sm font-medium transition-colors ${
+                                                            selected
+                                                                ? 'border-red-500 bg-red-50 text-red-700'
+                                                                : 'border-gray-200 bg-white text-gray-800 hover:border-red-200 hover:bg-red-50/40'
+                                                        }`}
+                                                    >
+                                                        {language === 'ar' ? reason.ar : reason.en}
+                                                    </button>
+                                                );
+                                            })}
                                         </div>
                                     </div>
 

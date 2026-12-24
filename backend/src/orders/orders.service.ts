@@ -849,7 +849,49 @@ export class OrdersService {
             }
         }
 
+        // Heal orders that became checkout-ready after a rejection, before this request returns.
+        if (
+            user.role === 'CUSTOMER' &&
+            this.selectionStatusesForPayment.includes(order.status as OrderStatus)
+        ) {
+            const healed = await this.healCheckoutStatusIfReady(order.id);
+            if (healed) {
+                order.status = healed.status;
+                order.paymentDeadlineAt = healed.paymentDeadlineAt;
+            }
+        }
+
         return { ...order, shipmentBatches };
+    }
+
+    private async healCheckoutStatusIfReady(orderId: string) {
+        try {
+            const alreadyReady = await this.areCustomerVisiblePartsReadyForPayment(this.prisma, orderId);
+            if (!alreadyReady) return null;
+
+            const enteredPayment = await this.prisma.$transaction(async (tx) => {
+                await tx.$executeRaw`SELECT id FROM orders WHERE id = ${orderId}::uuid FOR UPDATE`;
+                const lockedOrder = await tx.order.findUnique({
+                    where: { id: orderId },
+                    select: { id: true, status: true },
+                });
+                if (!lockedOrder) return false;
+                return this.enterAwaitingPaymentIfSelectionComplete(tx, lockedOrder);
+            }, { timeout: 15000 });
+
+            if (!enteredPayment) return null;
+
+            await this.closeLosingChatsAfterSelection(orderId);
+            return this.prisma.order.findUnique({
+                where: { id: orderId },
+                select: { status: true, paymentDeadlineAt: true },
+            });
+        } catch (err) {
+            this.logger.warn(
+                `checkout readiness heal skipped for ${orderId}: ${err instanceof Error ? err.message : err}`,
+            );
+            return null;
+        }
     }
 
     async transitionStatus(
@@ -2468,6 +2510,108 @@ export class OrdersService {
         return { changed: false, order, reason: 'not_expired' };
     }
 
+    private readonly selectionStatusesForPayment: OrderStatus[] = [
+        OrderStatus.AWAITING_OFFERS,
+        OrderStatus.COLLECTING_OFFERS,
+        OrderStatus.AWAITING_SELECTION,
+    ];
+
+    /**
+     * Checkout readiness uses only offers the customer can actually see.
+     * A part with no visible pending/accepted offer does not block payment.
+     */
+    private async areCustomerVisiblePartsReadyForPayment(
+        tx: Prisma.TransactionClient | PrismaService,
+        orderId: string,
+    ): Promise<boolean> {
+        const parts = await tx.orderPart.findMany({
+            where: { orderId },
+            select: { id: true },
+        });
+        const activeOffers = await tx.offer.findMany({
+            where: {
+                orderId,
+                status: { in: ['pending', 'accepted'] },
+                isWithdrawn: false,
+                ...CUSTOMER_VISIBLE_SHIPPING_REVIEW,
+            },
+            select: { orderPartId: true, status: true },
+        });
+
+        if (parts.length <= 1) {
+            return activeOffers.some((offer) => offer.status === 'accepted');
+        }
+
+        let selectableCount = 0;
+        for (const part of parts) {
+            const partOffers = activeOffers.filter((offer) => offer.orderPartId === part.id);
+            if (partOffers.length === 0) continue;
+            selectableCount += 1;
+            if (!partOffers.some((offer) => offer.status === 'accepted')) {
+                return false;
+            }
+        }
+        return selectableCount > 0;
+    }
+
+    private async enterAwaitingPaymentIfSelectionComplete(
+        tx: Prisma.TransactionClient,
+        order: { id: string; status: string },
+    ): Promise<boolean> {
+        if (!this.selectionStatusesForPayment.includes(order.status as OrderStatus)) {
+            return false;
+        }
+        const ready = await this.areCustomerVisiblePartsReadyForPayment(tx, order.id);
+        if (!ready) return false;
+
+        const paymentCfg = await this.orderDurationConfig.getConfig();
+        const paymentDeadlineAt = new Date(
+            Date.now() + this.orderDurationConfig.hoursToMs(paymentCfg.paymentTimeoutHours),
+        );
+        await tx.order.update({
+            where: { id: order.id },
+            data: {
+                status: OrderStatus.AWAITING_PAYMENT,
+                paymentDeadlineAt,
+            },
+        });
+        return true;
+    }
+
+    private async closeLosingChatsAfterSelection(orderId: string) {
+        try {
+            const winners = await this.prisma.offer.findMany({
+                where: { orderId, status: 'accepted' },
+                select: { storeId: true },
+            });
+            const winningStoreIds = [...new Set(winners.map((w) => w.storeId).filter(Boolean))];
+            if (winningStoreIds.length === 1) {
+                await this.chatService.closeOtherChats(orderId, winningStoreIds[0]);
+            } else if (winningStoreIds.length > 1) {
+                await this.chatService.closeOpenOrderChats({
+                    orderId,
+                    vendorId: { notIn: winningStoreIds },
+                });
+            }
+
+            const acceptedPerPart = await this.prisma.offer.findMany({
+                where: { orderId, status: 'accepted', orderPartId: { not: null } },
+                select: { orderPartId: true, storeId: true },
+            });
+            for (const accepted of acceptedPerPart) {
+                if (!accepted.orderPartId || !accepted.storeId) continue;
+                await this.chatService.closeOpenOrderChats({
+                    orderId,
+                    type: 'order',
+                    orderPartId: accepted.orderPartId,
+                    vendorId: { not: accepted.storeId },
+                });
+            }
+        } catch (e) {
+            console.error('Failed to close losing merchant chats', e);
+        }
+    }
+
     async acceptOfferForPart(orderId: string, partId: string, offerId: string, customerId: string) {
         const order = await this.prisma.order.findUnique({
             where: { id: orderId },
@@ -2527,60 +2671,14 @@ export class OrdersService {
                 data: { status: 'rejected' }
             });
 
-            // --- Selection Logic: only move to payment when every selectable part has an accepted offer ---
-            const parts = await tx.orderPart.findMany({
-                where: { orderId },
-                select: { id: true },
-            });
-            const activeOffers = await tx.offer.findMany({
-                where: {
-                    orderId,
-                    status: { in: ['pending', 'accepted'] },
-                    isWithdrawn: false,
-                },
-                select: { orderPartId: true, status: true },
-            });
-
-            const offersByPart = new Map<string, { hasPending: boolean; hasAccepted: boolean }>();
-            for (const part of parts) {
-                offersByPart.set(part.id, { hasPending: false, hasAccepted: false });
-            }
-            for (const offer of activeOffers) {
-                if (!offer.orderPartId) continue;
-                const bucket = offersByPart.get(offer.orderPartId);
-                if (!bucket) continue;
-                if (offer.status === 'accepted') bucket.hasAccepted = true;
-                if (offer.status === 'pending') bucket.hasPending = true;
-            }
-
-            const selectableParts = [...offersByPart.values()].filter(
-                (p) => p.hasPending || p.hasAccepted,
-            );
-            const allSelectablePartsAccepted =
-                selectableParts.length > 0 && selectableParts.every((p) => p.hasAccepted);
-
-            let updatedOrder = order;
-            const canEnterPayment = [
-                OrderStatus.AWAITING_OFFERS,
-                OrderStatus.COLLECTING_OFFERS,
-                OrderStatus.AWAITING_SELECTION,
-            ].includes(order.status as any);
-
-            if (allSelectablePartsAccepted && canEnterPayment) {
-                const paymentCfg = await this.orderDurationConfig.getConfig();
-                const partPaymentDeadline = new Date(
-                    Date.now() + this.orderDurationConfig.hoursToMs(paymentCfg.paymentTimeoutHours),
-                );
-
-                updatedOrder = await tx.order.update({
+            // Move to payment only when every customer-visible selectable part has an accepted offer.
+            const enteredPaymentInTx = await this.enterAwaitingPaymentIfSelectionComplete(tx, order);
+            const updatedOrder = enteredPaymentInTx
+                ? await tx.order.findUniqueOrThrow({
                     where: { id: orderId },
-                    data: {
-                        status: OrderStatus.AWAITING_PAYMENT,
-                        paymentDeadlineAt: partPaymentDeadline,
-                    },
                     include: { parts: { select: { id: true } } },
-                });
-            }
+                })
+                : order;
 
             // Log action
             await this.auditLogs.logAction({
@@ -2604,37 +2702,7 @@ export class OrdersService {
 
         // Only close losing merchants' chats once selection is complete (keep all winning stores open).
         if (enteredPayment) {
-            try {
-                const winners = await this.prisma.offer.findMany({
-                    where: { orderId, status: 'accepted' },
-                    select: { storeId: true },
-                });
-                const winningStoreIds = [...new Set(winners.map((w) => w.storeId).filter(Boolean))];
-                if (winningStoreIds.length === 1) {
-                    await this.chatService.closeOtherChats(orderId, winningStoreIds[0]);
-                } else if (winningStoreIds.length > 1) {
-                    await this.chatService.closeOpenOrderChats({
-                        orderId,
-                        vendorId: { notIn: winningStoreIds },
-                    });
-                }
-
-                const acceptedPerPart = await this.prisma.offer.findMany({
-                    where: { orderId, status: 'accepted', orderPartId: { not: null } },
-                    select: { orderPartId: true, storeId: true },
-                });
-                for (const accepted of acceptedPerPart) {
-                    if (!accepted.orderPartId || !accepted.storeId) continue;
-                    await this.chatService.closeOpenOrderChats({
-                        orderId,
-                        type: 'order',
-                        orderPartId: accepted.orderPartId,
-                        vendorId: { not: accepted.storeId },
-                    });
-                }
-            } catch (e) {
-                console.error('Failed to close losing merchant chats', e);
-            }
+            await this.closeLosingChatsAfterSelection(orderId);
         }
 
         // Notify winner
@@ -2821,13 +2889,31 @@ export class OrdersService {
         if (offer.status === 'rejected') {
             throw new BadRequestException('Offer is already rejected');
         }
+        if (offer.status !== 'pending') {
+            throw new BadRequestException('Only a pending offer can be rejected');
+        }
 
-        // 3. Update the offer status to 'rejected' and create the rejection record in a transaction
+        // 3. Reject the pending offer, then re-check whether the remaining visible parts are ready for payment.
         const result = await this.prisma.$transaction(async (tx) => {
-            const updatedOffer = await tx.offer.update({
-                where: { id: offerId },
-                data: { status: 'rejected' }
+            await tx.$executeRaw`SELECT id FROM orders WHERE id = ${orderId}::uuid FOR UPDATE`;
+
+            const lockedOrder = await tx.order.findUnique({
+                where: { id: orderId },
+                select: { id: true, status: true },
             });
+            if (!lockedOrder) {
+                throw new NotFoundException('Order not found');
+            }
+
+            const claimed = await tx.offer.updateMany({
+                where: { id: offerId, orderId, status: 'pending' },
+                data: { status: 'rejected' },
+            });
+            if (claimed.count === 0) {
+                throw new BadRequestException('Offer is not available for rejection');
+            }
+
+            const updatedOffer = await tx.offer.findUniqueOrThrow({ where: { id: offerId } });
             const rejection = await tx.offerRejection.create({
                 data: {
                     offerId,
@@ -2835,7 +2921,8 @@ export class OrdersService {
                     customReason
                 }
             });
-            return [updatedOffer, rejection];
+            const enteredPayment = await this.enterAwaitingPaymentIfSelectionComplete(tx, lockedOrder);
+            return { updatedOffer, rejection, enteredPayment };
         }, { timeout: 15000 });
 
         // 4. Optionally notify the merchant about the specific rejection reason
@@ -2938,7 +3025,31 @@ export class OrdersService {
             );
         }
 
-        return { success: true, message: 'Offer rejected successfully', rejection: result[1] };
+        if (result.enteredPayment) {
+            await this.closeLosingChatsAfterSelection(orderId);
+            const paymentCopy = offersAcceptedForPayment({
+                isMulti: isMultiItemOrder(order),
+                orderNumber: order.orderNumber,
+            });
+            await this.notifications.create({
+                recipientId: order.customerId,
+                recipientRole: 'CUSTOMER',
+                titleAr: paymentCopy.titleAr,
+                titleEn: paymentCopy.titleEn,
+                messageAr: paymentCopy.messageAr,
+                messageEn: paymentCopy.messageEn,
+                type: 'ORDER',
+                link: `/dashboard/orders/${order.id}`,
+                metadata: {
+                    orderId: order.id,
+                    orderNumber: order.orderNumber,
+                    offerId,
+                    waEvent: 'ORDER_STATUS',
+                },
+            }).catch((e) => console.error('Failed to notify customer that payment is ready', e));
+        }
+
+        return { success: true, message: 'Offer rejected successfully', rejection: result.rejection };
     }
 
     /**

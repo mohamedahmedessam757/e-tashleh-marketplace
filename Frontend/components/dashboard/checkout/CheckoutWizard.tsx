@@ -139,7 +139,7 @@ export const CheckoutWizard: React.FC<CheckoutWizardProps> = ({ onComplete, onNa
                     recipientRole: 'CUSTOMER',
                     type: 'system',
                     titleKey: 'error',
-                    message: language === 'ar' ? 'يجب اختيار عرض لكل قطعة متاح لها عروض قبل المتابعة' : 'Must select an offer for each part with active offers before proceeding',
+                    message: t.dashboard.checkout?.common?.selectAllOffersBeforeContinue || (language === 'ar' ? 'يجب قبول عرض لكل قطعة ما زال عليها عرض متاح قبل المتابعة' : 'Accept an offer for every part that still has an available offer before continuing'),
                     priority: 'high'
                 });
                 return;
