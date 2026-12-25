@@ -174,14 +174,21 @@ export const MerchantOrders: React.FC<MerchantOrdersProps> = ({ onNavigate }) =>
 
     // Robust field extractor
     const extractOrderInfo = (order: any) => {
-        const primaryPart = order.parts?.[0]?.name || order.partName || order.part || (isAr ? 'قطعة غير محددة' : 'Unknown Part');
-        const extrasCount = order.parts?.length > 1 ? order.parts.length - 1 : 0;
+        const myAcceptedPartIds = new Set(
+            (order.offers || [])
+                .filter((off: any) => off.storeId === myStoreId && String(off.status || '').toLowerCase() === 'accepted')
+                .map((off: any) => off.orderPartId)
+                .filter(Boolean),
+        );
+        const merchantParts = (order.parts || []).filter((part: any) => myAcceptedPartIds.has(part.id));
+        const primaryPart = merchantParts[0]?.name || (isAr ? 'قطعة غير محددة' : 'Unknown Part');
+        const extrasCount = merchantParts.length > 1 ? merchantParts.length - 1 : 0;
         const partTitle = extrasCount > 0 ? `${primaryPart} + ${extrasCount} ${t.common.others || (isAr ? 'أخرى' : 'others')}` : primaryPart;
 
         const hasMedia = order.parts?.some((p: any) => p.video || (p.images && p.images.length > 0)) || order.partVideo;
         const vehicle = order.vehicle ? `${order.vehicle.make} ${order.vehicle.model} ${order.vehicle.year}` : (order.vehicleMake ? `${order.vehicleMake} ${order.vehicleModel} ${order.vehicleYear}` : (order.car || (isAr ? 'مركبة غير محددة' : 'Unknown Vehicle')));
 
-        const priceNum = Number(order.price || order.totalAmount || 0);
+        const priceNum = Number(order.merchantCollectedAmount ?? 0);
         const formattedPrice = isNaN(priceNum) ? '0.00' : priceNum.toLocaleString();
 
         return { partTitle, hasMedia, vehicle, formattedPrice };

@@ -249,6 +249,8 @@ export interface Order {
 
     // Financials
     price?: number; // Total Price
+    /** Vendor list only: successful payments for this merchant's accepted parts. */
+    merchantCollectedAmount?: number;
 
     // Offers
     offersCount: number;
@@ -558,6 +560,7 @@ const mergeOrderPreservingDetails = (
         ),
         offers: mergedOffers,
         parts: mergedParts,
+        merchantCollectedAmount: incoming.merchantCollectedAmount ?? existing.merchantCollectedAmount,
         auditLogs: incoming.auditLogs ?? existing.auditLogs,
         invoices:
             incoming.invoices?.length ? incoming.invoices : existing.invoices,
@@ -1158,6 +1161,10 @@ export const useOrderStore = create<OrderState>((set, get) => ({
                     // Fallback to backend total only when we cannot rebuild from live offers
                     return o.totalAmount ? Number(o.totalAmount) : 0;
                 })(),
+                merchantCollectedAmount:
+                    o.merchantCollectedAmount != null && o.merchantCollectedAmount !== ''
+                        ? Number(o.merchantCollectedAmount)
+                        : undefined,
                 merchantName: o.offers?.find((of: any) => ['ACCEPTED', 'COMPLETED', 'SHIPPED', 'DELIVERED'].includes(String(of.status).toUpperCase()))?.store?.name || null,
                 acceptedOffer: o.offers?.find((of: any) => ['ACCEPTED', 'COMPLETED', 'SHIPPED', 'DELIVERED'].includes(String(of.status).toUpperCase())),
                     acceptedOffers: o.offers?.filter((of: any) =>

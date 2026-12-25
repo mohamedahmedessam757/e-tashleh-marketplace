@@ -438,6 +438,7 @@ export class OrdersService {
         const take = limit;
 
         const where: Prisma.OrderWhereInput = {};
+        let vendorStoreId: string | null = user.role === 'VENDOR' ? (user.storeId || null) : null;
 
         // 1. Role-Based Access Control Filtering
         if (user.role === 'CUSTOMER') {
@@ -451,6 +452,7 @@ export class OrdersService {
 
             if (store) {
                 const storeId = store.id;
+                vendorStoreId = store.id;
                 const hasMakes = store.selectedMakes && store.selectedMakes.length > 0;
                 const hasModels = store.selectedModels && store.selectedModels.length > 0;
 
@@ -696,14 +698,61 @@ export class OrdersService {
 
         const durationCfg = await this.orderDurationConfig.getConfig();
         const itemsWithSla = this.orderSla.attachActiveSlaBatch(itemsWithReview as any[], durationCfg);
+        const itemsForClient = user.role === 'VENDOR' && vendorStoreId
+            ? await this.attachMerchantCollectedAmounts(itemsWithSla as any[], vendorStoreId)
+            : itemsWithSla;
 
         return {
-            items: itemsWithSla,
+            items: itemsForClient,
             total,
             page,
             limit,
             hasMore: total > skip + items.length
         };
+    }
+
+    /**
+     * Merchant list amount: successful customer payments for this store's accepted,
+     * non-cancelled offers only. Does not change the order-wide customer/admin total.
+     */
+    private async attachMerchantCollectedAmounts(orders: any[], storeId: string) {
+        const orderIds = orders.map((order) => order?.id).filter(Boolean);
+        if (orderIds.length === 0) {
+            return orders.map((order) => ({ ...order, merchantCollectedAmount: 0 }));
+        }
+
+        const payments = await this.prisma.paymentTransaction.findMany({
+            where: {
+                orderId: { in: orderIds },
+                status: 'SUCCESS',
+                offer: {
+                    storeId,
+                    isWithdrawn: false,
+                    status: { equals: 'accepted', mode: 'insensitive' },
+                    fulfillmentStatus: { not: OfferFulfillmentStatus.CANCELLED },
+                },
+            },
+            select: {
+                orderId: true,
+                totalAmount: true,
+                refundedAmount: true,
+            },
+        });
+
+        const totals = new Map<string, number>();
+        for (const payment of payments) {
+            const collected = Math.max(
+                0,
+                Number(payment.totalAmount) - Number(payment.refundedAmount || 0),
+            );
+            if (!Number.isFinite(collected) || collected <= 0) continue;
+            totals.set(payment.orderId, (totals.get(payment.orderId) || 0) + collected);
+        }
+
+        return orders.map((order) => ({
+            ...order,
+            merchantCollectedAmount: Number((totals.get(order.id) || 0).toFixed(2)),
+        }));
     }
 
     async findOne(id: string, options?: { includeAuditLogs?: boolean }) {
